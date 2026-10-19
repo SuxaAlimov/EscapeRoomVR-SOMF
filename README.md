@@ -36,3 +36,16 @@ Developing in-game testing scenarios and overseeing quality assurance and docume
 - Documentation: Preparing player instructions, documenting game mechanics, and creating materials for project demonstrations.
 - Bug Tracking: Maintaining a list of identified bugs and coordinating with the team to verify fixes.
 Expected Deliverables: A set of puzzles, tested gameplay scenarios, VR testing results, and complete project documentation.
+
+
+Sukhrob Alimov — Team Leader & Core Gameplay Developer
+Student ID: 220386
+
+Primary Objective: Develop the core gameplay mechanics and integrate all parts of the project.
+
+- Player Setup & Configuration: Creation and setup of the player (Player, PlayerCamera).
+- First-Person Movement & VR Readiness: First-person movement mechanics and setting up controls for VR controllers.
+- Key Fragment System: System for collecting six key fragments and tracking found items.
+- Final Red Door: Final red door mechanism that opens upon fulfilling the escape conditions.
+- System Integration: Integration of scripts and assets created by other team members.
+- Quality Assurance: Verification that all game systems function cohesively.

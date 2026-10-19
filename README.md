@@ -8,3 +8,17 @@ Develop hiding mechanics using wardrobes and barrels.
 Implement interactions with doors and other in-game objects in collaboration with the lead developer.
 Test the chase logic and hiding mechanics.
 Result: A fully functional enemy and hiding mechanics that create tension and suspense during gameplay.
+
+Odina Otayorova — Environment & Level Designer
+
+Student ID: 230159
+
+Main Responsibility: To create the environment in which the game takes place.
+
+- Designing rooms, corridors, walls, floors, and ceilings.
+- Creating furniture such as tables, cabinets, barrels, and other objects.
+- Setting up materials, lighting, and the atmosphere of an abandoned house.
+- Placing paintings, decorations, and visual clues.
+- Checking object placement to ensure that players can move freely throughout the level.
+
+**Final Result:** A fully completed and visually designed game environment.

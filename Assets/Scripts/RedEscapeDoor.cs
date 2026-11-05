@@ -3,10 +3,12 @@ public class RedEscapeDoor : MonoBehaviour
 {
     private Quaternion closed,opened;
     private bool unlocked;
+    private Vector3 leafCenter;
     public AudioClip openSound;
     private AudioSource audioSource;
     private void Start()
     {
+        foreach(Collider shape in GetComponentsInChildren<Collider>())if(!shape.isTrigger){leafCenter=transform.InverseTransformPoint(shape.bounds.center);break;}
         closed=transform.localRotation;opened=closed*Quaternion.Euler(0,-100,0);
         audioSource=gameObject.AddComponent<AudioSource>();audioSource.playOnAwake=false;audioSource.spatialBlend=1f;
     }
@@ -17,6 +19,8 @@ public class RedEscapeDoor : MonoBehaviour
             QuestKeyFlow quest=QuestKeyFlow.Active;
             if(quest!=null && quest.CanExit)
             {
+                Transform view=PlayerInteraction.CameraTransform;
+                opened=DoorOpening.AwayFrom(transform,closed,leafCenter,view.position,100f);
                 unlocked=true;if(openSound!=null)audioSource.PlayOneShot(openSound);
                 quest.ShowMessage("The red door is open. You can escape!",8f);
             }

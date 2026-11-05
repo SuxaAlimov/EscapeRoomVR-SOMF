@@ -42,6 +42,8 @@ public class GhostChase : MonoBehaviour
     private float searchUntil;
     private float nextPlan;
     private float nextSight;
+    private float lastDetectionCue=-100f;
+    private float lastVisible=-100f;
     private float pulse;
     private float stuckTime;
     private bool visible;
@@ -173,7 +175,13 @@ public class GhostChase : MonoBehaviour
         }
         if (visible)
         {
-            if (state != State.Chase && detectionSound != null) detectionSound.Play();
+            if (state != State.Chase && detectionSound != null &&
+                Time.time-lastDetectionCue>=30f && Time.time-lastVisible>=4f)
+            {
+                detectionSound.Play();
+                lastDetectionCue=Time.time;
+            }
+            lastVisible=Time.time;
             state = State.Chase;
             lastSeenPosition = PlayerPosition;
             if (Time.time >= nextPlan)
@@ -291,7 +299,7 @@ public class GhostChase : MonoBehaviour
                 if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
                 DoorInteract door = hit.collider.GetComponentInParent<DoorInteract>();
                 if (door == null) continue;
-                door.OpenForEnemy();
+                door.OpenForEnemy(transform);
                 if (hit.distance < 0.4f) doorInWay = true;
             }
         }

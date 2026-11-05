@@ -15,3 +15,6 @@ SlendrinaBaby.wav, SlendrinaThreat.wav, SlendrinaCatch.wav:
 Speech synthesized with FFmpeg's libflite voice slt and processed with pitch/rate,
 echo and limiting. These are synthetic performances, not recordings of an actor.
 Flite: https://github.com/festvox/flite (permissive CMU license).
+
+SlendrinaBaby.wav updated with a stretched final word, tremulous pitch, compression and echo.
+SlendrinaRoamScream.wav and SlendrinaCatch.wav are procedurally synthesized vocal-formant screams; no original Slendrina game recording is included.

@@ -11,6 +11,7 @@ public class DoorInteract : MonoBehaviour
     private Quaternion closedRotation;
     private Quaternion openRotation;
     private bool isOpen;
+    private Vector3 leafCenter;
     public AudioClip openSound;
     public AudioClip closeSound;
     private AudioSource sound;
@@ -25,19 +26,38 @@ public class DoorInteract : MonoBehaviour
         sound.minDistance = 1f;
         sound.maxDistance = 14f;
         closedRotation = transform.localRotation;
+        foreach(Collider shape in GetComponentsInChildren<Collider>())
+            if(!shape.isTrigger){leafCenter=transform.InverseTransformPoint(shape.bounds.center);break;}
         openRotation = closedRotation *
             Quaternion.Euler(0f, openAngle, 0f);
 
     }
 
-    public void OpenForEnemy()
+    public void OpenForEnemy(Transform opener = null)
     {
-        SetOpen(true);
+        Transform view=PlayerInteraction.CameraTransform;
+        Vector3 actor=opener!=null?opener.position:(view!=null?view.position:transform.position+transform.forward);
+        if(view!=null && Vector3.Distance(view.position,transform.position)<2.5f)actor=view.position;
+        SetOpen(true,actor);
     }
 
-    private void SetOpen(bool value)
+    private void SetOpen(bool value, Vector3? actor = null)
     {
         if (isOpen == value) return;
+        if(!value)
+        {
+            PlayerHiding player=PlayerInteraction.Active!=null?PlayerInteraction.Active.GetComponent<PlayerHiding>():null;
+            CharacterController controller=player!=null?player.GetComponent<CharacterController>():null;
+            if(controller!=null && controller.enabled)
+                foreach(Collider leaf in GetComponentsInChildren<Collider>())
+                    if(!leaf.isTrigger && leaf.bounds.Intersects(controller.bounds))return;
+        }
+        if(value)
+        {
+            Transform view=PlayerInteraction.CameraTransform;
+            Vector3 position=actor??(view!=null?view.position:transform.position+transform.forward);
+            openRotation=DoorOpening.AwayFrom(transform,closedRotation,leafCenter,position,openAngle);
+        }
         isOpen = value;
         AudioClip clip = value ? openSound : closeSound;
         if (clip != null && sound != null) sound.PlayOneShot(clip, 0.65f);

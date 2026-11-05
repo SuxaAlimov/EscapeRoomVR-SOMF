@@ -5,6 +5,9 @@ public class FlashlightPickup : MonoBehaviour
     [Header("References")]
     public Transform playerCamera;
     public Light flashlightLight;
+    public Renderer lens;
+    public Material lensOff;
+    public Material lensOn;
 
     [Header("Pickup Settings")]
     public float pickupDistance = 2f;
@@ -19,6 +22,19 @@ public class FlashlightPickup : MonoBehaviour
     private bool isPickedUp;
     private Camera playerCam;
 
+    private void Awake()
+    {
+        if(flashlightLight==null)flashlightLight=GetComponentInChildren<Light>(true);
+        foreach(Light light in GetComponentsInChildren<Light>(true))light.enabled=false;
+        SetPower(false);
+    }
+
+    private void SetPower(bool on)
+    {
+        if(flashlightLight!=null)flashlightLight.enabled=on;
+        if(lens!=null && lensOff!=null && lensOn!=null)lens.sharedMaterial=on?lensOn:lensOff;
+    }
+
     private void Start()
     {
         if (playerCamera != null)
@@ -31,7 +47,7 @@ public class FlashlightPickup : MonoBehaviour
         if (flashlightLight == null)
             flashlightLight = GetComponentInChildren<Light>(true);
         if (flashlightLight != null)
-            flashlightLight.enabled = false;
+            SetPower(false);
         else
             Debug.LogError("FlashlightPickup: Assign a flashlight Light.", this);
 
@@ -44,7 +60,7 @@ public class FlashlightPickup : MonoBehaviour
         if (isPickedUp)
         {
             if (flashlightLight != null && PlayerInteraction.TogglePressed(toggleKey))
-                flashlightLight.enabled = !flashlightLight.enabled;
+                SetPower(!flashlightLight.enabled);
             return;
         }
         Transform activeView = PlayerInteraction.CameraTransform;
@@ -80,7 +96,7 @@ public class FlashlightPickup : MonoBehaviour
         if (flashlightLight != null)
         {
             flashlightLight.transform.rotation = hand.rotation;
-            flashlightLight.enabled = true;
+            SetPower(true);
         }
     }
 }

@@ -7,6 +7,7 @@ public class PlayerInteraction : MonoBehaviour
 {
     public static PlayerInteraction Active { get; private set; }
     public bool IsVR { get; set; }
+    public bool IsGameOver { get; set; }
     public Transform View { get; set; }
     public Transform RightHand { get; set; }
     public Transform LeftHand { get; set; }
@@ -80,11 +81,13 @@ public class PlayerInteraction : MonoBehaviour
 
     public static bool Pressed(KeyCode key)
     {
+        if (Active != null && Active.IsGameOver) return false;
         return Active != null && Active.IsVR ? Active.interactPressed : Input.GetKeyDown(key);
     }
 
     public static bool TogglePressed(KeyCode key)
     {
+        if (Active != null && Active.IsGameOver) return false;
         return Active != null && Active.IsVR ? Active.togglePressed : Input.GetKeyDown(key);
     }
 

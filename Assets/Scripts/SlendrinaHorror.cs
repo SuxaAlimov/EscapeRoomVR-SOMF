@@ -77,8 +77,8 @@ public class SlendrinaHorror : MonoBehaviour
         if (rightArm != null) rightArm.localRotation = raRest;
         if (leftForearm != null) leftForearm.localRotation = lfRest;
         if (rightForearm != null) rightForearm.localRotation = rfRest;
-        AimArm(leftArm, leftForearm, leftHand, Mathf.Sin(t * 2.3f) * 0.08f * intensity);
-        AimArm(rightArm, rightForearm, rightHand, Mathf.Sin(t * 2.3f + 1.5f) * 0.08f * intensity);
+        AimArm(leftArm, leftForearm, leftHand, Mathf.Sin(t * 2.3f) * 0.08f * intensity, -1f);
+        AimArm(rightArm, rightForearm, rightHand, Mathf.Sin(t * 2.3f + 1.5f) * 0.08f * intensity, 1f);
         if (face != null && mouth >= 0)
         {
             float level = 0f;
@@ -92,17 +92,24 @@ public class SlendrinaHorror : MonoBehaviour
         }
     }
 
-    private void AimArm(Transform upper, Transform forearm, Transform hand, float bob)
+    private void AimArm(Transform upper, Transform forearm, Transform hand, float bob, float side)
     {
         if (upper == null || forearm == null) return;
-        Vector3 target = (transform.forward + Vector3.up * bob).normalized;
-        Vector3 direction = forearm.position - upper.position;
-        if (direction.sqrMagnitude > 0.000001f)
-            upper.rotation = Quaternion.FromToRotation(direction.normalized, target) * upper.rotation;
-        if (hand == null) return;
-        direction = hand.position - forearm.position;
-        if (direction.sqrMagnitude > 0.000001f)
-            forearm.rotation = Quaternion.FromToRotation(direction.normalized, target) * forearm.rotation;
+        float shoulderSide = Vector3.Dot(upper.position - transform.position, transform.right);
+        if (Mathf.Abs(shoulderSide) > 0.001f) side = Mathf.Sign(shoulderSide);
+        Vector3 target = (transform.forward + transform.right * side * 0.16f + Vector3.up * bob).normalized;
+        AlignBone(upper, forearm, target);
+        if (hand != null) AlignBone(forearm, hand, target);
+    }
+
+    private static void AlignBone(Transform bone, Transform child, Vector3 worldTarget)
+    {
+        if (bone.parent == null) return;
+        // Account for the model's nonuniform slimming scale before rotating bones.
+        Vector3 current = bone.parent.InverseTransformVector(child.position - bone.position);
+        Vector3 desired = bone.parent.InverseTransformVector(worldTarget);
+        if (current.sqrMagnitude > 0.000001f && desired.sqrMagnitude > 0.000001f)
+            bone.localRotation = Quaternion.FromToRotation(current, desired) * bone.localRotation;
     }
 
     private void PrepareMouth()

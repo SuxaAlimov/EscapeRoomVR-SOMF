@@ -11,10 +11,19 @@ public class DoorInteract : MonoBehaviour
     private Quaternion closedRotation;
     private Quaternion openRotation;
     private bool isOpen;
+    public AudioClip openSound;
+    public AudioClip closeSound;
+    private AudioSource sound;
 
 
     void Start()
     {
+        sound = GetComponent<AudioSource>();
+        if (sound == null) sound = gameObject.AddComponent<AudioSource>();
+        sound.playOnAwake = false;
+        sound.spatialBlend = 1f;
+        sound.minDistance = 1f;
+        sound.maxDistance = 14f;
         closedRotation = transform.localRotation;
         openRotation = closedRotation *
             Quaternion.Euler(0f, openAngle, 0f);
@@ -23,14 +32,22 @@ public class DoorInteract : MonoBehaviour
 
     public void OpenForEnemy()
     {
-        isOpen = true;
+        SetOpen(true);
+    }
+
+    private void SetOpen(bool value)
+    {
+        if (isOpen == value) return;
+        isOpen = value;
+        AudioClip clip = value ? openSound : closeSound;
+        if (clip != null && sound != null) sound.PlayOneShot(clip, 0.65f);
     }
 
     void Update()
     {
         if (PlayerInteraction.TryInteract(transform, interactionDistance, KeyCode.E))
         {
-            isOpen = !isOpen;
+            SetOpen(!isOpen);
         }
 
         Quaternion targetRotation =

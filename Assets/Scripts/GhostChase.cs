@@ -92,8 +92,8 @@ public class GhostChase : MonoBehaviour
         agent.acceleration = acceleration;
         agent.angularSpeed = rotationSpeed * 100f;
         agent.stoppingDistance = 0.2f;
-        agent.updatePosition = false;
-        agent.updateRotation = false;
+        agent.updatePosition = true;
+        agent.updateRotation = true;
         state = State.Patrol;
         ChooseRoom();
     }
@@ -278,42 +278,36 @@ public class GhostChase : MonoBehaviour
     private void LateUpdate()
     {
         if (agent == null || !agent.enabled || !agent.isOnNavMesh || state == State.Caught) return;
-        Vector3 movement = agent.nextPosition - transform.position;
-        if (movement.sqrMagnitude < 0.000001f) return;
-        // The baked route is also constrained by real wall/door colliders. Never
-        // blindly copy an agent position through a wall, even if a bake is wrong.
-        float radius = 0.29f;
-        Vector3 bottom = transform.position + Vector3.up * (radius + 0.04f);
-        Vector3 top = transform.position + Vector3.up * (1.85f - radius);
-        RaycastHit[] hits = Physics.CapsuleCastAll(bottom, top, radius, movement.normalized,
-            movement.magnitude + 0.025f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-        bool blocked = false;
-        foreach (RaycastHit hit in hits)
+        // Let the native NavMeshAgent own movement. Manually feeding nextPosition
+        // back into its transform can stall the simulation against floor contacts.
+        Vector3 heading = agent.desiredVelocity;
+        heading.y = 0f;
+        bool doorInWay = false;
+        if (heading.sqrMagnitude > 0.001f)
         {
-            if (hit.transform == transform || hit.transform.IsChildOf(transform) ||
-                hit.transform == player || hit.transform.IsChildOf(player)) continue;
-            DoorInteract door = hit.collider.GetComponentInParent<DoorInteract>();
-            if (door != null) door.OpenForEnemy();
-            blocked = true;
+            foreach (RaycastHit hit in Physics.SphereCastAll(transform.position + Vector3.up,
+                0.25f, heading.normalized, 0.9f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
+                DoorInteract door = hit.collider.GetComponentInParent<DoorInteract>();
+                if (door == null) continue;
+                door.OpenForEnemy();
+                if (hit.distance < 0.4f) doorInWay = true;
+            }
         }
-        if (blocked)
+        agent.isStopped = doorInWay;
+        if (agent.hasPath && !agent.pathPending && agent.remainingDistance > 0.6f &&
+            agent.velocity.sqrMagnitude < 0.01f && !doorInWay)
         {
-            agent.nextPosition = transform.position;
             stuckTime += Time.deltaTime;
-            if (stuckTime > 2f)
+            if (stuckTime > 3f)
             {
                 agent.ResetPath();
                 if (state == State.Chase) Plan(lastSeenPosition); else ChooseRoom();
                 stuckTime = 0f;
             }
-            return;
         }
-        stuckTime = 0f;
-        transform.position = agent.nextPosition;
-        Vector3 heading = Vector3.ProjectOnPlane(movement, Vector3.up);
-        if (heading.sqrMagnitude > 0.0001f)
-            transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                Quaternion.LookRotation(heading), rotationSpeed * 100f * Time.deltaTime);
+        else stuckTime = 0f;
     }
 
     private bool ClearBodyAt(Vector3 position)
@@ -329,15 +323,23 @@ public class GhostChase : MonoBehaviour
         if (runWarningText == null) return;
         runWarningText.gameObject.SetActive(show);
         if (!show) { runWarningText.transform.localScale = warningScale; return; }
-        pulse += Time.deltaTime * pulseSpeed;
-        float t = (Mathf.Sin(pulse) + 1f) * 0.5f;
-        runWarningText.transform.localScale = warningScale * Mathf.Lerp(minTextScale, maxTextScale, t);
-        runWarningText.color = new Color(1f, 0f, 0f, Mathf.Lerp(0.65f, 1f, t));
+        runWarningText.text = "RUN! RUN! RUN!";
+        float proximity = 1f - Mathf.Clamp01(Vector3.Distance(transform.position, PlayerPosition) / warningDistance);
+        pulse += Time.deltaTime * Mathf.Lerp(1.2f, 2.4f, proximity);
+        float phase = Mathf.Repeat(pulse, 1f);
+        float first = Mathf.Exp(-Mathf.Pow((phase - 0.12f) / 0.055f, 2f));
+        float second = 0.65f * Mathf.Exp(-Mathf.Pow((phase - 0.32f) / 0.065f, 2f));
+        float beat = Mathf.Clamp01(first + second);
+        runWarningText.transform.localScale = warningScale * Mathf.Lerp(minTextScale, maxTextScale, beat);
+        runWarningText.color = new Color(1f, 0.08f * beat, 0f, Mathf.Lerp(0.65f, 1f, beat));
     }
 
     private void CatchPlayer()
     {
         state = State.Caught;
+        CharacterController controller = player != null ? player.GetComponent<CharacterController>() : null;
+        if (controller != null) controller.enabled = false;
+        if (PlayerInteraction.Active != null) PlayerInteraction.Active.IsGameOver = true;
         agent.isStopped = true;
         agent.ResetPath();
         UpdateWarning(false);

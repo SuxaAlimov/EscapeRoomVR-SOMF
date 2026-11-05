@@ -1,4 +1,5 @@
 using UnityEngine;
+[DefaultExecutionOrder(-200)]
 public class GoldenKeyPickup : MonoBehaviour
 {
     private Vector3 origin;
@@ -9,7 +10,7 @@ public class GoldenKeyPickup : MonoBehaviour
         if(held)return;
         transform.position=origin+Vector3.up*Mathf.Sin(Time.time*1.7f)*0.055f;
         transform.Rotate(Vector3.up,35f*Time.deltaTime,Space.World);
-        if(!PlayerInteraction.TryInteract(transform,2f,KeyCode.E))return;
+        if(!PlayerInteraction.TryPickup(transform,2.4f,KeyCode.E))return;
         PlayerInteraction input=PlayerInteraction.Active;
         Transform hand=input!=null && input.IsVR && input.LeftHand!=null ? input.LeftHand : PlayerInteraction.CameraTransform;
         if(hand==null)return;

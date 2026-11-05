@@ -17,6 +17,8 @@ public class HouseNavigation : MonoBehaviour
             Ignore(player.gameObject);
         foreach (FallingPicture picture in FindObjectsByType<FallingPicture>(FindObjectsSortMode.None))
             Ignore(picture.gameObject);
+        foreach (PaperFragment fragment in FindObjectsByType<PaperFragment>(FindObjectsSortMode.None))
+            Ignore(fragment.gameObject);
         // Doors remain physical obstacles and are opened by the enemy on approach.
         // Excluding them here keeps the room connections available for path planning.
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;

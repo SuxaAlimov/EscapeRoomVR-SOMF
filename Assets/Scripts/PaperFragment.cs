@@ -5,12 +5,14 @@ public class PaperFragment : MonoBehaviour
 {
     public string fragmentID = "Fragment01";
     public float pickupDistance = 2.0f;
+    public FallingPicture revealPicture;
 
     private Transform playerCamera;
     private bool collected = false;
 
     private void Update()
     {
+        if (revealPicture != null && !revealPicture.HasFallen) return;
         playerCamera = PlayerInteraction.CameraTransform;
         if (collected || playerCamera == null)
             return;

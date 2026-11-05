@@ -6,6 +6,7 @@ public class FirstPersonController : MonoBehaviour
 {
     public float moveSpeed = 4f;
     public float mouseSensitivity = 2f;
+    [Min(0.1f)] public float jumpHeight = 0.85f;
     public Transform playerCamera;
 
     private CharacterController controller;
@@ -23,6 +24,13 @@ public class FirstPersonController : MonoBehaviour
 
     void Update()
     {
+        PlayerInteraction input=PlayerInteraction.Active;
+        if ((input!=null && (input.IsVR || input.IsGameOver || input.InputSuspended)) || !Application.isFocused)
+        {
+            verticalVelocity=0f;
+            HandleCursor();
+            return;
+        }
         // Mouse look
         float mouseX =
             DesktopInput.LookDelta.x * mouseSensitivity;
@@ -57,9 +65,12 @@ public class FirstPersonController : MonoBehaviour
 
         move = Vector3.ClampMagnitude(move, 1f);
 
-        if (controller.isGrounded && verticalVelocity < 0f)
+        if (controller.isGrounded)
         {
-            verticalVelocity = -2f;
+            if(verticalVelocity<0f)verticalVelocity=-2f;
+            // Grounded edge press: no double-jump and no automatic repeat while held.
+            if(DesktopInput.Pressed(KeyCode.Space))
+                verticalVelocity=Mathf.Sqrt(2f*jumpHeight*Mathf.Max(0f,-Physics.gravity.y));
         }
 
         verticalVelocity +=
@@ -69,7 +80,9 @@ public class FirstPersonController : MonoBehaviour
             move * moveSpeed +
             Vector3.up * verticalVelocity;
 
-        controller.Move(velocity * Time.deltaTime);
+        CollisionFlags contact=controller.Move(velocity * Time.deltaTime);
+        if((contact & CollisionFlags.Above)!=0 && verticalVelocity>0f)
+            verticalVelocity=0f;
 
         HandleCursor();
     }

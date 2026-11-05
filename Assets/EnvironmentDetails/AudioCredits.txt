@@ -11,18 +11,14 @@ Based on doors_door_close.ogg. Closing sound by bennstir.
 Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
 Changes: converted to mono WAV, playback rate adjustment for barrel lid.
 
-Slendrina voice assets:
-SlendrinaBaby.wav and SlendrinaRoamScream.wav:
+Slendrina voice assets (all four Slendrina*.wav clips):
 Female High Pitched Scream SFX, WuxiaScrub, CC0 1.0 Universal.
 Source: https://opengameart.org/content/female-high-pitched-scream-sfx
 Mirror: https://github.com/tahakeler/godotgame/blob/main/assets/audio/sourced/oneshots/distant_scream_01.ogg
 License: https://creativecommons.org/publicdomain/zero/1.0/
-Changes: mono conversion, subtle echo, high-pass filtering and reduced loudness. Original pitch retained.
+Changes: each file contains ONE separate cry excerpt, pitch-preserving time stretching
+(ffmpeg atempo 0.5 then 0.75), fade-in, mono conversion and reduced loudness.
+No repeated cries are concatenated. These are nonverbal human voice recordings.
 
-SlendrinaCatch.wav and SlendrinaThreat.wav:
-Female Scream Horror, NeoPhyTe, Public Domain as credited by Stendhal.
-Source: https://soundbible.com/1627-Female-Scream-Horror.html
-Mirror: https://github.com/arianne/stendhal/blob/master/data/sounds/scream-fem-2.ogg
-License reference: https://github.com/arianne/stendhal/blob/master/doc/sources/audio-sfx.txt
-Changes: mono conversion, high-pass filtering, reduced loudness; faint echo on the roaming variant. Original pitch retained.
-These replacement clips are nonverbal human scream recordings; they do not contain the previous synthesized dialogue.
+ForestRain.wav: original procedurally generated rainfall noise and droplets for this project.
+ForestMud.png: generated seamless forest floor texture for this project.

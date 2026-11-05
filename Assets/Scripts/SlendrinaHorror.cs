@@ -20,6 +20,8 @@ public class SlendrinaHorror : MonoBehaviour
     private float[] ambientVolumes;
     private int utterances;
     private bool caught;
+    private bool forestEnding;
+    private float nextEndingCry;
     private readonly float[] samples = new float[128];
     private SkinnedMeshRenderer face;
     private Mesh faceCopy;
@@ -64,8 +66,24 @@ public class SlendrinaHorror : MonoBehaviour
         return null;
     }
 
+    public void BeginForestEnding()
+    {
+        forestEnding=true;caught=true;nextEndingCry=Time.time;
+        if(voice!=null){voice.Stop();voice.spatialBlend=1f;voice.minDistance=3f;voice.maxDistance=42f;}
+    }
+
     private void Update()
     {
+        if(forestEnding)
+        {
+            if(voice!=null && !voice.isPlaying && Time.time>=nextEndingCry)
+            {
+                AudioClip clip=roamingScream!=null?roamingScream:catchVoice;
+                if(clip!=null)voice.PlayOneShot(clip,.85f);
+                nextEndingCry=Time.time+(clip!=null?clip.length:0f)+9f;
+            }
+            return;
+        }
         if(ambientSources!=null)
             for(int i=0;i<ambientSources.Length;i++)
                 if(ambientSources[i]!=null && ambientSources[i].loop)
@@ -82,7 +100,7 @@ public class SlendrinaHorror : MonoBehaviour
             utterances++;
             if (roamingScream != null && utterances % 3 == 0) clip = roamingScream;
             if (clip != null) voice.PlayOneShot(clip);
-            nextVoice = Time.time + (clip != null ? clip.length : 0f) + UnityEngine.Random.Range(14f, 24f);
+            nextVoice = Time.time + (clip != null ? clip.length : 0f) + UnityEngine.Random.Range(18f, 28f);
         }
     }
 

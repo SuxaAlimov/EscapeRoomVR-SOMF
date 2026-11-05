@@ -11154,6 +11154,7 @@ GameObject:
   - component: {fileID: 1900000002}
   - component: {fileID: 5500000000598}
   - component: {fileID: 6500000000824}
+  - component: {fileID: 6800000000001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -107328,6 +107329,24 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6700000000093}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &6800000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 981598670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6f41e45e9fa4b1781172702b18a5215, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ForestEnding
+  groundMaterial: {fileID: 2100000, guid: 9d843dbf8b4241c486b4fbfdb1a3f963, type: 2}
+  barkMaterial: {fileID: 2100000, guid: eef5b5573a234dba83fc092fc1b98793, type: 2}
+  pineMaterial: {fileID: 2100000, guid: 2117065b1f2d4b6ca5b01771c48acd38, type: 2}
+  stoneMaterial: {fileID: 2100000, guid: afe93109d37d41c2bc177b5b96223793, type: 2}
+  redMaterial: {fileID: 2100000, guid: d1a565ded3d64b18b9a4507c9641d29c, type: 2}
+  rainSound: {fileID: 8300000, guid: ebbe83525af5471a9e6cd3ad69c0600a, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -13431,6 +13431,7 @@ GameObject:
   - component: {fileID: 1098033418}
   - component: {fileID: 1098033419}
   - component: {fileID: 5500000000597}
+  - component: {fileID: 6300000000001}
   m_Layer: 0
   m_Name: Slendrina
   m_TagString: Untagged
@@ -41630,8 +41631,8 @@ MonoBehaviour:
   leftDoor: {fileID: 0}
   rightDoor: {fileID: 0}
   lid: {fileID: 6000000000146}
-  openCreak: {fileID: 8300000, guid: 6549541d940e4c018afef2de8db95249, type: 3}
-  closeCreak: {fileID: 8300000, guid: 8baa33bcfa704c788f87973c4f3ad136, type: 3}
+  openCreak: {fileID: 8300000, guid: 91110aefe452437e96928b6912c77edd, type: 3}
+  closeCreak: {fileID: 8300000, guid: 77051bafb48147bea60ca82085d184f9, type: 3}
   duration: 0.5
 --- !u!1 &6000000000180
 GameObject:
@@ -47671,8 +47672,8 @@ MonoBehaviour:
   leftDoor: {fileID: 0}
   rightDoor: {fileID: 0}
   lid: {fileID: 6000000000416}
-  openCreak: {fileID: 8300000, guid: 6549541d940e4c018afef2de8db95249, type: 3}
-  closeCreak: {fileID: 8300000, guid: 8baa33bcfa704c788f87973c4f3ad136, type: 3}
+  openCreak: {fileID: 8300000, guid: 91110aefe452437e96928b6912c77edd, type: 3}
+  closeCreak: {fileID: 8300000, guid: 77051bafb48147bea60ca82085d184f9, type: 3}
   duration: 0.5
 --- !u!1 &6000000000450
 GameObject:
@@ -55736,8 +55737,8 @@ MonoBehaviour:
   leftDoor: {fileID: 0}
   rightDoor: {fileID: 0}
   lid: {fileID: 6000000000777}
-  openCreak: {fileID: 8300000, guid: 6549541d940e4c018afef2de8db95249, type: 3}
-  closeCreak: {fileID: 8300000, guid: 8baa33bcfa704c788f87973c4f3ad136, type: 3}
+  openCreak: {fileID: 8300000, guid: 91110aefe452437e96928b6912c77edd, type: 3}
+  closeCreak: {fileID: 8300000, guid: 77051bafb48147bea60ca82085d184f9, type: 3}
   duration: 0.5
 --- !u!1 &6000000000811
 GameObject:
@@ -59753,8 +59754,8 @@ MonoBehaviour:
   leftDoor: {fileID: 0}
   rightDoor: {fileID: 0}
   lid: {fileID: 6000000000956}
-  openCreak: {fileID: 8300000, guid: 6549541d940e4c018afef2de8db95249, type: 3}
-  closeCreak: {fileID: 8300000, guid: 8baa33bcfa704c788f87973c4f3ad136, type: 3}
+  openCreak: {fileID: 8300000, guid: 91110aefe452437e96928b6912c77edd, type: 3}
+  closeCreak: {fileID: 8300000, guid: 77051bafb48147bea60ca82085d184f9, type: 3}
   duration: 0.5
 --- !u!1 &6000000000990
 GameObject:
@@ -63770,8 +63771,8 @@ MonoBehaviour:
   leftDoor: {fileID: 0}
   rightDoor: {fileID: 0}
   lid: {fileID: 6000000001135}
-  openCreak: {fileID: 8300000, guid: 6549541d940e4c018afef2de8db95249, type: 3}
-  closeCreak: {fileID: 8300000, guid: 8baa33bcfa704c788f87973c4f3ad136, type: 3}
+  openCreak: {fileID: 8300000, guid: 91110aefe452437e96928b6912c77edd, type: 3}
+  closeCreak: {fileID: 8300000, guid: 77051bafb48147bea60ca82085d184f9, type: 3}
   duration: 0.5
 --- !u!1 &6000000001169
 GameObject:
@@ -67787,8 +67788,8 @@ MonoBehaviour:
   leftDoor: {fileID: 0}
   rightDoor: {fileID: 0}
   lid: {fileID: 6000000001314}
-  openCreak: {fileID: 8300000, guid: 6549541d940e4c018afef2de8db95249, type: 3}
-  closeCreak: {fileID: 8300000, guid: 8baa33bcfa704c788f87973c4f3ad136, type: 3}
+  openCreak: {fileID: 8300000, guid: 91110aefe452437e96928b6912c77edd, type: 3}
+  closeCreak: {fileID: 8300000, guid: 77051bafb48147bea60ca82085d184f9, type: 3}
   duration: 0.5
 --- !u!1 &6000000001348
 GameObject:
@@ -88299,6 +88300,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6200000000013}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &6300000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1098033412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6702cd3e9404a67829a3c1c6f0f6c9f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SlendrinaHorror
+  babyVoice: {fileID: 8300000, guid: bd1794407ef84440a39c9c6a9a30cbd6, type: 3}
+  threatVoice: {fileID: 8300000, guid: 12542fa837fd4252a6791c59198bdb99, type: 3}
+  catchVoice: {fileID: 8300000, guid: ee604da812bb40089d718c82215aa51e, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

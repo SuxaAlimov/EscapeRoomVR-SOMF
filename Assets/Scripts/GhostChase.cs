@@ -89,8 +89,8 @@ public class GhostChase : MonoBehaviour
         }
         playerHiding = player.GetComponent<PlayerHiding>();
         agent.speed = patrolSpeed;
-        agent.acceleration = acceleration;
-        agent.angularSpeed = rotationSpeed * 100f;
+        agent.acceleration = Mathf.Min(acceleration, 4.5f);
+        agent.angularSpeed = 150f;
         agent.stoppingDistance = 0.2f;
         agent.updatePosition = true;
         agent.updateRotation = true;

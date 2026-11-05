@@ -22,3 +22,7 @@ No repeated cries are concatenated. These are nonverbal human voice recordings.
 
 ForestRain.wav: original procedurally generated rainfall noise and droplets for this project.
 ForestMud.png: generated seamless forest floor texture for this project.
+
+WetAsphalt.png and OldCarPaint.png: original procedurally generated textures for this project.
+Vehicle engine: original procedural motor loop generated at runtime.
+Vehicle doors reuse the attributed OldHingeOpen/Close recordings above.

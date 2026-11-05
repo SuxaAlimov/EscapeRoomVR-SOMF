@@ -12,6 +12,8 @@ public class PlayerInventory : MonoBehaviour
         Debug.Log("Key collected: " + keyID);
     }
 
+    public bool RemoveKey(string keyID) => collectedKeys.Remove(keyID);
+
     public bool HasKey(string keyID)
     {
         return collectedKeys.Contains(keyID);

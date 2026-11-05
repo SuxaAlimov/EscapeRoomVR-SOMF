@@ -66,6 +66,23 @@ public class SlendrinaHorror : MonoBehaviour
         return null;
     }
 
+    public Transform FacePoint => head!=null ? head : transform;
+    public void SilenceForCarReveal()
+    {
+        forestEnding=true;nextEndingCry=float.PositiveInfinity;
+        if(voice!=null)voice.Stop();
+    }
+    public void BeginCarAttack()
+    {
+        forestEnding=true;
+        caught=true;
+        nextEndingCry=float.PositiveInfinity;
+        if(voice!=null)
+        {
+            voice.Stop();voice.spatialBlend=0f;
+            if(catchVoice!=null)voice.PlayOneShot(catchVoice,.85f);
+        }
+    }
     public void BeginForestEnding()
     {
         forestEnding=true;caught=true;nextEndingCry=Time.time;

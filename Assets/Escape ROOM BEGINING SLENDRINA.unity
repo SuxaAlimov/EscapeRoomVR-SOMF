@@ -104973,6 +104973,8 @@ MonoBehaviour:
   - {fileID: 5500000000022}
   - {fileID: 5500000000037}
   - {fileID: 5500000000052}
+  carKeyMetal: {fileID: 2100000, guid: e6a25edadcf147919934455dfe0540d8, type: 2}
+  carKeyPlastic: {fileID: 2100000, guid: 85b76e58c9a740588e78f152abbcd4c7, type: 2}
 --- !u!1 &6600000000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -107347,6 +107349,13 @@ MonoBehaviour:
   stoneMaterial: {fileID: 2100000, guid: afe93109d37d41c2bc177b5b96223793, type: 2}
   redMaterial: {fileID: 2100000, guid: d1a565ded3d64b18b9a4507c9641d29c, type: 2}
   rainSound: {fileID: 8300000, guid: ebbe83525af5471a9e6cd3ad69c0600a, type: 3}
+  asphaltMaterial: {fileID: 2100000, guid: 6549b4663b2e4dc493a3f4722a4d34a3, type: 2}
+  carPaintMaterial: {fileID: 2100000, guid: 66c929e426514a7cbb86ddf4ea4aa006, type: 2}
+  carMetalMaterial: {fileID: 2100000, guid: e6a25edadcf147919934455dfe0540d8, type: 2}
+  carRubberMaterial: {fileID: 2100000, guid: 85b76e58c9a740588e78f152abbcd4c7, type: 2}
+  carSeatMaterial: {fileID: 2100000, guid: 85b76e58c9a740588e78f152abbcd4c7, type: 2}
+  carDoorOpen: {fileID: 8300000, guid: 6549541d940e4c018afef2de8db95249, type: 3}
+  carDoorClose: {fileID: 8300000, guid: 8baa33bcfa704c788f87973c4f3ad136, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

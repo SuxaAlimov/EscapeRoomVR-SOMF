@@ -36,7 +36,7 @@ public class SlendrinaHorror : MonoBehaviour
         voice.maxDistance = 32f;
         voice.rolloffMode = AudioRolloffMode.Linear;
         voice.priority = 20;
-        voice.volume = 1f;
+        voice.volume = 0.65f;
         voice.spatialBlend = 0.35f;
         ambientSources=FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
         ambientVolumes=new float[ambientSources.Length];
@@ -82,7 +82,7 @@ public class SlendrinaHorror : MonoBehaviour
             utterances++;
             if (roamingScream != null && utterances % 3 == 0) clip = roamingScream;
             if (clip != null) voice.PlayOneShot(clip);
-            nextVoice = Time.time + UnityEngine.Random.Range(11f, 19f);
+            nextVoice = Time.time + (clip != null ? clip.length : 0f) + UnityEngine.Random.Range(14f, 24f);
         }
     }
 

@@ -1,10 +1,11 @@
 
 using UnityEngine;
 
+[DefaultExecutionOrder(-200)]
 public class PaperFragment : MonoBehaviour
 {
     public string fragmentID = "Fragment01";
-    public float pickupDistance = 2.0f;
+    public float pickupDistance = 2.4f;
     public FallingPicture revealPicture;
 
     private Transform playerCamera;
@@ -17,7 +18,7 @@ public class PaperFragment : MonoBehaviour
         if (collected || playerCamera == null)
             return;
 
-        if (PlayerInteraction.TryInteract(transform, pickupDistance, KeyCode.E))
+        if (PlayerInteraction.TryPickup(transform, pickupDistance, KeyCode.E))
         {
             FragmentInventory inventory =
                 FindObjectOfType<FragmentInventory>();

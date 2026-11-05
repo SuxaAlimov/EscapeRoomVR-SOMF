@@ -110,6 +110,35 @@ public class PlayerInteraction : MonoBehaviour
         return true;
     }
 
+    // Small key pieces need an aiming tolerance, but still require a clear line
+    // to the item itself. A nearby wall never becomes an interaction shortcut.
+    public static bool TryPickup(Transform target, float distance, KeyCode key)
+    {
+        if (!Pressed(key) || CameraTransform == null) return false;
+        if (Active != null && Active.hiding != null &&
+            (Active.hiding.IsHidden || Active.hiding.IsTransitioning)) return false;
+        Collider shape = target.GetComponent<Collider>();
+        if (shape == null || !shape.enabled) return false;
+        Physics.SyncTransforms();
+        Vector3 center = shape.bounds.center;
+        Ray aim = AimRay;
+        Vector3 toward = center - aim.origin;
+        float along = Vector3.Dot(toward, aim.direction);
+        if (along <= 0f || toward.magnitude > distance) return false;
+        float tolerance = 0.12f + shape.bounds.extents.magnitude * 0.5f;
+        if (Vector3.Distance(center, aim.GetPoint(along)) > tolerance) return false;
+        RaycastHit[] hits = Physics.RaycastAll(aim.origin, toward.normalized,
+            toward.magnitude + 0.02f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit hit in hits)
+        {
+            if (Active != null && (hit.transform == Active.transform || hit.transform.IsChildOf(Active.transform))) continue;
+            if (hit.transform == target || hit.transform.IsChildOf(target)) return ConsumePress(key);
+            return false;
+        }
+        return false;
+    }
+
     public static bool TryInteract(Transform target, float distance, KeyCode key)
     {
         if (Active != null && Active.hiding != null && (Active.hiding.IsHidden || Active.hiding.IsTransitioning)) return false;

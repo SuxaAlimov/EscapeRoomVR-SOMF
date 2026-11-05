@@ -1,0 +1,17 @@
+Wooden door sound recordings sourced from Luanti/Minetest Game, mods/doors/sounds:
+https://github.com/luanti-org/minetest_game/tree/master/mods/doors/sounds
+
+OldHingeOpen.wav and BarrelWoodOpen.wav:
+Based on doors_door_open.ogg. Opening sound by CGEffex, modified by BlockMen.
+Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
+Changes: converted to mono WAV, playback rate/time adjustment.
+
+OldHingeClose.wav and BarrelWoodClose.wav:
+Based on doors_door_close.ogg. Closing sound by bennstir.
+Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
+Changes: converted to mono WAV, playback rate adjustment for barrel lid.
+
+SlendrinaBaby.wav, SlendrinaThreat.wav, SlendrinaCatch.wav:
+Speech synthesized with FFmpeg's libflite voice slt and processed with pitch/rate,
+echo and limiting. These are synthetic performances, not recordings of an actor.
+Flite: https://github.com/festvox/flite (permissive CMU license).

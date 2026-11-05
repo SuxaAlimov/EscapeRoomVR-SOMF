@@ -30,10 +30,13 @@ public class GhostChase : MonoBehaviour
     public float minTextScale = 0.9f;
     public float maxTextScale = 1.2f;
 
+    public bool IsChasing => state == State.Chase;
+    public bool HasCaughtPlayer => state == State.Caught;
+
     private enum State { Patrol, Chase, Search, Caught }
     private State state;
     private NavMeshAgent agent;
-    private readonly NavMeshPath route = new NavMeshPath();
+    private NavMeshPath route;
     private Vector3 lastSeenPosition;
     private Vector3 warningScale = Vector3.one;
     private float searchUntil;
@@ -58,6 +61,7 @@ public class GhostChase : MonoBehaviour
 
     private void Awake()
     {
+        route = new NavMeshPath();
         agent = GetComponent<NavMeshAgent>();
         // HouseNavigation builds the collider-based NavMesh before Start runs.
         agent.enabled = false;
@@ -238,6 +242,7 @@ public class GhostChase : MonoBehaviour
 
     private bool Plan(Vector3 position)
     {
+        if (route == null) route = new NavMeshPath();
         if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 1.3f, agent.areaMask)) return false;
         if (!agent.CalculatePath(hit.position, route) || route.status != NavMeshPathStatus.PathComplete) return false;
         agent.isStopped = false;

@@ -31,7 +31,7 @@ public class PaperFragment : MonoBehaviour
                 return;
             }
 
-            inventory.AddFragment(fragmentID);
+            if(!inventory.AddFragment(fragmentID))return;
             collected = true;
 
             Destroy(gameObject);

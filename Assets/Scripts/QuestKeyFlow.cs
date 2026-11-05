@@ -9,12 +9,15 @@ public class QuestKeyFlow : MonoBehaviour
     public Material gold;
     public Transform[] hidingPoints;
     public Material carKeyMetal, carKeyPlastic;
-    public FallingPicture[] paintings;
+    public Transform[] wallPoints;
     public bool HasFinalKey {get;private set;}
     public bool ExitUnlocked {get;private set;}
     public bool CanExit => ExitUnlocked || (HasFinalKey && inventory != null && inventory.HasAllFragments());
     private FragmentInventory inventory;
-    private TMP_Text message;
+    private TMP_Text message, status;
+    private int shownCount=-1;
+    private bool shownCarKey;
+    private ForestEnding ending;
     private float messageUntil;
     private bool spawned;
 
@@ -22,32 +25,23 @@ public class QuestKeyFlow : MonoBehaviour
     {
         Active=this;inventory=GetComponent<FragmentInventory>();
         inventory.requiredFragments=6;inventory.Completed+=SpawnFinalKey;
-        List<FallingPicture> pictures=new List<FallingPicture>(paintings);
-        Shuffle(pictures);
+        ending=GetComponent<ForestEnding>();
+        List<Transform> walls=new List<Transform>(wallPoints);
+        Shuffle(walls);
+        int pair=(1<<System.Array.IndexOf(wallPoints,walls[0])) | (1<<System.Array.IndexOf(wallPoints,walls[1]));
+        if(pair==PlayerPrefs.GetInt("EscapeRoom.WallFragmentPair",-1))
+        {
+            Transform swap=walls[1];walls[1]=walls[2];walls[2]=swap;
+            pair=(1<<System.Array.IndexOf(wallPoints,walls[0])) | (1<<System.Array.IndexOf(wallPoints,walls[1]));
+        }
+        PlayerPrefs.SetInt("EscapeRoom.WallFragmentPair",pair);
         for(int i=0;i<2;i++)
         {
-            int previous=PlayerPrefs.GetInt("EscapeRoom.PicturePart"+i,-1);
-            if(System.Array.IndexOf(paintings,pictures[i])==previous)
-            {
-                FallingPicture swap=pictures[i];pictures[i]=pictures[i+2];pictures[i+2]=swap;
-            }
-        }
-        int mask=(1<<System.Array.IndexOf(paintings,pictures[0]))|(1<<System.Array.IndexOf(paintings,pictures[1]));
-        if(mask==PlayerPrefs.GetInt("EscapeRoom.PicturePair",-1))
-        {
-            FallingPicture swap=pictures[1];pictures[1]=pictures[2];pictures[2]=swap;
-            mask=(1<<System.Array.IndexOf(paintings,pictures[0]))|(1<<System.Array.IndexOf(paintings,pictures[1]));
-        }
-        PlayerPrefs.SetInt("EscapeRoom.PicturePair",mask);
-        for(int i=0;i<2;i++)PlayerPrefs.SetInt("EscapeRoom.PicturePart"+i,System.Array.IndexOf(paintings,pictures[i]));
-        for(int i=0;i<2;i++)
-        {
-            FallingPicture picture=pictures[i];
             Transform part=CreateKey("GoldenFragment_"+i,i);
-            part.position=picture.transform.position-picture.transform.forward*.065f;
-            part.rotation=picture.transform.rotation;
+            part.SetPositionAndRotation(walls[i].position,walls[i].rotation);
+            part.localScale=Vector3.one*1.4f;
             PaperFragment pickup=part.gameObject.AddComponent<PaperFragment>();
-            pickup.fragmentID="GoldenPart"+i;pickup.revealPicture=picture;
+            pickup.fragmentID="GoldenPart"+i;
         }
         List<Transform> points=new List<Transform>(hidingPoints);Shuffle(points);
         for(int i=2;i<6;i++)
@@ -78,6 +72,14 @@ public class QuestKeyFlow : MonoBehaviour
         message.color=new Color(1f,.82f,.32f);message.alignment=TextAlignmentOptions.Center;message.raycastTarget=false;
         RectTransform rect=message.rectTransform;rect.anchorMin=new Vector2(.05f,.05f);rect.anchorMax=new Vector2(.95f,.23f);rect.offsetMin=rect.offsetMax=Vector2.zero;
         go.SetActive(false);
+        GameObject readout=new GameObject("Quest_Inventory_Status",typeof(RectTransform),typeof(CanvasRenderer),typeof(TextMeshProUGUI));
+        readout.transform.SetParent(ghost.deathText.canvas.transform,false);
+        status=readout.GetComponent<TextMeshProUGUI>();status.font=ghost.deathText.font;
+        status.enableAutoSizing=true;status.fontSizeMin=18;status.fontSizeMax=26;
+        status.textWrappingMode=TextWrappingModes.NoWrap;status.alignment=TextAlignmentOptions.TopLeft;
+        status.color=new Color(1f,.86f,.45f,.95f);status.raycastTarget=false;
+        RectTransform area=status.rectTransform;area.anchorMin=new Vector2(.08f,.84f);area.anchorMax=new Vector2(.46f,.97f);
+        area.offsetMin=area.offsetMax=Vector2.zero;
     }
     private static void Shuffle<T>(List<T> items)
     {
@@ -85,7 +87,18 @@ public class QuestKeyFlow : MonoBehaviour
     }
     private void Update()
     {
-        if(message!=null && (Time.time>messageUntil || (PlayerInteraction.Active!=null && PlayerInteraction.Active.IsGameOver)))message.gameObject.SetActive(false);
+        bool gameOver=PlayerInteraction.Active!=null && PlayerInteraction.Active.IsGameOver;
+        if(message!=null && (Time.time>messageUntil || gameOver))message.gameObject.SetActive(false);
+        if(status==null)return;
+        status.gameObject.SetActive(!gameOver && (ending==null || !ending.HasStarted));
+        int count=inventory.GetFragmentCount();
+        PlayerInventory pocket=GetComponent<PlayerInventory>();
+        bool car=pocket!=null && pocket.HasKey(CarKeyPickup.InventoryID);
+        if(count!=shownCount || car!=shownCarKey)
+        {
+            shownCount=count;shownCarKey=car;
+            status.text="Key fragments: "+count+"/6\nCar key: "+(car?"found":"not found");
+        }
     }
     public void ShowMessage(string text,float seconds)
     {

@@ -69,6 +69,11 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
             Fail("Assign the XR Origin, its tracked camera and Camera Offset on the player.");
         var tracking=rig.xrOrigin.Camera.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
         if(tracking==null || !tracking.enabled)Fail("The XR camera requires an enabled Tracked Pose Driver.");
+        QuestKeyFlow quest=rig.GetComponent<QuestKeyFlow>();
+        if(quest==null || quest.wallPoints==null || quest.hidingPoints==null
+            || quest.wallPoints.Where(point=>point!=null).Distinct().Count()<3
+            || quest.hidingPoints.Where(point=>point!=null).Distinct().Count()<6)
+            Fail("Assign at least three distinct wall anchors and six cache anchors for the key quest.");
         QuestAimPointer pointer=rig.GetComponent<QuestAimPointer>();
         ForestEnding ending=rig.GetComponent<ForestEnding>();
         if(pointer==null || pointer.material==null || ending==null || ending.weatherParticleMaterial==null)

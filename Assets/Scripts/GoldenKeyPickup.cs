@@ -4,6 +4,12 @@ public class GoldenKeyPickup : MonoBehaviour
 {
     private Vector3 origin;
     private bool held;
+    public bool IsHeld => held;
+    public void Consume()
+    {
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+    }
     private void Start() { origin=transform.position; }
     private void Update()
     {

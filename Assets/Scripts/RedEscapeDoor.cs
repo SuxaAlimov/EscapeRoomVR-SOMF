@@ -17,7 +17,7 @@ public class RedEscapeDoor : MonoBehaviour
         if(!unlocked && PlayerInteraction.TryInteract(transform,2.5f,KeyCode.E))
         {
             QuestKeyFlow quest=QuestKeyFlow.Active;
-            if(quest!=null && quest.CanExit)
+            if(quest!=null && quest.UnlockExit())
             {
                 Transform view=PlayerInteraction.CameraTransform;
                 opened=DoorOpening.AwayFrom(transform,closed,leafCenter,view.position,100f);

@@ -8,9 +8,11 @@ public class QuestKeyFlow : MonoBehaviour
     public static QuestKeyFlow Active {get;private set;}
     public Material gold;
     public Transform[] hidingPoints;
+    public Material carKeyMetal, carKeyPlastic;
     public FallingPicture[] paintings;
     public bool HasFinalKey {get;private set;}
-    public bool CanExit => HasFinalKey && inventory != null && inventory.HasAllFragments();
+    public bool ExitUnlocked {get;private set;}
+    public bool CanExit => ExitUnlocked || (HasFinalKey && inventory != null && inventory.HasAllFragments());
     private FragmentInventory inventory;
     private TMP_Text message;
     private float messageUntil;
@@ -61,6 +63,9 @@ public class QuestKeyFlow : MonoBehaviour
             part.SetPositionAndRotation(points[i-2].position,points[i-2].rotation);
             PaperFragment pickup=part.gameObject.AddComponent<PaperFragment>();pickup.fragmentID="GoldenPart"+i;
         }
+        // Slot 5 is distinct from the four fragment cache slots (0..3).
+        if(points.Count>5 && points[5]!=null)
+            CarKeyPickup.Create(points[5],carKeyMetal!=null?carKeyMetal:gold,carKeyPlastic);
         PlayerPrefs.Save();
     }
     private void Start()
@@ -100,6 +105,18 @@ public class QuestKeyFlow : MonoBehaviour
     {
         HasFinalKey=true;GetComponent<PlayerInventory>().AddKey("GoldenMazeKey");
         ShowMessage("Now you can leave the maze, find a red door ASAP!!!!!",15f);
+    }
+    public bool UnlockExit()
+    {
+        if(ExitUnlocked)return true;
+        if(!CanExit)return false;
+        ExitUnlocked=true;
+        HasFinalKey=false;
+        PlayerInventory pocket=GetComponent<PlayerInventory>();
+        if(pocket!=null)pocket.RemoveKey("GoldenMazeKey");
+        foreach(GoldenKeyPickup key in FindObjectsByType<GoldenKeyPickup>(FindObjectsSortMode.None))
+            if(key.IsHeld)key.Consume();
+        return true;
     }
     private Transform CreateKey(string name,int piece)
     {

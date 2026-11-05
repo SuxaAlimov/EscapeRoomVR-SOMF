@@ -12,8 +12,9 @@ public class FlashlightPickup : MonoBehaviour
     public KeyCode toggleKey = KeyCode.F;
 
     [Header("Position In Hand")]
-    public Vector3 handPosition = new Vector3(0.35f, -0.05f, 0.65f);
+    public Vector3 handPosition = new Vector3(0.32f, -0.28f, 0.5f);
     public Vector3 handRotation = Vector3.zero;
+    public Vector3 vrHandPosition = new Vector3(0f, -0.08f, 0.08f);
 
     private bool isPickedUp;
     private Camera playerCam;
@@ -73,7 +74,7 @@ public class FlashlightPickup : MonoBehaviour
             ? input.RightHand : playerCamera;
         transform.SetParent(hand, false);
         transform.localPosition = input != null && input.IsVR
-            ? new Vector3(0f, -0.03f, 0.08f) : handPosition;
+            ? vrHandPosition : handPosition;
         transform.localRotation = Quaternion.Euler(handRotation);
 
         if (flashlightLight != null)

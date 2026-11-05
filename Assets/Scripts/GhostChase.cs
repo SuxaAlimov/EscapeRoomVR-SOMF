@@ -96,6 +96,18 @@ public class GhostChase : MonoBehaviour
         if (playerHiding == null)
             playerHiding = player.GetComponent<PlayerHiding>();
 
+        if (!agent.isOnNavMesh)
+        {
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit spawn, 3f, agent.areaMask))
+                agent.Warp(spawn.position);
+            if (!agent.isOnNavMesh)
+            {
+                Debug.LogError("GhostChase: Slendrina cannot reach the NavMesh. Bake Navigation for this scene.", this);
+                enabled = false;
+                return;
+            }
+        }
+
         agent.speed = chaseSpeed;
         agent.acceleration = acceleration;
         agent.angularSpeed = rotationSpeed * 100f;

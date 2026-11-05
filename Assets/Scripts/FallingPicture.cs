@@ -1,56 +1,44 @@
-
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class FallingPicture : MonoBehaviour
 {
-    private Rigidbody rb;
-    private bool hasFallen = false;
+    public float outwardImpulse = 0.45f;
+    public float tippingImpulse = 0.18f;
+    public bool HasFallen { get; private set; }
+    private Rigidbody body;
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody>();
-
-        if (rb == null)
-        {
-            Debug.LogError("FallingPicture: Rigidbody is missing!");
-            enabled = false;
-            return;
-        }
-
-        rb.isKinematic = true;
-        rb.useGravity = false;
+        body = GetComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (hasFallen)
-            return;
+        if (other.GetComponentInParent<CharacterController>() != null)
+            Fall();
+    }
 
-        // Реагируем только на игрока с CharacterController.
-        CharacterController player =
-            other.GetComponentInParent<CharacterController>();
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.collider.GetComponentInParent<CharacterController>() != null)
+            Fall();
+    }
 
-        if (player == null)
-            return;
-
-        hasFallen = true;
-
-        rb.isKinematic = false;
-        rb.useGravity = true;
-
-        // Лёгкое случайное движение, будто картина сорвалась.
-        rb.AddTorque(
-            Random.Range(-2f, 2f),
-            Random.Range(-2f, 2f),
-            Random.Range(-2f, 2f),
-            ForceMode.Impulse
-        );
-
-        Collider trigger = GetComponentInChildren<Collider>();
-
-        if (trigger != null && trigger.isTrigger)
-            trigger.enabled = false;
+    public void Fall()
+    {
+        if (HasFallen || body == null) return;
+        HasFallen = true;
+        foreach (Collider shape in GetComponentsInChildren<Collider>())
+            if (shape.isTrigger) shape.enabled = false;
+        body.isKinematic = false;
+        body.useGravity = true;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        // Tip away from the wall rather than randomly kicking into it.
+        body.AddForce(transform.forward * outwardImpulse, ForceMode.Impulse);
+        body.AddTorque(transform.right * tippingImpulse, ForceMode.Impulse);
     }
 }
-
-

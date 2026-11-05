@@ -1,9 +1,11 @@
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerHiding : MonoBehaviour
 {
     public bool IsHidden { get; private set; }
+    public bool IsTransitioning { get; private set; }
     public HidingSpot CurrentSpot { get; private set; }
 
     private Vector3 originalPosition;
@@ -32,6 +34,7 @@ public class PlayerHiding : MonoBehaviour
 
     private void Update()
     {
+        if (IsTransitioning) return;
         // A single owner handles input, so entering and exiting cannot happen
         // in the same frame when several hiding spots are nearby.
         if (IsHidden)
@@ -66,54 +69,95 @@ public class PlayerHiding : MonoBehaviour
 
     public void Enter(HidingSpot spot)
     {
-        if (spot == null || IsHidden || spot.hidePoint == null)
-            return;
-
+        if (spot == null || IsHidden || IsTransitioning || spot.hidePoint == null) return;
         originalPosition = transform.position;
         originalRotation = transform.rotation;
         controllerWasEnabled = controller.enabled;
         controller.enabled = false;
         CurrentSpot = spot;
-        IsHidden = true;
-        if (movement != null)
-            movement.ResetVerticalVelocity();
+        IsTransitioning = true;
+        if (movement != null) movement.ResetVerticalVelocity();
+        StartCoroutine(EnterRoutine(spot));
+    }
+
+    private IEnumerator EnterRoutine(HidingSpot spot)
+    {
+        HidingSpotPresentation doors = spot.GetComponent<HidingSpotPresentation>();
+        if (doors != null) yield return doors.Animate(true);
+        if (spot == null || spot.hidePoint == null)
+        {
+            CurrentSpot = null;
+            IsTransitioning = false;
+            controller.enabled = controllerWasEnabled;
+            yield break;
+        }
         transform.SetPositionAndRotation(spot.hidePoint.position, spot.hidePoint.rotation);
         if (questRig != null) questRig.AlignHiddenView(spot.hidePoint.position + Vector3.up * 0.7f);
         Physics.SyncTransforms();
+        IsHidden = true;
+        if (doors != null) yield return doors.Animate(false);
+        IsTransitioning = false;
     }
 
     public void Exit()
     {
-        if (!IsHidden)
-            return;
+        if (!IsHidden || IsTransitioning) return;
+        if (!TryExit(out Vector3 position, out Quaternion rotation)) return;
+        IsTransitioning = true;
+        StartCoroutine(ExitRoutine(position, rotation));
+    }
 
-        Vector3 position = originalPosition;
-        Quaternion rotation = originalRotation;
+    private IEnumerator ExitRoutine(Vector3 position, Quaternion rotation)
+    {
+        HidingSpotPresentation doors = CurrentSpot != null
+            ? CurrentSpot.GetComponent<HidingSpotPresentation>() : null;
+        if (doors != null) yield return doors.Animate(true);
+        // A moving actor could have entered the exit during the door animation.
+        if (!CanStandAt(position, rotation) && !TryExit(out position, out rotation))
+        {
+            if (doors != null) yield return doors.Animate(false);
+            IsTransitioning = false;
+            yield break;
+        }
+        transform.SetPositionAndRotation(position, rotation);
+        if (questRig != null)
+        {
+            questRig.RestoreStandingView();
+            questRig.AlignExitFacing(rotation * Vector3.forward);
+        }
+        Physics.SyncTransforms();
+        if (movement != null) movement.ResetVerticalVelocity();
+        IsHidden = false;
+        CurrentSpot = null;
+        if (doors != null) yield return doors.Animate(false);
+        controller.enabled = controllerWasEnabled;
+        IsTransitioning = false;
+    }
+
+    private bool TryExit(out Vector3 position, out Quaternion rotation)
+    {
+        position = originalPosition;
+        rotation = ExitFacing(position);
         if (CurrentSpot != null && CurrentSpot.exitPoint != null)
         {
-            Transform exit = CurrentSpot.exitPoint;
-            if (CanStandAt(exit.position, exit.rotation))
+            Vector3 preferred = CurrentSpot.exitPoint.position;
+            Quaternion facing = ExitFacing(preferred);
+            if (CanStandAt(preferred, facing))
             {
-                position = exit.position;
-                rotation = exit.rotation;
+                position = preferred;
+                rotation = facing;
+                return true;
             }
         }
+        return CanStandAt(position, rotation);
+    }
 
-        // Keep the player hidden if both destinations became obstructed.
-        if (!CanStandAt(position, rotation))
-        {
-            Debug.LogWarning("PlayerHiding: Exit is blocked. Clear the space and try again.", this);
-            return;
-        }
-
-        transform.SetPositionAndRotation(position, rotation);
-        if (questRig != null) questRig.RestoreStandingView();
-        Physics.SyncTransforms();
-        if (movement != null)
-            movement.ResetVerticalVelocity();
-        CurrentSpot = null;
-        IsHidden = false;
-        controller.enabled = controllerWasEnabled;
+    private Quaternion ExitFacing(Vector3 position)
+    {
+        Vector3 away = CurrentSpot != null ? position - CurrentSpot.transform.position
+            : originalRotation * Vector3.forward;
+        away.y = 0f;
+        return away.sqrMagnitude > 0.001f ? Quaternion.LookRotation(away) : originalRotation;
     }
 
     public void SetView(Transform cameraTransform)

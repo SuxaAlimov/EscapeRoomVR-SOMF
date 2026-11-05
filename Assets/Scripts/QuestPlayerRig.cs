@@ -106,7 +106,7 @@ public class QuestPlayerRig : MonoBehaviour
 
     private void Update()
     {
-        if (!IsVR || (hiding != null && hiding.IsHidden) || !controller.enabled)
+        if (!IsVR || (hiding != null && (hiding.IsHidden || hiding.IsTransitioning)) || !controller.enabled)
         {
             verticalVelocity = 0f;
             return;
@@ -140,6 +140,14 @@ public class QuestPlayerRig : MonoBehaviour
         if (!IsVR) return;
         // Move the rig, never the tracked camera: physical head tracking remains intact.
         xrOrigin.MoveCameraToWorldLocation(eyePosition);
+    }
+
+    public void AlignExitFacing(Vector3 forward)
+    {
+        if (!IsVR) return;
+        Vector3 headForward = Vector3.ProjectOnPlane(input.View.forward, Vector3.up);
+        if (headForward.sqrMagnitude > 0.001f)
+            xrOrigin.RotateAroundCameraUsingOriginUp(Vector3.SignedAngle(headForward, forward, Vector3.up));
     }
 
     public void RestoreStandingView()

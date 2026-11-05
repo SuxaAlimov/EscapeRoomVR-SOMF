@@ -21,6 +21,11 @@ public class DoorInteract : MonoBehaviour
 
     }
 
+    public void OpenForEnemy()
+    {
+        isOpen = true;
+    }
+
     void Update()
     {
         if (PlayerInteraction.TryInteract(transform, interactionDistance, KeyCode.E))

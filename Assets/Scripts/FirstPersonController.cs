@@ -41,7 +41,7 @@ public class FirstPersonController : MonoBehaviour
                 Quaternion.Euler(cameraPitch, 0f, 0f);
         }
 
-        if ((playerHiding != null && playerHiding.IsHidden) || !controller.enabled)
+        if ((playerHiding != null && (playerHiding.IsHidden || playerHiding.IsTransitioning)) || !controller.enabled)
         {
             verticalVelocity = 0f;
             HandleCursor();

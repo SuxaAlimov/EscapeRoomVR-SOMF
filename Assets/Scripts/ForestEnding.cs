@@ -11,6 +11,7 @@ public class ForestEnding : MonoBehaviour
 {
     public Material groundMaterial, barkMaterial, pineMaterial, stoneMaterial, redMaterial;
     public AudioClip rainSound;
+    public Material weatherParticleMaterial;
     public Material asphaltMaterial, carPaintMaterial, carMetalMaterial, carRubberMaterial, carSeatMaterial;
     public AudioClip carDoorOpen, carDoorClose;
     public bool HasStarted { get; private set; }
@@ -26,6 +27,7 @@ public class ForestEnding : MonoBehaviour
     private TMP_FontAsset endingFont;
     private bool exploring, finishing, nearCar;
     private AudioSource rainAudio;
+    private Sprite endBloodSprite;
     private const float RoadZ=52f;
     private const float FootExitZ=66f;
 
@@ -201,15 +203,22 @@ public class ForestEnding : MonoBehaviour
     {
         GameObject go=new GameObject("Forest_Downpour");go.transform.SetParent(forest,false);go.transform.rotation=Quaternion.Euler(90,0,0);
         rain=go.AddComponent<ParticleSystem>();rain.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main=rain.main;main.loop=true;main.startLifetime=1f;main.startSpeed=23f;main.startSize=.025f;main.maxParticles=2200;main.simulationSpace=ParticleSystemSimulationSpace.World;main.startColor=new Color(.65f,.76f,.88f,.4f);
+        var main=rain.main;main.loop=true;main.startLifetime=1f;main.startSpeed=23f;main.startSize=.025f;main.maxParticles=PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR?1000:2200;main.simulationSpace=ParticleSystemSimulationSpace.World;main.startColor=new Color(.65f,.76f,.88f,.4f);
         var collision=rain.collision;collision.enabled=true;collision.type=ParticleSystemCollisionType.World;
-        collision.mode=ParticleSystemCollisionMode.Collision3D;collision.quality=ParticleSystemCollisionQuality.Medium;collision.lifetimeLoss=1f;
-        var emission=rain.emission;emission.rateOverTime=700;
+        collision.mode=ParticleSystemCollisionMode.Collision3D;collision.quality=PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR?ParticleSystemCollisionQuality.Low:ParticleSystemCollisionQuality.Medium;collision.lifetimeLoss=1f;
+        var emission=rain.emission;emission.rateOverTime=PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR?300:700;
         var shape=rain.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new Vector3(26,26,1);
         Shader shader=Shader.Find("Universal Render Pipeline/Particles/Unlit");if(shader==null)shader=Shader.Find("Particles/Standard Unlit");
-        if(shader!=null)
+        if(weatherParticleMaterial!=null || shader!=null)
         {
-            rainMaterial=new Material(shader);rainMaterial.SetFloat("_Surface",1);rainMaterial.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);rainMaterial.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);rainMaterial.SetFloat("_ZWrite",0);rainMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");rainMaterial.renderQueue=3000;
+            rainMaterial=weatherParticleMaterial!=null?new Material(weatherParticleMaterial):new Material(shader);
+            if(weatherParticleMaterial==null)
+            {
+                rainMaterial.SetFloat("_Surface",1);rainMaterial.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                rainMaterial.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);rainMaterial.SetFloat("_ZWrite",0);
+                rainMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            }
+            rainMaterial.renderQueue=3000;
             ParticleSystemRenderer renderer=go.GetComponent<ParticleSystemRenderer>();renderer.sharedMaterial=rainMaterial;renderer.renderMode=ParticleSystemRenderMode.Stretch;renderer.lengthScale=2f;renderer.velocityScale=.04f;
         }
         rain.transform.position=transform.position+Vector3.up*11;rain.Play();
@@ -244,7 +253,9 @@ public class ForestEnding : MonoBehaviour
         bool close=Vector3.Distance(transform.position,vehicle.transform.position)<4.2f;
         if(close && !nearCar && QuestKeyFlow.Active!=null)
             QuestKeyFlow.Active.ShowMessage(HasCarKey()
-                ? "Use the driver's door [E] to escape by car, or keep running into the forest."
+                ? (PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR
+                    ? "Point at the driver's door and press the right trigger, or keep running into the forest."
+                    : "Use the driver's door [E] to escape by car, or keep running into the forest.")
                 : "The car is locked. Its key was hidden in the house. Keep running!",7f);
         nearCar=close;
         if(close && PlayerInteraction.TryInteract(vehicle.transform,3f,KeyCode.E))
@@ -276,7 +287,7 @@ public class ForestEnding : MonoBehaviour
         }
         ShowEndCard(fade,"YOU WIN");
     }
-    private void ShowEndCard(Image backdrop,string words)
+    private void ShowEndCard(Image backdrop,string words,bool bloody=false)
     {
         if(backdrop==null)backdrop=CreateFade();
         if(PlayerInteraction.Active!=null)PlayerInteraction.Active.IsGameOver=true;
@@ -288,10 +299,33 @@ public class ForestEnding : MonoBehaviour
         GameObject go=new GameObject("Ending_Title",typeof(RectTransform),typeof(CanvasRenderer),typeof(TextMeshProUGUI));
         go.transform.SetParent(backdrop.transform,false);
         TextMeshProUGUI title=go.GetComponent<TextMeshProUGUI>();title.font=endingFont;title.text=words;
-        title.alignment=TextAlignmentOptions.Center;title.color=Color.white;
+        title.alignment=TextAlignmentOptions.Center;title.color=bloody?Color.red:Color.white;
         title.enableAutoSizing=true;title.fontSizeMin=34;title.fontSizeMax=80;title.raycastTarget=false;
         title.rectTransform.anchorMin=new Vector2(.1f,.3f);title.rectTransform.anchorMax=new Vector2(.9f,.7f);
         title.rectTransform.offsetMin=title.rectTransform.offsetMax=Vector2.zero;
+        if(bloody)StartCoroutine(RevealEndBlood(title));
+    }
+    private IEnumerator RevealEndBlood(TMP_Text title)
+    {
+        HorrorHud hud=actor!=null?actor.GetComponent<HorrorHud>():null;
+        if(hud==null || hud.bloodTexture==null)yield break;
+        Texture2D texture=hud.bloodTexture;
+        endBloodSprite=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,1f));
+        GameObject go=new GameObject("The_END_Blood",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));
+        go.transform.SetParent(title.transform,false);
+        Image drips=go.GetComponent<Image>();drips.sprite=endBloodSprite;drips.raycastTarget=false;
+        RectTransform rect=drips.rectTransform;
+        rect.anchorMin=rect.anchorMax=new Vector2(.5f,.5f);rect.pivot=new Vector2(.5f,1f);
+        for(float t=0;t<3f;t+=Time.deltaTime)
+        {
+            title.ForceMeshUpdate();Bounds bounds=title.textBounds;
+            rect.anchoredPosition=new Vector2(bounds.center.x,bounds.min.y+title.fontSize*.035f);
+            rect.sizeDelta=new Vector2(bounds.size.x*.94f,title.fontSize*1.15f);
+            rect.localScale=new Vector3(1,Mathf.Lerp(.04f,1,Mathf.Clamp01(t/2.8f)),1);
+            drips.color=new Color(1,1,1,Mathf.Clamp01(t*2));
+            yield return null;
+        }
+        rect.localScale=Vector3.one;drips.color=Color.white;
     }
     private void SeatDriver(Transform view)
     {
@@ -314,6 +348,15 @@ public class ForestEnding : MonoBehaviour
         for(float t=0;t<.25f;t+=Time.deltaTime){if(fade!=null)fade.color=new Color(0,0,0,t/.25f);yield return null;}
         if(fade!=null)fade.color=Color.black;
         SeatDriver(view);
+        if(vr)
+        {
+            QuestPlayerRig rig=GetComponent<QuestPlayerRig>();
+            if(rig!=null)rig.AlignExitFacing(vehicle.transform.forward);
+            SeatDriver(view);
+        }
+        // Keep a seat-relative BODY offset, so physical VR leaning remains tracked.
+        Vector3 seatedBody=vehicle.transform.InverseTransformPoint(transform.position);
+        Quaternion seatedRotation=Quaternion.Inverse(vehicle.transform.rotation)*transform.rotation;
         if(view!=null && !vr)view.localRotation=Quaternion.identity;
         vehicle.DriverDoor.localRotation=Quaternion.identity;
         if(carDoorClose!=null)doorSound.PlayOneShot(carDoorClose);
@@ -329,11 +372,12 @@ public class ForestEnding : MonoBehaviour
             elapsed+=Time.deltaTime;
             // Stop acceleration at the end of a short ride; the player can take time to look back.
             float distance=elapsed<9f?Mathf.Min(elapsed,2f)*2.5f*Time.deltaTime:0;
-            vehicle.transform.position+=vehicle.transform.forward*distance;vehicle.AnimateWheels(distance);SeatDriver(view);
+            vehicle.transform.position+=vehicle.transform.forward*distance;vehicle.AnimateWheels(distance);
+            transform.SetPositionAndRotation(vehicle.transform.TransformPoint(seatedBody),vehicle.transform.rotation*seatedRotation);
             if(!vr && view!=null)
             {
-                yaw=Mathf.Clamp(yaw+Input.GetAxis("Mouse X")*2f,-175,175);
-                pitch=Mathf.Clamp(pitch-Input.GetAxis("Mouse Y")*2f,-55,55);
+                yaw=Mathf.Clamp(yaw+DesktopInput.LookDelta.x*2f,-175,175);
+                pitch=Mathf.Clamp(pitch-DesktopInput.LookDelta.y*2f,-55,55);
                 view.localRotation=Quaternion.Euler(pitch,yaw,0);
             }
             if(!revealed && elapsed>=3f && actor!=null)
@@ -368,7 +412,7 @@ public class ForestEnding : MonoBehaviour
         fade=CreateFade();
         if(fade!=null)fade.color=Color.black;
         yield return new WaitForSeconds(.8f);
-        ShowEndCard(fade,"The END");
+        ShowEndCard(fade,"The END",true);
     }
     private void LateUpdate()
     {
@@ -378,6 +422,7 @@ public class ForestEnding : MonoBehaviour
     {
         foreach(Mesh mesh in meshes)if(mesh!=null)Destroy(mesh);
         if(rainMaterial!=null)Destroy(rainMaterial);
+        if(endBloodSprite!=null)Destroy(endBloodSprite);
         if(forest!=null)Destroy(forest.gameObject);
     }
 }

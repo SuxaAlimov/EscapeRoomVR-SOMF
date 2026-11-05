@@ -27,6 +27,11 @@ public class QuestPlayerRig : MonoBehaviour
         controller = GetComponent<CharacterController>();
         hiding = GetComponent<PlayerHiding>();
         input = GetComponent<PlayerInteraction>();
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // Do not run the desktop camera/legacy locomotion while XR initializes.
+        FirstPersonController movement=GetComponent<FirstPersonController>();
+        if(movement!=null)movement.enabled=false;
+#endif
         if (unusedCamera != null) unusedCamera.gameObject.SetActive(false);
         if (xrOrigin != null) xrOrigin.gameObject.SetActive(false);
     }
@@ -58,6 +63,9 @@ public class QuestPlayerRig : MonoBehaviour
             return;
         }
         IsVR = true;
+        Application.targetFrameRate=72;
+        QualitySettings.vSyncCount=0;
+        Screen.sleepTimeout=SleepTimeout.NeverSleep;
         FirstPersonController desktopMovement = GetComponent<FirstPersonController>();
         if (desktopMovement != null) desktopMovement.enabled = false;
         if (desktopCamera != null) desktopCamera.gameObject.SetActive(false);
@@ -71,6 +79,10 @@ public class QuestPlayerRig : MonoBehaviour
         xrOrigin.transform.localRotation = Quaternion.identity;
         xrOrigin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Floor;
         xrOrigin.CameraYOffset = 1.7f; // Used only when floor tracking is unavailable.
+        xrOrigin.Camera.nearClipPlane=.05f;
+        xrOrigin.Camera.farClipPlane=100f;
+        xrOrigin.Camera.allowHDR=false;
+        xrOrigin.Camera.allowMSAA=true;
         xrOrigin.gameObject.SetActive(true);
         input.IsVR = true;
         input.View = xrOrigin.Camera.transform;
@@ -86,6 +98,14 @@ public class QuestPlayerRig : MonoBehaviour
         }
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = false;
+        StartCoroutine(ShowControls());
+    }
+
+    private IEnumerator ShowControls()
+    {
+        yield return null; // QuestKeyFlow creates its message canvas in Start.
+        if(QuestKeyFlow.Active!=null)
+            QuestKeyFlow.Active.ShowMessage("Left stick: move | Right stick: turn | Right trigger: interact | A: flashlight",10f);
     }
 
     private Transform CreateHand(string label)
@@ -106,7 +126,7 @@ public class QuestPlayerRig : MonoBehaviour
 
     private void Update()
     {
-        if (!IsVR || (hiding != null && (hiding.IsHidden || hiding.IsTransitioning)) || !controller.enabled)
+        if (!IsVR || input==null || input.IsGameOver || input.InputSuspended || !Application.isFocused || (hiding != null && (hiding.IsHidden || hiding.IsTransitioning)) || !controller.enabled)
         {
             verticalVelocity = 0f;
             return;
@@ -118,6 +138,7 @@ public class QuestPlayerRig : MonoBehaviour
         controller.center = new Vector3(head.x, feet + controller.height * 0.5f, head.z);
 
         Vector3 forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
+        if(forward.sqrMagnitude<.01f)forward=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
         Vector3 right = Vector3.Cross(Vector3.up, forward);
         Vector2 stick = Vector2.ClampMagnitude(input.Move, 1f);
         if (stick.magnitude < 0.15f) stick = Vector2.zero;

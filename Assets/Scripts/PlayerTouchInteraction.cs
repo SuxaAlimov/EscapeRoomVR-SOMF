@@ -16,7 +16,7 @@ public class PlayerTouchInteraction : MonoBehaviour
     private void Update()
     {
         PlayerInteraction input = PlayerInteraction.Active;
-        if (input == null || !input.IsVR) return;
+        if (input == null || !input.IsVR || input.IsGameOver || input.InputSuspended) return;
         Touch(input.LeftHand);
         Touch(input.RightHand);
     }

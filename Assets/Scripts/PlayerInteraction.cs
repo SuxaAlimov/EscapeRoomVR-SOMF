@@ -54,6 +54,8 @@ public class PlayerInteraction : MonoBehaviour
         right.TryGetFeatureValue(CommonUsages.primary2DAxis, out Vector2 turn);
         Move = move;
         Turn = turn;
+        if(!Application.isFocused || IsGameOver || InputSuspended)
+        {Move=Turn=Vector2.zero;interactPressed=togglePressed=false;}
         UpdateHand(left, LeftHand);
         RightTracked = UpdateHand(right, RightHand);
     }
@@ -83,13 +85,13 @@ public class PlayerInteraction : MonoBehaviour
     public static bool Pressed(KeyCode key)
     {
         if (Active != null && (Active.IsGameOver || Active.InputSuspended)) return false;
-        return Active != null && Active.IsVR ? Active.interactPressed : Input.GetKeyDown(key);
+        return Active != null && Active.IsVR ? Active.interactPressed : DesktopInput.Pressed(key);
     }
 
     public static bool TogglePressed(KeyCode key)
     {
         if (Active != null && (Active.IsGameOver || Active.InputSuspended)) return false;
-        return Active != null && Active.IsVR ? Active.togglePressed : Input.GetKeyDown(key);
+        return Active != null && Active.IsVR ? Active.togglePressed : DesktopInput.Pressed(key);
     }
 
     public static Ray AimRay

@@ -11155,6 +11155,7 @@ GameObject:
   - component: {fileID: 5500000000598}
   - component: {fileID: 6500000000824}
   - component: {fileID: 6800000000001}
+  - component: {fileID: 7000000000001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -15753,8 +15754,8 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.01
-  far clip plane: 1000
+  near clip plane: 0.05
+  far clip plane: 100
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -22805,8 +22806,8 @@ MonoBehaviour:
   m_Camera: {fileID: 1368181438}
   m_OriginBaseGameObject: {fileID: 2081247869}
   m_CameraFloorOffsetObject: {fileID: 326156248}
-  m_RequestedTrackingOriginMode: 0
-  m_CameraYOffset: 1.1176
+  m_RequestedTrackingOriginMode: 2
+  m_CameraYOffset: 1.7
 --- !u!4 &2081247872
 Transform:
   m_ObjectHideFlags: 0
@@ -107356,6 +107357,20 @@ MonoBehaviour:
   carSeatMaterial: {fileID: 2100000, guid: 85b76e58c9a740588e78f152abbcd4c7, type: 2}
   carDoorOpen: {fileID: 8300000, guid: 6549541d940e4c018afef2de8db95249, type: 3}
   carDoorClose: {fileID: 8300000, guid: 8baa33bcfa704c788f87973c4f3ad136, type: 3}
+  weatherParticleMaterial: {fileID: 2100000, guid: 636322301315431a839a0654cf379d37, type: 2}
+--- !u!114 &7000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 981598670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dac88c52b1c74abc8ca1fcdc56c7cd85, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::QuestAimPointer
+  material: {fileID: 2100000, guid: 636322301315431a839a0654cf379d37, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

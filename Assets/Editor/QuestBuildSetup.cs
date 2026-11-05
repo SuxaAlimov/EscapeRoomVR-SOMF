@@ -6,6 +6,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.XR.Management;
 using UnityEditor.XR.Management;
 using UnityEditor.XR.Management.Metadata;
@@ -21,7 +22,12 @@ public static class QuestBuildSetup
     [MenuItem("Escape Room/Quest/1. Configure Android")]
     public static void Configure()
     {
+#if !ENABLE_INPUT_SYSTEM
+        throw new InvalidOperationException("Enable Input System Package (New) in Player Settings > Active Input Handling and restart Unity.");
+#endif
         var target = NamedBuildTarget.Android;
+        PlayerSettings.SetApplicationIdentifier(target,"com.somf.escaperoomvr");
+        EditorUserBuildSettings.androidBuildSubtarget=MobileTextureSubtarget.ASTC;
         PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.GameActivity;
@@ -29,7 +35,11 @@ public static class QuestBuildSetup
         PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
         PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan });
         PlayerSettings.colorSpace = ColorSpace.Linear;
-        // Legacy Input remains available for desktop; Quest reads UnityEngine.XR devices.
+        // Desktop now uses the Input System too; Android no longer needs unsupported Both mode.
+        var mobile=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/Mobile_RPAsset.asset");
+        if(mobile==null)throw new InvalidOperationException("Missing mobile rendering pipeline.");
+        mobile.msaaSampleCount=2;mobile.renderScale=.9f;mobile.supportsHDR=false;mobile.shadowDistance=22f;
+        EditorUtility.SetDirty(mobile);
 
         var perTarget = AssetDatabase.LoadAssetAtPath<XRGeneralSettingsPerBuildTarget>(XRPath);
         if (perTarget == null) throw new InvalidOperationException("Missing XR Management settings.");
@@ -109,11 +119,17 @@ public static class QuestBuildSetup
     }
 
     [MenuItem("Escape Room/Quest/2. Build APK")]
-    public static void BuildApk()
+    public static void BuildApk() => Build(false);
+
+    [MenuItem("Escape Room/Quest/3. Build and Run on USB Quest")]
+    public static void BuildAndRun() => Build(true);
+
+    private static void Build(bool run)
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new InvalidOperationException("Select Android in File > Build Profiles first (Android Build Support is required).");
         Configure();
+        QuestBuildValidation.Validate();
         Directory.CreateDirectory("Builds/Quest");
         EditorUserBuildSettings.buildAppBundle = false;
         BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
@@ -121,10 +137,10 @@ public static class QuestBuildSetup
             scenes = new[] { ScenePath },
             target = BuildTarget.Android,
             locationPathName = "Builds/Quest/EscapeRoom.apk",
-            options = BuildOptions.Development
+            options = run ? BuildOptions.AutoRunPlayer : BuildOptions.None
         });
         if (report.summary.result != BuildResult.Succeeded)
             throw new InvalidOperationException("Quest APK build failed. Check the Unity Console.");
-        EditorUtility.RevealInFinder("Builds/Quest/EscapeRoom.apk");
+        if(!Application.isBatchMode)EditorUtility.RevealInFinder("Builds/Quest/EscapeRoom.apk");
     }
 }

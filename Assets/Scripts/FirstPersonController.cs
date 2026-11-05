@@ -25,10 +25,10 @@ public class FirstPersonController : MonoBehaviour
     {
         // Mouse look
         float mouseX =
-            Input.GetAxis("Mouse X") * mouseSensitivity;
+            DesktopInput.LookDelta.x * mouseSensitivity;
 
         float mouseY =
-            Input.GetAxis("Mouse Y") * mouseSensitivity;
+            DesktopInput.LookDelta.y * mouseSensitivity;
 
         transform.Rotate(Vector3.up * mouseX);
 
@@ -49,8 +49,8 @@ public class FirstPersonController : MonoBehaviour
         }
 
         // WASD movement
-        float x = Input.GetAxis("Horizontal");
-        float z = Input.GetAxis("Vertical");
+        float x = DesktopInput.Move.x;
+        float z = DesktopInput.Move.y;
 
         Vector3 move =
             transform.right * x + transform.forward * z;
@@ -81,13 +81,13 @@ public class FirstPersonController : MonoBehaviour
 
     private void HandleCursor()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (DesktopInput.Pressed(KeyCode.Escape))
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
 
-        if (Input.GetMouseButtonDown(0))
+        if (DesktopInput.Clicked)
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;

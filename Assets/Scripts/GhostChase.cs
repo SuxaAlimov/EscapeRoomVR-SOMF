@@ -1,299 +1,352 @@
-
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using TMPro;
 
+[RequireComponent(typeof(NavMeshAgent))]
 public class GhostChase : MonoBehaviour
 {
-    [Header("References")]
     public Transform player;
     public PlayerHiding playerHiding;
-
-    [Header("Horror Sounds")]
     public AudioSource detectionSound;
-
-    [Header("Movement")]
     public float chaseSpeed = 2.5f;
     public float acceleration = 8f;
     public float rotationSpeed = 5f;
-
-    [Header("Detection")]
     public float detectionDistance = 15f;
-    public float catchDistance = 1.5f;
+    public float catchDistance = 1.3f;
     public float warningDistance = 7f;
-
-    [Header("Search")]
     public float searchRadius = 5f;
     public float searchDuration = 8f;
-
-    [Header("UI")]
+    public float fieldOfView = 150f;
+    public float patrolSpeed = 1.7f;
+    [Tooltip("Room centers used for patrol, including rooms 1-9.")]
+    public Transform[] patrolPoints;
+    [Tooltip("Only rooms 5-9 belong in this array.")]
+    public Transform[] spawnPoints;
     public TMP_Text runWarningText;
     public TMP_Text deathText;
-
-    [Header("Warning Animation")]
     public float pulseSpeed = 4f;
     public float minTextScale = 0.9f;
     public float maxTextScale = 1.2f;
 
+    private enum State { Patrol, Chase, Search, Caught }
+    private State state;
     private NavMeshAgent agent;
-    private bool chasing;
-    private bool caughtPlayer;
-    private bool pathWarningShown;
+    private readonly NavMeshPath route = new NavMeshPath();
+    private Vector3 lastSeenPosition;
+    private Vector3 warningScale = Vector3.one;
+    private float searchUntil;
+    private float nextPlan;
+    private float nextSight;
+    private float pulse;
+    private float stuckTime;
+    private bool visible;
+    private bool wasHidden;
+    private int lastPatrol = -1;
 
-    private float searchTimer;
-    private float pulseTimer;
-    private Vector3 lastKnownPosition;
-    private Vector3 warningOriginalScale = Vector3.one;
+    private Vector3 PlayerPosition
+    {
+        get
+        {
+            // Room-scale movement can move the headset away from the Player root.
+            Transform view = PlayerInteraction.CameraTransform;
+            return view != null ? new Vector3(view.position.x, player.position.y, view.position.z)
+                : player.position;
+        }
+    }
 
     private void Awake()
     {
+        agent = GetComponent<NavMeshAgent>();
+        // HouseNavigation builds the collider-based NavMesh before Start runs.
+        agent.enabled = false;
         if (runWarningText != null)
         {
-            warningOriginalScale = runWarningText.transform.localScale;
+            warningScale = runWarningText.transform.localScale;
             runWarningText.gameObject.SetActive(false);
         }
-
-        if (deathText != null)
-            deathText.gameObject.SetActive(false);
-
-    }
-
-    private void OnDisable()
-    {
-        HideRunWarning();
-        if (deathText != null)
-            deathText.gameObject.SetActive(false);
+        if (deathText != null) deathText.gameObject.SetActive(false);
     }
 
     private void Start()
     {
-        agent = GetComponent<NavMeshAgent>();
-
-        if (agent == null)
+        if (player == null)
         {
-            Debug.LogError("GhostChase: NavMeshAgent is missing!");
+            PlayerHiding found = FindFirstObjectByType<PlayerHiding>();
+            if (found != null) player = found.transform;
+        }
+        ResolveRoomAnchors();
+        if (player == null || !SpawnInLateRoom())
+        {
+            Debug.LogError("GhostChase: Assign rooms 5-9 as spawn points and ensure they have a NavMesh.", this);
             enabled = false;
             return;
         }
-
-        if (player == null)
-        {
-            GameObject playerObject = GameObject.Find("Player");
-
-            if (playerObject != null)
-                player = playerObject.transform;
-        }
-
-        if (player == null)
-        {
-            Debug.LogError(
-                "GhostChase: Assign the correct Player in the Inspector!"
-            );
-            enabled = false;
-            return;
-        }
-
-        if (playerHiding == null)
-            playerHiding = player.GetComponent<PlayerHiding>();
-
-        if (!agent.isOnNavMesh)
-        {
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit spawn, 3f, agent.areaMask))
-                agent.Warp(spawn.position);
-            if (!agent.isOnNavMesh)
-            {
-                Debug.LogError("GhostChase: Slendrina cannot reach the NavMesh. Bake Navigation for this scene.", this);
-                enabled = false;
-                return;
-            }
-        }
-
-        agent.speed = chaseSpeed;
+        playerHiding = player.GetComponent<PlayerHiding>();
+        agent.speed = patrolSpeed;
         agent.acceleration = acceleration;
         agent.angularSpeed = rotationSpeed * 100f;
+        agent.stoppingDistance = 0.2f;
+        agent.updatePosition = false;
+        agent.updateRotation = false;
+        state = State.Patrol;
+        ChooseRoom();
+    }
 
-        Debug.Log("GhostChase ready. Tracking: " + player.name);
+    private void ResolveRoomAnchors()
+    {
+        if (patrolPoints != null && patrolPoints.Length > 0 &&
+            spawnPoints != null && spawnPoints.Length > 0) return;
+        // Older scene copies share this script; use their existing floor centers
+        // when they do not yet have the explicit room markers from SLENDRINA.
+        List<Transform> patrol = new List<Transform>();
+        List<Transform> lateRooms = new List<Transform>();
+        foreach (Transform candidate in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+        {
+            int room = 0;
+            for (int i = 1; i <= 9; i++)
+                if (candidate.name.StartsWith("Floor_Room" + i, StringComparison.Ordinal)) room = i;
+            if (candidate.name == "Floor_Junction_Room") room = 9;
+            if (room == 0) continue;
+            patrol.Add(candidate);
+            if (room >= 5) lateRooms.Add(candidate);
+        }
+        if (patrolPoints == null || patrolPoints.Length == 0) patrolPoints = patrol.ToArray();
+        if (spawnPoints == null || spawnPoints.Length == 0) spawnPoints = lateRooms.ToArray();
+    }
+
+    private bool SpawnInLateRoom()
+    {
+        if (spawnPoints == null || spawnPoints.Length == 0) return false;
+        int last = PlayerPrefs.GetInt("Slendrina.LastSpawnRoom", -1);
+        int start = UnityEngine.Random.Range(0, spawnPoints.Length);
+        // Prefer a different room from the previous play session; fall back only
+        // if no alternative spawn has a walkable floor.
+        for (int pass = 0; pass < 2; pass++)
+        for (int i = 0; i < spawnPoints.Length; i++)
+        {
+            int index = (start + i) % spawnPoints.Length;
+            if (pass == 0 && spawnPoints.Length > 1 && index == last) continue;
+            Transform point = spawnPoints[index];
+            if (point == null) continue;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                Vector2 offset = UnityEngine.Random.insideUnitCircle * 0.8f;
+                Vector3 candidate = point.position + new Vector3(offset.x, 0f, offset.y);
+                if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 0.7f, agent.areaMask)) continue;
+                if (Mathf.Abs(hit.position.y - point.position.y) > 0.4f) continue;
+                if (!ClearBodyAt(hit.position)) continue;
+                transform.position = hit.position;
+                transform.rotation = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f);
+                agent.enabled = true;
+                if (!agent.Warp(hit.position)) { agent.enabled = false; continue; }
+                PlayerPrefs.SetInt("Slendrina.LastSpawnRoom", index);
+                PlayerPrefs.Save();
+                return true;
+            }
+        }
+        return false;
     }
 
     private void Update()
     {
-        if (agent == null || player == null || caughtPlayer)
-            return;
-
-        if (!agent.isOnNavMesh)
-            return;
-
-        bool isHidden =
-            playerHiding != null && playerHiding.IsHidden;
-
-        if (isHidden)
+        if (!agent.enabled || !agent.isOnNavMesh || player == null || state == State.Caught) return;
+        bool hidden = playerHiding != null && playerHiding.IsHidden;
+        if (hidden && !wasHidden)
         {
-            HideRunWarning();
-
-            if (chasing)
-            {
-                chasing = false;
-                searchTimer = searchDuration;
-                lastKnownPosition = player.position;
-            }
-
-            SearchForPlayer();
-            return;
+            // Forget the hiding location and walk to another room instead of camping.
+            visible = false;
+            state = State.Patrol;
+            agent.ResetPath();
+            ChooseRoom();
         }
-
-        float distance = Vector3.Distance(
-            transform.position,
-            player.position
-        );
-
-        if (distance <= detectionDistance && !chasing)
+        wasHidden = hidden;
+        if (Time.time >= nextSight)
         {
-            chasing = true;
-            lastKnownPosition = player.position;
-
-            if (detectionSound != null)
-            {
-                detectionSound.Play();
-            }
+            nextSight = Time.time + 0.12f;
+            visible = !hidden && CanSeePlayer();
         }
-        else if (chasing)
+        if (visible)
         {
-            lastKnownPosition = player.position;
-        }
-
-        UpdateRunWarning(distance);
-
-        if (chasing)
-        {
-            agent.isStopped = false;
-            agent.speed = chaseSpeed;
-            agent.SetDestination(player.position);
-
-            if (!agent.pathPending &&
-                agent.hasPath &&
-                agent.pathStatus != NavMeshPathStatus.PathComplete &&
-                !pathWarningShown)
+            if (state != State.Chase && detectionSound != null) detectionSound.Play();
+            state = State.Chase;
+            lastSeenPosition = PlayerPosition;
+            if (Time.time >= nextPlan)
             {
-                Debug.LogWarning(
-                    "GhostChase: Incomplete path. Check the NavMesh."
-                );
-                pathWarningShown = true;
+                Plan(lastSeenPosition);
+                nextPlan = Time.time + 0.25f;
             }
-
-            if (distance <= catchDistance)
+            if (Vector3.Distance(transform.position, PlayerPosition) <= catchDistance && CanSeePlayer())
                 CatchPlayer();
-
-            return;
         }
-
-        SearchForPlayer();
-    }
-
-    private void UpdateRunWarning(float distance)
-    {
-        if (runWarningText == null)
-            return;
-
-        bool shouldWarn =
-            chasing && distance <= warningDistance;
-
-        if (!shouldWarn)
+        else if (state == State.Chase)
         {
-            HideRunWarning();
-            return;
+            state = State.Search;
+            searchUntil = Time.time + searchDuration;
+            Plan(lastSeenPosition); // Remember only where she last actually saw the player.
+            nextPlan = Time.time + 0.5f;
         }
-
-        if (!runWarningText.gameObject.activeSelf)
-            runWarningText.gameObject.SetActive(true);
-
-        pulseTimer += Time.deltaTime * pulseSpeed;
-
-        float pulse = (Mathf.Sin(pulseTimer) + 1f) / 2f;
-
-        float scale = Mathf.Lerp(
-            minTextScale,
-            maxTextScale,
-            pulse
-        );
-
-        runWarningText.transform.localScale =
-            warningOriginalScale * scale;
-
-        runWarningText.color = new Color(
-            1f,
-            0f,
-            0f,
-            Mathf.Lerp(0.65f, 1f, pulse)
-        );
-    }
-
-    private void HideRunWarning()
-    {
-        if (runWarningText != null &&
-            runWarningText.gameObject.activeSelf)
+        else if (state == State.Search)
         {
-            runWarningText.gameObject.SetActive(false);
-            runWarningText.transform.localScale =
-                warningOriginalScale;
-        }
-    }
-
-    private void SearchForPlayer()
-    {
-        if (agent == null || caughtPlayer || !agent.isOnNavMesh)
-            return;
-
-        if (searchTimer > 0f)
-        {
-            agent.isStopped = false;
-            searchTimer -= Time.deltaTime;
-
-            if (!agent.pathPending &&
-                (!agent.hasPath ||
-                 agent.remainingDistance <= 0.5f))
+            if (Time.time >= searchUntil)
             {
-                Vector3 randomPosition =
-                    lastKnownPosition +
-                    Random.insideUnitSphere * searchRadius;
-
-                if (NavMesh.SamplePosition(
-                    randomPosition,
-                    out NavMeshHit hit,
-                    searchRadius,
-                    NavMesh.AllAreas))
-                {
-                    agent.SetDestination(hit.position);
-                }
+                state = State.Patrol;
+                ChooseRoom();
+            }
+            else if (Arrived() && Time.time >= nextPlan)
+            {
+                Vector2 offset = UnityEngine.Random.insideUnitCircle * searchRadius;
+                Plan(lastSeenPosition + new Vector3(offset.x, 0f, offset.y));
+                nextPlan = Time.time + 0.8f;
             }
         }
-        else
+        else if (state == State.Patrol && Arrived() && Time.time >= nextPlan)
+            ChooseRoom();
+
+        if (!agent.pathPending && agent.hasPath &&
+            agent.pathStatus != NavMeshPathStatus.PathComplete && Time.time >= nextPlan)
         {
-            agent.isStopped = true;
-            chasing = false;
+            agent.ResetPath();
+            if (state == State.Chase) Plan(lastSeenPosition); else ChooseRoom();
+            nextPlan = Time.time + 0.8f;
         }
+        agent.speed = state == State.Chase ? chaseSpeed : patrolSpeed;
+        UpdateWarning(state == State.Chase && visible &&
+            Vector3.Distance(transform.position, PlayerPosition) <= warningDistance);
+    }
+
+    private bool CanSeePlayer()
+    {
+        Transform view = PlayerInteraction.CameraTransform;
+        Vector3 target = view != null ? view.position : player.position + Vector3.up * 0.6f;
+        Vector3 eye = transform.position + Vector3.up * 1.55f;
+        Vector3 direction = target - eye;
+        if (direction.magnitude > detectionDistance) return false;
+        Vector3 flat = Vector3.ProjectOnPlane(direction, Vector3.up);
+        if (flat.magnitude > 2f && Vector3.Angle(transform.forward, flat) > fieldOfView * 0.5f) return false;
+        RaycastHit[] hits = Physics.RaycastAll(eye, direction.normalized, direction.magnitude,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
+            return hit.transform == player || hit.transform.IsChildOf(player);
+        }
+        return true; // Ray ended at the camera without an intervening solid object.
+    }
+
+    private bool Plan(Vector3 position)
+    {
+        if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 1.3f, agent.areaMask)) return false;
+        if (!agent.CalculatePath(hit.position, route) || route.status != NavMeshPathStatus.PathComplete) return false;
+        agent.isStopped = false;
+        return agent.SetPath(route);
+    }
+
+    private bool Arrived()
+    {
+        return !agent.pathPending && (!agent.hasPath || agent.remainingDistance <= 0.5f);
+    }
+
+    private void ChooseRoom()
+    {
+        nextPlan = Time.time + 0.8f;
+        if (patrolPoints == null || patrolPoints.Length == 0) return;
+        int start = UnityEngine.Random.Range(0, patrolPoints.Length);
+        for (int pass = 0; pass < 2; pass++)
+        for (int i = 0; i < patrolPoints.Length; i++)
+        {
+            int index = (start + i) % patrolPoints.Length;
+            Transform point = patrolPoints[index];
+            if (point == null || (pass == 0 && index == lastPatrol)) continue;
+            if (Vector3.Distance(transform.position, point.position) < 3f) continue;
+            if (playerHiding != null && playerHiding.IsHidden &&
+                Vector3.Distance(point.position, playerHiding.CurrentSpot != null
+                    ? playerHiding.CurrentSpot.transform.position : PlayerPosition) < 7f) continue;
+            if (!Plan(point.position)) continue;
+            lastPatrol = index;
+            return;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh || state == State.Caught) return;
+        Vector3 movement = agent.nextPosition - transform.position;
+        if (movement.sqrMagnitude < 0.000001f) return;
+        // The baked route is also constrained by real wall/door colliders. Never
+        // blindly copy an agent position through a wall, even if a bake is wrong.
+        float radius = 0.29f;
+        Vector3 bottom = transform.position + Vector3.up * (radius + 0.04f);
+        Vector3 top = transform.position + Vector3.up * (1.85f - radius);
+        RaycastHit[] hits = Physics.CapsuleCastAll(bottom, top, radius, movement.normalized,
+            movement.magnitude + 0.025f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        bool blocked = false;
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.transform == transform || hit.transform.IsChildOf(transform) ||
+                hit.transform == player || hit.transform.IsChildOf(player)) continue;
+            DoorInteract door = hit.collider.GetComponentInParent<DoorInteract>();
+            if (door != null) door.OpenForEnemy();
+            blocked = true;
+        }
+        if (blocked)
+        {
+            agent.nextPosition = transform.position;
+            stuckTime += Time.deltaTime;
+            if (stuckTime > 2f)
+            {
+                agent.ResetPath();
+                if (state == State.Chase) Plan(lastSeenPosition); else ChooseRoom();
+                stuckTime = 0f;
+            }
+            return;
+        }
+        stuckTime = 0f;
+        transform.position = agent.nextPosition;
+        Vector3 heading = Vector3.ProjectOnPlane(movement, Vector3.up);
+        if (heading.sqrMagnitude > 0.0001f)
+            transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                Quaternion.LookRotation(heading), rotationSpeed * 100f * Time.deltaTime);
+    }
+
+    private bool ClearBodyAt(Vector3 position)
+    {
+        foreach (Collider shape in Physics.OverlapCapsule(position + Vector3.up * 0.38f,
+            position + Vector3.up * 1.5f, 0.28f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (shape.transform != transform && !shape.transform.IsChildOf(transform)) return false;
+        return true;
+    }
+
+    private void UpdateWarning(bool show)
+    {
+        if (runWarningText == null) return;
+        runWarningText.gameObject.SetActive(show);
+        if (!show) { runWarningText.transform.localScale = warningScale; return; }
+        pulse += Time.deltaTime * pulseSpeed;
+        float t = (Mathf.Sin(pulse) + 1f) * 0.5f;
+        runWarningText.transform.localScale = warningScale * Mathf.Lerp(minTextScale, maxTextScale, t);
+        runWarningText.color = new Color(1f, 0f, 0f, Mathf.Lerp(0.65f, 1f, t));
     }
 
     private void CatchPlayer()
     {
-        if (caughtPlayer)
-            return;
-
-        caughtPlayer = true;
-        chasing = false;
-
+        state = State.Caught;
         agent.isStopped = true;
         agent.ResetPath();
-
-        HideRunWarning();
-
+        UpdateWarning(false);
         if (deathText != null)
         {
-            deathText.gameObject.SetActive(true);
             deathText.text = "YOU'RE DEAD!";
             deathText.color = Color.red;
+            deathText.gameObject.SetActive(true);
         }
+    }
 
-        Debug.Log("YOU'RE DEAD! The ghost caught the player.");
-        
+    private void OnDisable()
+    {
+        UpdateWarning(false);
+        if (deathText != null) deathText.gameObject.SetActive(false);
     }
 }

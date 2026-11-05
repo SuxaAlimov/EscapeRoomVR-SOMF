@@ -109,7 +109,7 @@ public class PlayerInteraction : MonoBehaviour
 
     public static bool TryInteract(Transform target, float distance, KeyCode key)
     {
-        if (Active != null && Active.hiding != null && Active.hiding.IsHidden) return false;
+        if (Active != null && Active.hiding != null && (Active.hiding.IsHidden || Active.hiding.IsTransitioning)) return false;
         if (!Pressed(key) || CameraTransform == null) return false;
         if (!Physics.Raycast(AimRay, out RaycastHit hit, distance,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;

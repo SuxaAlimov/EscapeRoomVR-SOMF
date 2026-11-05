@@ -5,6 +5,7 @@ public class SlendrinaVisual : MonoBehaviour
 {
     public Transform model;
     public float height = 1.9f;
+    [Range(0.4f, 1f)] public float widthScale = 0.72f;
 
     private void Awake()
     {
@@ -17,6 +18,7 @@ public class SlendrinaVisual : MonoBehaviour
         foreach (Renderer renderer in renderers) bounds.Encapsulate(renderer.bounds);
         if (bounds.size.y < 0.0001f) return;
         model.localScale *= height / bounds.size.y;
+        model.localScale = Vector3.Scale(model.localScale, new Vector3(widthScale, 1f, widthScale));
         bounds = renderers[0].bounds;
         foreach (Renderer renderer in renderers) bounds.Encapsulate(renderer.bounds);
         model.position += new Vector3(transform.position.x - bounds.center.x,

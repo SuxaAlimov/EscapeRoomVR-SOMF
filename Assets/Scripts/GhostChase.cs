@@ -45,6 +45,26 @@ public class GhostChase : MonoBehaviour
     private Vector3 lastKnownPosition;
     private Vector3 warningOriginalScale = Vector3.one;
 
+    private void Awake()
+    {
+        if (runWarningText != null)
+        {
+            warningOriginalScale = runWarningText.transform.localScale;
+            runWarningText.gameObject.SetActive(false);
+        }
+
+        if (deathText != null)
+            deathText.gameObject.SetActive(false);
+
+    }
+
+    private void OnDisable()
+    {
+        HideRunWarning();
+        if (deathText != null)
+            deathText.gameObject.SetActive(false);
+    }
+
     private void Start()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -80,15 +100,6 @@ public class GhostChase : MonoBehaviour
         agent.acceleration = acceleration;
         agent.angularSpeed = rotationSpeed * 100f;
 
-        if (runWarningText != null)
-        {
-            warningOriginalScale = runWarningText.transform.localScale;
-            runWarningText.gameObject.SetActive(false);
-        }
-
-        if (deathText != null)
-            deathText.gameObject.SetActive(false);
-
         Debug.Log("GhostChase ready. Tracking: " + player.name);
     }
 
@@ -123,8 +134,6 @@ public class GhostChase : MonoBehaviour
             player.position
         );
 
-        UpdateRunWarning(distance);
-
         if (distance <= detectionDistance && !chasing)
         {
             chasing = true;
@@ -139,6 +148,8 @@ public class GhostChase : MonoBehaviour
         {
             lastKnownPosition = player.position;
         }
+
+        UpdateRunWarning(distance);
 
         if (chasing)
         {

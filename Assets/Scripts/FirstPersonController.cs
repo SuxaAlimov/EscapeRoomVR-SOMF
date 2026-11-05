@@ -11,10 +11,12 @@ public class FirstPersonController : MonoBehaviour
     private CharacterController controller;
     private float verticalVelocity;
     private float cameraPitch;
+    private PlayerHiding playerHiding;
 
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        playerHiding = GetComponent<PlayerHiding>();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -37,6 +39,13 @@ public class FirstPersonController : MonoBehaviour
         {
             playerCamera.localRotation =
                 Quaternion.Euler(cameraPitch, 0f, 0f);
+        }
+
+        if ((playerHiding != null && playerHiding.IsHidden) || !controller.enabled)
+        {
+            verticalVelocity = 0f;
+            HandleCursor();
+            return;
         }
 
         // WASD movement
@@ -62,6 +71,16 @@ public class FirstPersonController : MonoBehaviour
 
         controller.Move(velocity * Time.deltaTime);
 
+        HandleCursor();
+    }
+
+    public void ResetVerticalVelocity()
+    {
+        verticalVelocity = 0f;
+    }
+
+    private void HandleCursor()
+    {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             Cursor.lockState = CursorLockMode.None;

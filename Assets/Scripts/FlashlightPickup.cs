@@ -1,5 +1,3 @@
-
-
 using UnityEngine;
 
 public class FlashlightPickup : MonoBehaviour
@@ -11,77 +9,77 @@ public class FlashlightPickup : MonoBehaviour
     [Header("Pickup Settings")]
     public float pickupDistance = 2f;
     public KeyCode pickupKey = KeyCode.E;
+    public KeyCode toggleKey = KeyCode.F;
 
     [Header("Position In Hand")]
     public Vector3 handPosition = new Vector3(0.35f, -0.05f, 0.65f);
     public Vector3 handRotation = Vector3.zero;
 
-    private bool isPickedUp = false;
+    private bool isPickedUp;
     private Camera playerCam;
 
     private void Start()
     {
         if (playerCamera != null)
-        {
             playerCam = playerCamera.GetComponent<Camera>();
-        }
+        if (playerCam == null)
+            playerCam = Camera.main;
+        if (playerCam != null)
+            playerCamera = playerCam.transform;
 
+        if (flashlightLight == null)
+            flashlightLight = GetComponentInChildren<Light>(true);
         if (flashlightLight != null)
-        {
             flashlightLight.enabled = false;
-        }
+        else
+            Debug.LogError("FlashlightPickup: Assign a flashlight Light.", this);
 
         if (playerCam == null)
-        {
-            Debug.LogError(
-                "FlashlightPickup: Assign PlayerCamera with a Camera component!"
-            );
-        }
+            Debug.LogError("FlashlightPickup: Assign PlayerCamera with a Camera component.", this);
     }
 
     private void Update()
     {
-        if (isPickedUp || playerCam == null)
-            return;
-
-        if (!Input.GetKeyDown(pickupKey))
-            return;
-
-        Ray ray = playerCam.ViewportPointToRay(
-            new Vector3(0.5f, 0.5f, 0f)
-        );
-
-        if (Physics.Raycast(ray, out RaycastHit hit, pickupDistance))
+        if (isPickedUp)
         {
-            if (hit.transform == transform ||
-                hit.transform.IsChildOf(transform))
-            {
-                PickUpFlashlight();
-            }
+            if (flashlightLight != null && PlayerInteraction.TogglePressed(toggleKey))
+                flashlightLight.enabled = !flashlightLight.enabled;
+            return;
         }
+        Transform activeView = PlayerInteraction.CameraTransform;
+        if (activeView != null) playerCamera = activeView;
+        if (playerCamera == null || !PlayerInteraction.Pressed(pickupKey))
+            return;
+
+        if (PlayerInteraction.TryInteract(transform, pickupDistance, pickupKey))
+            PickUpFlashlight();
     }
 
     private void PickUpFlashlight()
     {
         isPickedUp = true;
 
-        transform.SetParent(playerCamera, false);
+        foreach (Rigidbody body in GetComponentsInChildren<Rigidbody>(true))
+        {
+            body.isKinematic = true;
+            body.useGravity = false;
+            body.detectCollisions = false;
+        }
+        foreach (Collider itemCollider in GetComponentsInChildren<Collider>(true))
+            itemCollider.enabled = false;
 
-        transform.localPosition = handPosition;
+        PlayerInteraction input = PlayerInteraction.Active;
+        Transform hand = input != null && input.IsVR && input.RightHand != null
+            ? input.RightHand : playerCamera;
+        transform.SetParent(hand, false);
+        transform.localPosition = input != null && input.IsVR
+            ? new Vector3(0f, -0.03f, 0.08f) : handPosition;
         transform.localRotation = Quaternion.Euler(handRotation);
 
         if (flashlightLight != null)
         {
+            flashlightLight.transform.rotation = hand.rotation;
             flashlightLight.enabled = true;
         }
-
-        Debug.Log("Flashlight picked up!");
-        Debug.Log("Flashlight parent: " + transform.parent.name);
-        Debug.Log("Flashlight position: " + transform.position);
-        Debug.Log("Camera position: " + playerCamera.position);
-        Debug.Log("Camera forward: " + playerCamera.forward);
     }
 }
-
-
-

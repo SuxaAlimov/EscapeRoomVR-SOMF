@@ -12,7 +12,6 @@ public class DoorInteract : MonoBehaviour
     private Quaternion openRotation;
     private bool isOpen;
 
-    private Transform playerCamera;
 
     void Start()
     {
@@ -20,33 +19,11 @@ public class DoorInteract : MonoBehaviour
         openRotation = closedRotation *
             Quaternion.Euler(0f, openAngle, 0f);
 
-        Camera cam = Camera.main;
-
-        if (cam != null)
-        {
-            playerCamera = cam.transform;
-        }
-        else
-        {
-            Debug.LogWarning(
-                "DoorInteract: Main Camera not found."
-            );
-        }
     }
 
     void Update()
     {
-        if (playerCamera == null)
-        {
-            Camera cam = Camera.main;
-
-            if (cam != null)
-                playerCamera = cam.transform;
-
-            return;
-        }
-
-        if (Input.GetKeyDown(KeyCode.E) && IsPlayerLookingAtDoor())
+        if (PlayerInteraction.TryInteract(transform, interactionDistance, KeyCode.E))
         {
             isOpen = !isOpen;
         }
@@ -61,30 +38,4 @@ public class DoorInteract : MonoBehaviour
         );
     }
 
-    bool IsPlayerLookingAtDoor()
-    {
-        Vector3 direction =
-            transform.position - playerCamera.position;
-
-        if (direction.magnitude > interactionDistance)
-            return false;
-
-        Ray ray = new Ray(
-            playerCamera.position,
-            playerCamera.forward
-        );
-
-        if (Physics.Raycast(
-            ray,
-            out RaycastHit hit,
-            interactionDistance
-        ))
-        {
-            return hit.transform == transform ||
-                   hit.transform.IsChildOf(transform);
-        }
-
-        return false;
-    }
 }
-

@@ -11,32 +11,13 @@ public class KeyPickup : MonoBehaviour
     private Transform playerCamera;
     private bool collected = false;
 
-    private void Start()
-    {
-        GameObject cameraObject = GameObject.Find("PlayerCamera");
-
-        if (cameraObject != null)
-        {
-            playerCamera = cameraObject.transform;
-        }
-        else
-        {
-            Debug.LogError("KeyPickup: PlayerCamera not found!");
-        }
-    }
-
     private void Update()
     {
+        playerCamera = PlayerInteraction.CameraTransform;
         if (collected || playerCamera == null)
             return;
 
-        float distance = Vector3.Distance(
-            playerCamera.position,
-            transform.position
-        );
-
-        if (distance <= pickupDistance &&
-            Input.GetKeyDown(KeyCode.E))
+        if (PlayerInteraction.TryInteract(transform, pickupDistance, KeyCode.E))
         {
             PlayerInventory inventory =
                 FindObjectOfType<PlayerInventory>();

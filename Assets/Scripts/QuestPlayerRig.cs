@@ -1,0 +1,154 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.XR;
+using Unity.XR.CoreUtils;
+
+// Keep Player as the gameplay root so inventories and enemy references stay valid.
+[DefaultExecutionOrder(-300)]
+[RequireComponent(typeof(PlayerInteraction), typeof(CharacterController))]
+public class QuestPlayerRig : MonoBehaviour
+{
+    public XROrigin xrOrigin;
+    public Camera desktopCamera;
+    public Camera unusedCamera;
+    public float moveSpeed = 2f;
+    public float snapAngle = 30f;
+    public bool IsVR { get; private set; }
+
+    private CharacterController controller;
+    private PlayerHiding hiding;
+    private PlayerInteraction input;
+    private float verticalVelocity;
+    private bool turnReleased = true;
+    private Vector3 normalOriginPosition;
+
+    private void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+        hiding = GetComponent<PlayerHiding>();
+        input = GetComponent<PlayerInteraction>();
+        if (unusedCamera != null) unusedCamera.gameObject.SetActive(false);
+        if (xrOrigin != null) xrOrigin.gameObject.SetActive(false);
+    }
+
+    private IEnumerator Start()
+    {
+        // XR Management initializes before scene load on Android, but allow time
+        // for a resumed device/display to become active as well.
+        float deadline = Time.realtimeSinceStartup + 15f;
+        do
+        {
+            if (XRSettings.isDeviceActive)
+            {
+                EnableVR();
+                yield break;
+            }
+            yield return null;
+        } while (Time.realtimeSinceStartup < deadline);
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Debug.LogError("QuestPlayerRig: No XR display. Configure Android OpenXR before building.", this);
+#endif
+    }
+
+    private void EnableVR()
+    {
+        if (xrOrigin == null || xrOrigin.Camera == null)
+        {
+            Debug.LogError("QuestPlayerRig: Assign XR Origin and its camera.", this);
+            return;
+        }
+        IsVR = true;
+        FirstPersonController desktopMovement = GetComponent<FirstPersonController>();
+        if (desktopMovement != null) desktopMovement.enabled = false;
+        if (desktopCamera != null) desktopCamera.gameObject.SetActive(false);
+        MeshRenderer body = GetComponent<MeshRenderer>();
+        if (body != null) body.enabled = false;
+
+        float feet = controller.center.y - controller.height * 0.5f;
+        normalOriginPosition = new Vector3(0f, feet, 0f);
+        xrOrigin.transform.SetParent(transform, false);
+        xrOrigin.transform.localPosition = normalOriginPosition;
+        xrOrigin.transform.localRotation = Quaternion.identity;
+        xrOrigin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Floor;
+        xrOrigin.CameraYOffset = 1.7f; // Used only when floor tracking is unavailable.
+        xrOrigin.gameObject.SetActive(true);
+        input.IsVR = true;
+        input.View = xrOrigin.Camera.transform;
+        input.LeftHand = CreateHand("Left Controller");
+        input.RightHand = CreateHand("Right Controller");
+        if (hiding != null) hiding.SetView(input.View);
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (canvas.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = xrOrigin.Camera;
+            canvas.planeDistance = 1f;
+        }
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = false;
+    }
+
+    private Transform CreateHand(string label)
+    {
+        GameObject hand = new GameObject(label);
+        GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        visual.name = "Controller marker";
+        visual.transform.SetParent(hand.transform, false);
+        visual.transform.localScale = Vector3.one * 0.04f;
+        hand.transform.SetParent(xrOrigin.CameraFloorOffsetObject.transform, false);
+        Collider shape = visual.GetComponent<Collider>();
+        shape.enabled = false;
+        Destroy(shape);
+        visual.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        hand.SetActive(false);
+        return hand.transform;
+    }
+
+    private void Update()
+    {
+        if (!IsVR || (hiding != null && hiding.IsHidden) || !controller.enabled)
+        {
+            verticalVelocity = 0f;
+            return;
+        }
+        Transform view = input.View;
+        Vector3 head = transform.InverseTransformPoint(view.position);
+        float feet = normalOriginPosition.y;
+        controller.height = Mathf.Clamp(head.y - feet, 0.6f, 2.3f);
+        controller.center = new Vector3(head.x, feet + controller.height * 0.5f, head.z);
+
+        Vector3 forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        Vector2 stick = Vector2.ClampMagnitude(input.Move, 1f);
+        if (stick.magnitude < 0.15f) stick = Vector2.zero;
+        if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+        verticalVelocity += Physics.gravity.y * Time.deltaTime;
+        controller.Move(((forward * stick.y + right * stick.x) * moveSpeed +
+            Vector3.up * verticalVelocity) * Time.deltaTime);
+
+        float turn = input.Turn.x;
+        if (Mathf.Abs(turn) < 0.25f) turnReleased = true;
+        if (turnReleased && Mathf.Abs(turn) > 0.7f)
+        {
+            transform.RotateAround(view.position, Vector3.up, Mathf.Sign(turn) * snapAngle);
+            turnReleased = false;
+        }
+    }
+
+    public void AlignHiddenView(Vector3 eyePosition)
+    {
+        if (!IsVR) return;
+        // Move the rig, never the tracked camera: physical head tracking remains intact.
+        xrOrigin.MoveCameraToWorldLocation(eyePosition);
+    }
+
+    public void RestoreStandingView()
+    {
+        if (!IsVR) return;
+        xrOrigin.transform.localPosition = normalOriginPosition;
+        // Exit markers describe the player's center, so remove accumulated room-scale X/Z.
+        Vector3 head = transform.InverseTransformPoint(input.View.position);
+        xrOrigin.transform.localPosition -= new Vector3(head.x, 0f, head.z);
+        verticalVelocity = 0f;
+    }
+}

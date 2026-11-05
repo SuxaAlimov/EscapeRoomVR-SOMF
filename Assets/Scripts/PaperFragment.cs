@@ -9,35 +9,13 @@ public class PaperFragment : MonoBehaviour
     private Transform playerCamera;
     private bool collected = false;
 
-    private void Start()
-    {
-        GameObject cameraObject =
-            GameObject.Find("PlayerCamera");
-
-        if (cameraObject != null)
-        {
-            playerCamera = cameraObject.transform;
-        }
-        else
-        {
-            Debug.LogError(
-                "PaperFragment: PlayerCamera not found!"
-            );
-        }
-    }
-
     private void Update()
     {
+        playerCamera = PlayerInteraction.CameraTransform;
         if (collected || playerCamera == null)
             return;
 
-        float distance = Vector3.Distance(
-            playerCamera.position,
-            transform.position
-        );
-
-        if (distance <= pickupDistance &&
-            Input.GetKeyDown(KeyCode.E))
+        if (PlayerInteraction.TryInteract(transform, pickupDistance, KeyCode.E))
         {
             FragmentInventory inventory =
                 FindObjectOfType<FragmentInventory>();

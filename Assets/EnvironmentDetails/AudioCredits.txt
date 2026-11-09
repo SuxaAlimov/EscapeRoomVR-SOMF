@@ -23,14 +23,14 @@ woman scream.wav, starnezio (community theatre actress, with permission), CC0 1.
 Source: https://freesound.org/people/starnezio/sounds/609973/
 Mirror excerpt: https://github.com/Dhruv-Mishra/VoxelGame/blob/89fa46497a4899c42330bbcb14940e1afe872626/assets/sfx/scream_f.mp3
 
-SlendrinaRoamScream.wav and SlendrinaCatch.wav:
+SlendrinaRoamScream.wav:
 Scream 1, Soundburst, CC0 1.0.
 Source: https://freesound.org/people/Soundburst/sounds/608752/
 Mirror: https://github.com/vidushikrishna19/swift-challenge-2/blob/93d06bc8386f36c97ae3f05ca9baefdc8c9ebc1b/testapp3/608752__soundburst__scream-1.mp3
 
 CC0 license: https://creativecommons.org/publicdomain/zero/1.0/
 Changes to all voice files: mono 22050 Hz WAV, 80 Hz high-pass, 15 ms fade-in,
-quiet loudness master (-23 LUFS / -8 dBTP). No loops, concatenated cries,
+louder master (target -16 LUFS / -1.5 dBTP; peak limited where necessary). No loops, concatenated cries,
 artificial dialogue, added echo, pitch shifting or time stretching.
 
 GrudgeFace6.png: generated replacement albedo edited from the existing face UV
@@ -43,3 +43,13 @@ ForestMud.png: generated seamless forest floor texture for this project.
 WetAsphalt.png and OldCarPaint.png: original procedurally generated textures for this project.
 Vehicle engine: original procedural motor loop generated at runtime.
 Vehicle doors reuse the attributed OldHingeOpen/Close recordings above.
+
+SlendrinaCatch.wav (also used by the harmless boiler hallucination):
+Jumpscare Scream, Breviceps, CC0 1.0.
+Source: https://freesound.org/people/Breviceps/sounds/587354/
+Mirror: https://github.com/AngelicIndustries/EyesInTheShadows/blob/227a6225db57cab0ea9ed7ef4aced974375cd817/src/main/resources/assets/eyesintheshadows/sounds/glitched/jumpscare3.ogg
+Changes: mono 22050 Hz WAV, high-pass at 80 Hz, 15 ms fade-in, louder master.
+This is a licensed replacement recording, not a verified original DVloper/Slendrina asset.
+
+BoilerScareFace.png: original generated close-up illustration for this project's scare.
+BoilerFire.wav: original procedural fire/crackling loop for this project.

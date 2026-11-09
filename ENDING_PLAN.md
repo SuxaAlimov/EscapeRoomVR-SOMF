@@ -43,3 +43,24 @@
 Unity Editor в рабочем окружении недоступен. Статические проверки не заменяют Play Mode.
 Настройки автономного VR и инструкция по сборке: `VR_DEMO.md`.
 Посадку в автомобиль, масштаб салона и плавность ещё нужно проверить на Meta Quest.
+
+## Capture and boiler update
+
+The desktop capture sequence now stages Slendrina in front of the victim, reaches for
+both sides of the head, turns the view 180 degrees, drops it toward the floor and
+closes black eyelids. Only then does the existing YOU'RE DEAD/blood screen appear.
+XR keeps ownership of tracked head rotation; it uses the grab and eyelids, relocating
+the XR origin to floor level only after blackout. No forced neck rotation in XR.
+
+The boiler has a grated fire opening, glowing coals, flickering light and quiet crackle.
+A one-shot hallucination is armed only in runs where an actual golden fragment spawns
+on that boiler cache. It appears before pickup distance, uses a fullscreen image on
+PC or six surrounding image panels on Quest, and does not change health/inventory.
+Capture is suppressed during its 1.55-second grace window. The car key cannot arm it.
+
+All 13 rooms receive high shelves, books/bottles, wall clocks/mirrors, corner props and
+ceiling cobwebs. These meshes have no colliders; the baked navigation stays unchanged.
+The body aligns its anatomical facing from shoulder bones and the face material,
+then applies width/depth proportions in gameplay axes, fixing the rotated FBX axes.
+Head, wrists and reaching arms have stronger movement. These changes need Play Mode
+and Quest validation; no Unity Editor is installed in the execution environment.

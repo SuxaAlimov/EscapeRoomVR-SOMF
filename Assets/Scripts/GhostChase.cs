@@ -32,6 +32,7 @@ public class GhostChase : MonoBehaviour
 
     public bool IsChasing => state == State.Chase;
     public bool HasCaughtPlayer => state == State.Caught;
+    public bool DeathScreenReady {get;private set;}
 
     private enum State { Patrol, Chase, Search, Caught }
     private State state;
@@ -190,7 +191,10 @@ public class GhostChase : MonoBehaviour
                 nextPlan = Time.time + 0.25f;
             }
             if (Vector3.Distance(transform.position, PlayerPosition) <= catchDistance && CanSeePlayer())
+            {
                 CatchPlayer();
+                if(state==State.Caught)return; // The capture sequence now owns the disabled agent.
+            }
         }
         else if (state == State.Chase)
         {
@@ -344,6 +348,7 @@ public class GhostChase : MonoBehaviour
 
     private void CatchPlayer()
     {
+        if(PlayerScareOverlay.GraceActive)return;
         state = State.Caught;
         CharacterController controller = player != null ? player.GetComponent<CharacterController>() : null;
         if (controller != null) controller.enabled = false;
@@ -351,6 +356,14 @@ public class GhostChase : MonoBehaviour
         agent.isStopped = true;
         agent.ResetPath();
         UpdateWarning(false);
+        PlayerCaptureSequence capture=GetComponent<PlayerCaptureSequence>();
+        if(capture!=null && capture.Begin(player))return;
+        ShowDeathScreen();
+    }
+
+    public void ShowDeathScreen()
+    {
+        DeathScreenReady=true;
         if (deathText != null)
         {
             deathText.text = "YOU'RE DEAD!";

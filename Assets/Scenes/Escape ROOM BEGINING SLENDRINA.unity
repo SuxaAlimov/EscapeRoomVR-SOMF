@@ -11156,6 +11156,7 @@ GameObject:
   - component: {fileID: 6500000000824}
   - component: {fileID: 6800000000001}
   - component: {fileID: 7000000000001}
+  - component: {fileID: 7300000000002}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -12828,6 +12829,7 @@ GameObject:
   - component: {fileID: 5500000000597}
   - component: {fileID: 6300000000001}
   - component: {fileID: 6400000000001}
+  - component: {fileID: 7300000000001}
   m_Layer: 0
   m_Name: Slendrina
   m_TagString: Untagged
@@ -36136,7 +36138,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SlendrinaVisual
   model: {fileID: 251716917}
   height: 1.9
-  widthScale: 0.72
+  widthScale: 0.82
+  depthScale: 0.94
+  autoAlignFacing: 1
 --- !u!114 &5500000000598
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103266,6 +103270,7 @@ GameObject:
   - component: {fileID: 6500000000736}
   - component: {fileID: 6500000000737}
   - component: {fileID: 6500000000738}
+  - component: {fileID: 7300000000003}
   m_Layer: 8
   m_Name: Boiler_Furnace
   m_TagString: Untagged
@@ -107809,6 +107814,127 @@ MonoBehaviour:
   brass: {fileID: 2100000, guid: d05baa0b42fd4113acc4ea5a756a83e0, type: 2}
   dark: {fileID: 2100000, guid: 85b76e58c9a740588e78f152abbcd4c7, type: 2}
   releaseSound: {fileID: 8300000, guid: 5b9b9839906c45a081e6c681ef4c360a, type: 3}
+--- !u!114 &7300000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1098033412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 530375bebfdf4aa1ae805dadbce45887, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCaptureSequence
+--- !u!114 &7300000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 981598670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 845a3f3ffde84c7a981fe75a423e3cf9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerScareOverlay
+  scareImage: {fileID: 2800000, guid: f9fbe5b1eba949e1818c046049b46ac0, type: 3}
+  surroundMaterial: {fileID: 2100000, guid: cfeba5b8177f4885b21784f200032e7b, type: 2}
+  scream: {fileID: 8300000, guid: ee604da812bb40089d718c82215aa51e, type: 3}
+--- !u!114 &7300000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6500000000734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5451acef4aad499db9afe43300d5c2c5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BoilerHaunt
+  iron: {fileID: 2100000, guid: 767c872c62824d2085c2206061f5d301, type: 2}
+  ember: {fileID: 2100000, guid: 378fad2a2033474bbc156311ad196ebf, type: 2}
+  flameMaterial: {fileID: 2100000, guid: ab323a3dbce44b9c86d41681709c7ad8, type: 2}
+  fireSound: {fileID: 8300000, guid: 9aed1e79f7914d5c9a7add1b8a3b8da0, type: 3}
+--- !u!1 &7300000000004
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7300000000005}
+  - component: {fileID: 7300000000006}
+  m_Layer: 0
+  m_Name: Haunted_Room_Decoration
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7300000000005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300000000004}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7300000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300000000004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 901b853eb4614e34b38553d0184bbe1a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HauntedRoomDressing
+  floors:
+  - {fileID: 1190442528}
+  - {fileID: 499700499}
+  - {fileID: 130354990}
+  - {fileID: 1613793269}
+  - {fileID: 639510682}
+  - {fileID: 332979311}
+  - {fileID: 881826994}
+  - {fileID: 391295490}
+  - {fileID: 1820982372}
+  - {fileID: 6500000000492}
+  - {fileID: 6500000000502}
+  - {fileID: 6500000000512}
+  - {fileID: 6500000000522}
+  ceilings:
+  - {fileID: 1718032931}
+  - {fileID: 2121811973}
+  - {fileID: 842905781}
+  - {fileID: 293071302}
+  - {fileID: 773247524}
+  - {fileID: 1165045529}
+  - {fileID: 1467912934}
+  - {fileID: 1566326853}
+  - {fileID: 2009303549}
+  - {fileID: 6500000000497}
+  - {fileID: 6500000000507}
+  - {fileID: 6500000000517}
+  - {fileID: 6500000000527}
+  wood: {fileID: 2100000, guid: eef5b5573a234dba83fc092fc1b98793, type: 2}
+  metal: {fileID: 2100000, guid: 767c872c62824d2085c2206061f5d301, type: 2}
+  cloth: {fileID: 2100000, guid: 427677b8a18f46d7a9f8cd55f942ad87, type: 2}
+  paper: {fileID: 2100000, guid: 03469194afca4cc888b42b1ea9c0c0e5, type: 2}
+  glass: {fileID: 2100000, guid: e6a25edadcf147919934455dfe0540d8, type: 2}
+  web: {fileID: 2100000, guid: 636322301315431a839a0654cf379d37, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -107920,3 +108046,4 @@ SceneRoots:
   - {fileID: 7100000000008}
   - {fileID: 7100000000010}
   - {fileID: 7200000000012}
+  - {fileID: 7300000000005}

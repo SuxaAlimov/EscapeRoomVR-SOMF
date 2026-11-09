@@ -57,7 +57,7 @@ public class HorrorHud : MonoBehaviour
 
     private void Update()
     {
-        if (chase == null || !chase.HasCaughtPlayer || darkness == null) return;
+        if (chase == null || !chase.DeathScreenReady || darkness == null) return;
         elapsed += Time.deltaTime;
         darkness.gameObject.SetActive(true);
         darkness.color = new Color(0f, 0f, 0f, Mathf.Clamp01(elapsed * 2.5f));

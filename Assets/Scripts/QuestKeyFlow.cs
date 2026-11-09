@@ -10,6 +10,7 @@ public class QuestKeyFlow : MonoBehaviour
     public Transform[] hidingPoints;
     public Material carKeyMetal, carKeyPlastic;
     public Transform[] wallPoints;
+    public FallingPicture[] fragmentPaintings;
     public bool HasFinalKey {get;private set;}
     public bool ExitUnlocked {get;private set;}
     public bool CanExit => ExitUnlocked || (HasFinalKey && inventory != null && inventory.HasAllFragments());
@@ -26,23 +27,27 @@ public class QuestKeyFlow : MonoBehaviour
         Active=this;inventory=GetComponent<FragmentInventory>();
         inventory.requiredFragments=6;inventory.Completed+=SpawnFinalKey;
         ending=GetComponent<ForestEnding>();
-        List<Transform> walls=new List<Transform>(wallPoints);
-        Shuffle(walls);
-        int pair=(1<<System.Array.IndexOf(wallPoints,walls[0])) | (1<<System.Array.IndexOf(wallPoints,walls[1]));
-        if(pair==PlayerPrefs.GetInt("EscapeRoom.WallFragmentPair",-1))
-        {
-            Transform swap=walls[1];walls[1]=walls[2];walls[2]=swap;
-            pair=(1<<System.Array.IndexOf(wallPoints,walls[0])) | (1<<System.Array.IndexOf(wallPoints,walls[1]));
-        }
-        PlayerPrefs.SetInt("EscapeRoom.WallFragmentPair",pair);
-        for(int i=0;i<2;i++)
-        {
-            Transform part=CreateKey("GoldenFragment_"+i,i);
-            part.SetPositionAndRotation(walls[i].position,walls[i].rotation);
-            part.localScale=Vector3.one*1.4f;
-            PaperFragment pickup=part.gameObject.AddComponent<PaperFragment>();
-            pickup.fragmentID="GoldenPart"+i;
-        }
+        // The hidden piece changes paintings every run; Room 1 is not in this pool.
+        int pictureIndex=Random.Range(0,fragmentPaintings.Length);
+        int previous=PlayerPrefs.GetInt("EscapeRoom.HiddenPainting",-1);
+        if(pictureIndex==previous && fragmentPaintings.Length>1)
+            pictureIndex=(pictureIndex+Random.Range(1,fragmentPaintings.Length))%fragmentPaintings.Length;
+        PlayerPrefs.SetInt("EscapeRoom.HiddenPainting",pictureIndex);
+        FallingPicture picture=fragmentPaintings[pictureIndex];
+        Transform hidden=CreateKey("GoldenFragment_0",0);
+        hidden.SetPositionAndRotation(picture.transform.position-picture.transform.forward*.065f,picture.transform.rotation);
+        PaperFragment hiddenPickup=hidden.gameObject.AddComponent<PaperFragment>();
+        hiddenPickup.fragmentID="GoldenPart0";hiddenPickup.revealPicture=picture;
+
+        int wallIndex=Random.Range(0,wallPoints.Length);
+        int oldWall=PlayerPrefs.GetInt("EscapeRoom.SingleWallFragment",-1);
+        if(wallIndex==oldWall && wallPoints.Length>1)
+            wallIndex=(wallIndex+Random.Range(1,wallPoints.Length))%wallPoints.Length;
+        PlayerPrefs.SetInt("EscapeRoom.SingleWallFragment",wallIndex);
+        Transform wallPart=CreateKey("GoldenFragment_1",1);
+        wallPart.SetPositionAndRotation(wallPoints[wallIndex].position,wallPoints[wallIndex].rotation);
+        wallPart.localScale=Vector3.one*1.4f;
+        wallPart.gameObject.AddComponent<PaperFragment>().fragmentID="GoldenPart1";
         List<Transform> points=new List<Transform>(hidingPoints);Shuffle(points);
         for(int i=2;i<6;i++)
         {

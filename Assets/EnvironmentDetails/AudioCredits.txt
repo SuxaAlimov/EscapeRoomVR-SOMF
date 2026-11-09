@@ -11,14 +11,31 @@ Based on doors_door_close.ogg. Closing sound by bennstir.
 Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
 Changes: converted to mono WAV, playback rate adjustment for barrel lid.
 
-Slendrina voice assets (all four Slendrina*.wav clips):
-Female High Pitched Scream SFX, WuxiaScrub, CC0 1.0 Universal.
-Source: https://opengameart.org/content/female-high-pitched-scream-sfx
-Mirror: https://github.com/tahakeler/godotgame/blob/main/assets/audio/sourced/oneshots/distant_scream_01.ogg
-License: https://creativecommons.org/publicdomain/zero/1.0/
-Changes: each file contains ONE separate cry excerpt, pitch-preserving time stretching
-(ffmpeg atempo 0.5 then 0.75), fade-in, mono conversion and reduced loudness.
-No repeated cries are concatenated. These are nonverbal human voice recordings.
+Slendrina voice assets — natural nonverbal performances, no pitch/time stretching:
+
+SlendrinaBaby.wav:
+Female Scream 1, AuraVoice / Nocturnal_Vanguard, CC0 1.0.
+Source: https://opengameart.org/content/female-scream-1
+Mirror: https://github.com/KeepingMoving/little-red-flower-game/blob/edaa408409af32c85c46ae81ccc8a95cdb990f9b/docs/typhoon-deadline/source-audio/female_scream_1.ogg
+
+SlendrinaThreat.wav:
+woman scream.wav, starnezio (community theatre actress, with permission), CC0 1.0.
+Source: https://freesound.org/people/starnezio/sounds/609973/
+Mirror excerpt: https://github.com/Dhruv-Mishra/VoxelGame/blob/89fa46497a4899c42330bbcb14940e1afe872626/assets/sfx/scream_f.mp3
+
+SlendrinaRoamScream.wav and SlendrinaCatch.wav:
+Scream 1, Soundburst, CC0 1.0.
+Source: https://freesound.org/people/Soundburst/sounds/608752/
+Mirror: https://github.com/vidushikrishna19/swift-challenge-2/blob/93d06bc8386f36c97ae3f05ca9baefdc8c9ebc1b/testapp3/608752__soundburst__scream-1.mp3
+
+CC0 license: https://creativecommons.org/publicdomain/zero/1.0/
+Changes to all voice files: mono 22050 Hz WAV, 80 Hz high-pass, 15 ms fade-in,
+quiet loudness master (-23 LUFS / -8 dBTP). No loops, concatenated cries,
+artificial dialogue, added echo, pitch shifting or time stretching.
+
+GrudgeFace6.png: generated replacement albedo edited from the existing face UV
+texture for this project; model, topology and UVs preserved.
+ChainRelease.wav: original procedural metal-impact rattle for this project.
 
 ForestRain.wav: original procedurally generated rainfall noise and droplets for this project.
 ForestMud.png: generated seamless forest floor texture for this project.

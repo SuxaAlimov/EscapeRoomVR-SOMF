@@ -9,12 +9,14 @@ public class SlendrinaHorror : MonoBehaviour
     public AudioClip threatVoice;
     public AudioClip catchVoice;
     public AudioClip roamingScream;
+    [Min(20f)] public float minimumVoicePause=50f;
+    [Min(25f)] public float maximumVoicePause=85f;
     private Transform visualModel;
     private Vector3 visualRest;
     private GhostChase chase;
     private AudioSource voice;
     private Transform head, leftArm, rightArm, leftForearm, rightForearm, leftHand, rightHand;
-    private Quaternion headRest, laRest, raRest, lfRest, rfRest;
+    private Quaternion headRestInRoot, laRest, raRest, lfRest, rfRest;
     private float nextVoice;
     private AudioSource[] ambientSources;
     private float[] ambientVolumes;
@@ -34,12 +36,13 @@ public class SlendrinaHorror : MonoBehaviour
         voice = gameObject.AddComponent<AudioSource>();
         voice.playOnAwake = false;
         voice.spatialBlend = 1f;
-        voice.minDistance = 5f;
-        voice.maxDistance = 32f;
+        voice.minDistance = 2.5f;
+        voice.maxDistance = 25f;
         voice.rolloffMode = AudioRolloffMode.Linear;
         voice.priority = 20;
-        voice.volume = 0.65f;
-        voice.spatialBlend = 0.35f;
+        voice.volume = 0.48f;
+        voice.spatialBlend = 1f;
+        voice.dopplerLevel=0f; // Moving past the player must not bend a human scream into a synthetic pitch.
         ambientSources=FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
         ambientVolumes=new float[ambientSources.Length];
         for(int i=0;i<ambientSources.Length;i++)ambientVolumes[i]=ambientSources[i].volume;
@@ -50,13 +53,13 @@ public class SlendrinaHorror : MonoBehaviour
         leftArm = Bone("Bip01 L UpperArm"); rightArm = Bone("Bip01 R UpperArm");
         leftForearm = Bone("Bip01 L Forearm"); rightForearm = Bone("Bip01 R Forearm");
         leftHand = Bone("Bip01 L Hand"); rightHand = Bone("Bip01 R Hand");
-        if (head != null) headRest = head.localRotation;
+        if(head!=null)headRestInRoot=Quaternion.Inverse(transform.rotation)*head.rotation;
         if (leftArm != null) laRest = leftArm.localRotation;
         if (rightArm != null) raRest = rightArm.localRotation;
         if (leftForearm != null) lfRest = leftForearm.localRotation;
         if (rightForearm != null) rfRest = rightForearm.localRotation;
         PrepareMouth();
-        nextVoice = Time.time + UnityEngine.Random.Range(5f, 8f);
+        nextVoice = Time.time + UnityEngine.Random.Range(25f, 40f);
     }
 
     private Transform Bone(string name)
@@ -97,7 +100,7 @@ public class SlendrinaHorror : MonoBehaviour
             {
                 AudioClip clip=roamingScream!=null?roamingScream:catchVoice;
                 if(clip!=null)voice.PlayOneShot(clip,.85f);
-                nextEndingCry=Time.time+(clip!=null?clip.length:0f)+9f;
+                nextEndingCry=Time.time+(clip!=null?clip.length:0f)+UnityEngine.Random.Range(24f,38f);
             }
             return;
         }
@@ -117,7 +120,7 @@ public class SlendrinaHorror : MonoBehaviour
             utterances++;
             if (roamingScream != null && utterances % 3 == 0) clip = roamingScream;
             if (clip != null) voice.PlayOneShot(clip);
-            nextVoice = Time.time + (clip != null ? clip.length : 0f) + UnityEngine.Random.Range(18f, 28f);
+            nextVoice = Time.time + (clip != null ? clip.length : 0f) + UnityEngine.Random.Range(minimumVoicePause,Mathf.Max(minimumVoicePause,maximumVoicePause));
         }
     }
 
@@ -125,12 +128,21 @@ public class SlendrinaHorror : MonoBehaviour
     {
         float t = Time.time;
         float intensity = caught ? 1.4f : 0.4f;
-        if (visualModel != null) visualModel.localPosition = visualRest + Vector3.up * Mathf.Sin(t * 1.3f) * 0.012f;
-        if (head != null)
-            head.localRotation = headRest * Quaternion.Euler(
-                Mathf.Sin(t * 2.8f) * 5f * intensity,
-                Mathf.Sin(t * 1.4f) * 9f * intensity,
-                Mathf.Sin(t * 2.1f) * 7f * intensity);
+        // Subtle breathing instead of a rhythmic floating/bobbing mask.
+        if(visualModel!=null)visualModel.localPosition=visualRest+Vector3.up*Mathf.Sin(t*.85f)*.003f;
+        if(head!=null)
+        {
+            Transform view=PlayerInteraction.CameraTransform;
+            float yaw=0,pitch=0;
+            if(view!=null && (caught || (chase!=null && chase.IsChasing)))
+            {
+                Vector3 local=transform.InverseTransformDirection((view.position-head.position).normalized);
+                yaw=Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-32,32);
+                pitch=-Mathf.Clamp(Mathf.Asin(Mathf.Clamp(local.y,-1,1))*Mathf.Rad2Deg,-18,18);
+            }
+            Quaternion target=transform.rotation*Quaternion.Euler(pitch+Mathf.Sin(t*.9f)*1.5f,yaw,-5f+Mathf.PerlinNoise(t*.18f,3)*3f)*headRestInRoot;
+            head.rotation=Quaternion.Slerp(head.rotation,target,1-Mathf.Exp(-Time.deltaTime*4f));
+        }
         Quaternion prevLeft=leftArm!=null?leftArm.localRotation:Quaternion.identity;
         Quaternion prevRight=rightArm!=null?rightArm.localRotation:Quaternion.identity;
         Quaternion prevLF=leftForearm!=null?leftForearm.localRotation:Quaternion.identity;
@@ -139,8 +151,8 @@ public class SlendrinaHorror : MonoBehaviour
         if (rightArm != null) rightArm.localRotation = raRest;
         if (leftForearm != null) leftForearm.localRotation = lfRest;
         if (rightForearm != null) rightForearm.localRotation = rfRest;
-        AimArm(leftArm, leftForearm, leftHand, Mathf.Sin(t * 2.3f) * 0.08f * intensity, -1f);
-        AimArm(rightArm, rightForearm, rightHand, Mathf.Sin(t * 2.3f + 1.5f) * 0.08f * intensity, 1f);
+        AimArm(leftArm, leftForearm, leftHand, Mathf.Sin(t * .9f) * 0.025f * intensity, -1f);
+        AimArm(rightArm, rightForearm, rightHand, Mathf.Sin(t * 1.1f + 1.5f) * 0.025f * intensity, 1f);
         float smooth=1f-Mathf.Exp(-Time.deltaTime*5f);
         if(leftArm!=null)leftArm.localRotation=Quaternion.Slerp(prevLeft,leftArm.localRotation,smooth);
         if(rightArm!=null)rightArm.localRotation=Quaternion.Slerp(prevRight,rightArm.localRotation,smooth);
@@ -167,7 +179,12 @@ public class SlendrinaHorror : MonoBehaviour
         float reach = caught || (chase != null && chase.IsChasing) ? 1f : 0.55f;
         Vector3 target = (transform.forward * reach + transform.right * side * 0.16f + Vector3.up * (bob - (1f-reach))).normalized;
         AlignBone(upper, forearm, target);
-        if (hand != null) AlignBone(forearm, hand, target);
+        if(hand!=null)
+        {
+            // Keep a small elbow bend; straight identical arms look like a rigid T-pose.
+            Vector3 lower=(target+Vector3.up*(caught?.12f:-.12f)+transform.right*side*.06f).normalized;
+            AlignBone(forearm,hand,lower);
+        }
     }
 
     private static void AlignBone(Transform bone, Transform child, Vector3 worldTarget)

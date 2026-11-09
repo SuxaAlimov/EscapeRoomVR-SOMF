@@ -11,6 +11,7 @@ public class ForestEnding : MonoBehaviour
 {
     public Material groundMaterial, barkMaterial, pineMaterial, stoneMaterial, redMaterial;
     public AudioClip rainSound;
+    public Transform outdoorOrigin;
     public Material weatherParticleMaterial;
     public Material asphaltMaterial, carPaintMaterial, carMetalMaterial, carRubberMaterial, carSeatMaterial;
     public AudioClip carDoorOpen, carDoorClose;
@@ -19,7 +20,8 @@ public class ForestEnding : MonoBehaviour
     private ParticleSystem rain;
     private readonly List<Mesh> meshes = new List<Mesh>();
     private Material rainMaterial;
-    private readonly Vector3 origin = new Vector3(100f, 0f, 0f);
+    private readonly Vector3 fallbackOrigin = new Vector3(100f, 0f, 0f);
+    private Light forestMoon;
     private CharacterController controller;
     private EscapeCarVehicle vehicle;
     private GhostChase actor;
@@ -30,6 +32,33 @@ public class ForestEnding : MonoBehaviour
     private Sprite endBloodSprite;
     private const float RoadZ=52f;
     private const float FootExitZ=66f;
+
+    // Build after HouseNavigation (-100), before the door opens: this is a real,
+    // contiguous outdoor area, so no extra portal camera or monoscopic VR texture is needed.
+    private void Start()
+    {
+        BuildForest();
+        GameObject ambience=new GameObject("Rain_Outside_Exit");ambience.transform.SetParent(forest,false);
+        ambience.transform.localPosition=new Vector3(0,1,8);
+        rainAudio=ambience.AddComponent<AudioSource>();rainAudio.clip=rainSound;rainAudio.loop=true;
+        rainAudio.playOnAwake=false;rainAudio.spatialBlend=1;rainAudio.minDistance=2;rainAudio.maxDistance=22;
+        rainAudio.rolloffMode=AudioRolloffMode.Linear;rainAudio.volume=.16f;rainAudio.dopplerLevel=0;
+        if(rainSound!=null)rainAudio.Play();
+    }
+    private Vector3 ForestPoint(Vector3 local)=>forest.TransformPoint(local);
+
+    public void RevealOutdoorWeather()
+    {
+        foreach(Light light in FindObjectsByType<Light>(FindObjectsSortMode.None))if(light.type==LightType.Directional)light.enabled=false;
+        BuildForest();
+        if(forestMoon!=null)forestMoon.enabled=true;
+        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
+        RenderSettings.fogColor=new Color(.035f,.055f,.075f);RenderSettings.fogDensity=.025f;
+        RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=new Color(.09f,.12f,.16f);
+        RenderSettings.skybox=null;RenderSettings.reflectionIntensity=.2f;
+        foreach(Camera camera in GetComponentsInChildren<Camera>(true))
+        {camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.018f,.025f,.045f);}
+    }
 
     public void Begin()
     {
@@ -65,30 +94,22 @@ public class ForestEnding : MonoBehaviour
         for(float t=0;t<.45f;t+=Time.deltaTime){if(fade!=null)fade.color=new Color(0,0,0,t/.45f);yield return null;}
         if(fade!=null)fade.color=Color.black;
         foreach(AudioSource sound in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))if(sound.loop)sound.Stop();
-        foreach(Light light in FindObjectsByType<Light>(FindObjectsSortMode.None))if(light.type==LightType.Directional)light.enabled=false;
-        BuildForest();
-        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
-        RenderSettings.fogColor=new Color(.035f,.055f,.075f);RenderSettings.fogDensity=.025f;
-        RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=new Color(.09f,.12f,.16f);
-        RenderSettings.skybox=null;RenderSettings.reflectionIntensity=.2f;
-        foreach(Camera camera in GetComponentsInChildren<Camera>(true))
-        {camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.018f,.025f,.045f);}
-        transform.SetPositionAndRotation(origin+new Vector3(0,.92f,4.5f),Quaternion.identity);
+        RevealOutdoorWeather();
+        transform.SetPositionAndRotation(ForestPoint(new Vector3(0,.92f,4.5f)),forest.rotation);
         QuestPlayerRig rig=GetComponent<QuestPlayerRig>();
-        if(rig!=null){rig.RestoreStandingView();rig.AlignExitFacing(Vector3.forward);}
+        if(rig!=null){rig.RestoreStandingView();rig.AlignExitFacing(forest.forward);}
         if(ghost!=null)
         {
             ghost.enabled=false;
             NavMeshAgent agent=ghost.GetComponent<NavMeshAgent>();if(agent!=null)agent.enabled=false;
-            ghost.transform.SetPositionAndRotation(origin+new Vector3(0,0,.8f),Quaternion.identity);
+            ghost.transform.SetPositionAndRotation(ForestPoint(new Vector3(0,0,.8f)),forest.rotation);
             SlendrinaHorror horror=ghost.GetComponent<SlendrinaHorror>();if(horror!=null)horror.BeginForestEnding();
         }
-        AudioSource ambience=gameObject.AddComponent<AudioSource>();rainAudio=ambience;ambience.loop=true;ambience.playOnAwake=false;
-        ambience.clip=rainSound;ambience.volume=.2f;ambience.spatialBlend=0f;if(rainSound!=null)ambience.Play();
+        rainAudio.volume=.2f;rainAudio.spatialBlend=0f;if(rainSound!=null)rainAudio.Play();
         if(rain!=null)
         {
             rain.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-            rain.transform.position=transform.position+new Vector3(0,11,4);
+            rain.transform.position=transform.position+Vector3.up*11+forest.forward*4;
             rain.Play();
         }
         Physics.SyncTransforms();
@@ -103,7 +124,7 @@ public class ForestEnding : MonoBehaviour
         {
             for(float t=0;t<9f;t+=Time.deltaTime)
             {
-                transform.position=origin+new Vector3(Mathf.Sin(t*.5f)*.12f,.92f,4.5f+t*3.5f);
+                transform.position=ForestPoint(new Vector3(Mathf.Sin(t*.5f)*.12f,.92f,4.5f+t*3.5f));
                 if(view!=null)
                 {
                     view.localPosition=cameraRest+Vector3.up*Mathf.Sin(t*14f)*.025f;
@@ -141,11 +162,14 @@ public class ForestEnding : MonoBehaviour
     }
     private void BuildForest()
     {
-        GameObject root=new GameObject("Rainy_Forest_Ending");forest=root.transform;forest.position=origin;
+        if(forest!=null)return;
+        GameObject root=new GameObject("Rainy_Forest_Ending");forest=root.transform;
+        forest.SetPositionAndRotation(outdoorOrigin!=null?outdoorOrigin.position:fallbackOrigin,
+            outdoorOrigin!=null?outdoorOrigin.rotation:Quaternion.identity);
         List<Vector3> ground=new List<Vector3>();List<int> triangles=new List<int>();List<Vector2> uv=new List<Vector2>();
         const int nx=50,nz=70;
         for(int z=0;z<=nz;z++)for(int x=0;x<=nx;x++)
-        {float px=-40+x*1.6f,pz=-8+z*(120f/nz);ground.Add(new Vector3(px,Height(px,pz),pz));uv.Add(new Vector2(x*.5f,z*.5f));}
+        {float px=-40+x*1.6f,pz=-.15f+z*(112.15f/nz);ground.Add(new Vector3(px,Height(px,pz),pz));uv.Add(new Vector2(x*.5f,z*.5f));}
         for(int z=0;z<nz;z++)for(int x=0;x<nx;x++)
         {int a=z*(nx+1)+x;triangles.AddRange(new[]{a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2});}
         Mesh floor=MakeMesh("Wet_Forest_Ground",ground,triangles,uv,groundMaterial);
@@ -154,7 +178,7 @@ public class ForestEnding : MonoBehaviour
         System.Random random=new System.Random(9357);
         for(int tree=0;tree<190;tree++)
         {
-            float x,z;do{x=(float)random.NextDouble()*76-38;z=(float)random.NextDouble()*108-5;}while(Mathf.Abs(x)<3.6f || Mathf.Abs(z-RoadZ)<6.5f || (Mathf.Abs(x)<6 && z<6));
+            float x,z;do{x=(float)random.NextDouble()*76-38;z=(float)random.NextDouble()*103+2;}while(Mathf.Abs(x)<3.6f || Mathf.Abs(z-RoadZ)<6.5f || (Mathf.Abs(x)<6 && z<6));
             float height=8+(float)random.NextDouble()*6,radius=.19f+(float)random.NextDouble()*.16f;
             Vector3 p=new Vector3(x,Height(x,z),z);
             Cone(trunks,ti,tu,p,radius,height,radius*.3f);
@@ -164,19 +188,22 @@ public class ForestEnding : MonoBehaviour
         }
         MakeMesh("Pine_Trunks",trunks,ti,tu,barkMaterial);MakeMesh("Pine_Crowns",needles,ni,nu,pineMaterial);
         // Doorway backdrop remains behind the player throughout the cinematic.
-        Box("Maze_Exit_Wall",new Vector3(0,2,-.5f),new Vector3(10,4,.7f),stoneMaterial);
+        // Preserve a physical doorway instead of covering the exit with a solid wall.
+        Box("Maze_Exit_Wall_Left",new Vector3(-3.1f,2,-.5f),new Vector3(4,4,.7f),stoneMaterial);
+        Box("Maze_Exit_Wall_Right",new Vector3(3.1f,2,-.5f),new Vector3(4,4,.7f),stoneMaterial);
+        Box("Maze_Exit_Wall_Lintel",new Vector3(0,3.55f,-.5f),new Vector3(2.2f,.9f,.7f),stoneMaterial);
         Box("Exit_Door_Frame_Left",new Vector3(-1.1f,1.5f,0),new Vector3(.25f,3,.5f),barkMaterial);
         Box("Exit_Door_Frame_Right",new Vector3(1.1f,1.5f,0),new Vector3(.25f,3,.5f),barkMaterial);
         Box("Exit_Door_Frame_Top",new Vector3(0,3,0),new Vector3(2.45f,.25f,.5f),barkMaterial);
-        Transform door=Box("Forest_Red_Door",new Vector3(-1.05f,1.4f,.85f),new Vector3(.16f,2.8f,1.8f),redMaterial);door.localRotation=Quaternion.Euler(0,15,0);
         for(int i=0;i<4;i++)
         {
+            if(i==2)continue; // The back edge is the open entrance from the maze.
             Vector3 position=i<2?new Vector3(i==0?-39:39,3,50):new Vector3(0,3,i==2?-7:110);
             Vector3 size=i<2?new Vector3(1,6,118):new Vector3(80,6,1);
             Transform boundary=Box("Forest_Edge",position,size,stoneMaterial);boundary.GetComponent<Renderer>().enabled=false;
         }
         GameObject moon=new GameObject("Forest_Moonlight");moon.transform.SetParent(forest,false);moon.transform.localRotation=Quaternion.Euler(38,-25,0);
-        Light light=moon.AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(.45f,.65f,1f);light.intensity=.7f;light.shadows=LightShadows.Soft;
+        Light light=moon.AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(.45f,.65f,1f);light.intensity=.7f;light.shadows=LightShadows.Hard;forestMoon=light;light.enabled=false;
         BuildRoadAndCar();
         BuildRain();
     }
@@ -221,7 +248,7 @@ public class ForestEnding : MonoBehaviour
             rainMaterial.renderQueue=3000;
             ParticleSystemRenderer renderer=go.GetComponent<ParticleSystemRenderer>();renderer.sharedMaterial=rainMaterial;renderer.renderMode=ParticleSystemRenderMode.Stretch;renderer.lengthScale=2f;renderer.velocityScale=.04f;
         }
-        rain.transform.position=transform.position+Vector3.up*11;rain.Play();
+        rain.transform.position=ForestPoint(new Vector3(0,11,14));rain.Play();
     }
     private bool HasCarKey()
     {
@@ -245,7 +272,7 @@ public class ForestEnding : MonoBehaviour
     private void Update()
     {
         if(!exploring || finishing || vehicle==null)return;
-        if(transform.position.z-origin.z>=FootExitZ)
+        if(forest.InverseTransformPoint(transform.position).z>=FootExitZ)
         {
             finishing=true;exploring=false;
             StartCoroutine(FootVictory());return;
@@ -416,7 +443,9 @@ public class ForestEnding : MonoBehaviour
     }
     private void LateUpdate()
     {
-        if(rain!=null)rain.transform.position=transform.position+new Vector3(0,11,4);
+        if(rain!=null)rain.transform.position=HasStarted
+            ? transform.position+Vector3.up*11+forest.forward*4
+            : ForestPoint(new Vector3(0,11,14));
     }
     private void OnDestroy()
     {

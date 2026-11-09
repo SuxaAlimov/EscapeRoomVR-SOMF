@@ -29,8 +29,8 @@ public class QuestKeyFlow : MonoBehaviour
         ending=GetComponent<ForestEnding>();
         // The hidden piece changes paintings every run; Room 1 is not in this pool.
         int pictureIndex=Random.Range(0,fragmentPaintings.Length);
-        int previous=PlayerPrefs.GetInt("EscapeRoom.HiddenPainting",-1);
-        if(pictureIndex==previous && fragmentPaintings.Length>1)
+        int previousPaintingIndex=PlayerPrefs.GetInt("EscapeRoom.HiddenPainting",-1);
+        if(pictureIndex==previousPaintingIndex && fragmentPaintings.Length>1)
             pictureIndex=(pictureIndex+Random.Range(1,fragmentPaintings.Length))%fragmentPaintings.Length;
         PlayerPrefs.SetInt("EscapeRoom.HiddenPainting",pictureIndex);
         FallingPicture picture=fragmentPaintings[pictureIndex];
@@ -52,8 +52,8 @@ public class QuestKeyFlow : MonoBehaviour
         for(int i=2;i<6;i++)
         {
             int slot=i-2;
-            int previous=PlayerPrefs.GetInt("EscapeRoom.GoldCache"+i,-1);
-            if(System.Array.IndexOf(hidingPoints,points[slot])==previous)
+            int previousCacheIndex=PlayerPrefs.GetInt("EscapeRoom.GoldCache"+i,-1);
+            if(System.Array.IndexOf(hidingPoints,points[slot])==previousCacheIndex)
             {
                 Transform swap=points[slot];points[slot]=points[4];points[4]=swap;
             }

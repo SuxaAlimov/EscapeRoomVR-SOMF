@@ -53,10 +53,10 @@ XR keeps ownership of tracked head rotation; it uses the grab and eyelids, reloc
 the XR origin to floor level only after blackout. No forced neck rotation in XR.
 
 The boiler has a grated fire opening, glowing coals, flickering light and quiet crackle.
-A one-shot hallucination is armed only in runs where an actual golden fragment spawns
-on that boiler cache. It appears before pickup distance, uses a fullscreen image on
+A one-shot hallucination is armed every run, independently of fragment locations.
+It appears on approaching the boiler, uses a fullscreen image on
 PC or six surrounding image panels on Quest, and does not change health/inventory.
-Capture is suppressed during its 1.55-second grace window. The car key cannot arm it.
+Capture is suppressed during its 1.55-second grace window. No key or inventory state is needed to trigger it.
 
 All 13 rooms receive high shelves, books/bottles, wall clocks/mirrors, corner props and
 ceiling cobwebs. These meshes have no colliders; the baked navigation stays unchanged.
@@ -64,3 +64,33 @@ The body aligns its anatomical facing from shoulder bones and the face material,
 then applies width/depth proportions in gameplay axes, fixing the rotated FBX axes.
 Head, wrists and reaching arms have stronger movement. These changes need Play Mode
 and Quest validation; no Unity Editor is installed in the execution environment.
+
+## Extended forest pursuit
+
+The outdoor terrain now extends 432 m, with the road/car at local z=320 m and the
+foot exit at z=360 m. The forest has 520 irregular, textured pines; rain uses tapered
+transparent streaks with an Android particle budget. Both original endings remain.
+
+Slendrina raises/sweeps her arms to summon a six-metre spider-bodied child with an
+upside-down human face. Eight jointed legs animate from actual travel distance.
+The player gets a focused-play countdown from 03:00 and English escape instructions.
+At 60 seconds the creature grows smoothly from about 3x to 5x player height, roaring.
+At 180 seconds both exits unlock; the hunter continues until the player actually
+escapes or boards the car. Reaching a locked car without its separate house key still
+requires escape on foot. Car boarding retains the existing rear-seat Slendrina ending.
+
+The hunter uses a physical character controller and an outdoor A* grid with diagonal
+corner checks. Trees/logs block its routes; catching also requires an unobstructed
+sightline. It is slightly slower than the player's current platform movement speed,
+so constant running and choosing a clear route can keep it behind. Turning, waiting
+and the fallen logs create the risk of capture. This balance needs real playtesting.
+A forest capture fades to the existing bloody YOU'RE DEAD artwork.
+
+Two nearby trees are warned, struck and toppled at 35 and 105 seconds. Their trunks
+become solid only after landing, and the hunter recalculates its map. Each log crosses
+one side of the trail, leaving the other side open. Lightning brightens the outdoor
+light/ambient level briefly and plays delayed rolling thunder. The car emits a modest
+repeating two-tone alarm and blinks its headlights to help navigation.
+
+Unity Play Mode, Quest rendering/performance and final audio/headphone balance are
+not tested in this workspace: no Unity Editor is installed. See VR_DEMO.md for checks.

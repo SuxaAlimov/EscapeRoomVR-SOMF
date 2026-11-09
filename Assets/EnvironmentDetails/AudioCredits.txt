@@ -45,11 +45,20 @@ Vehicle engine: original procedural motor loop generated at runtime.
 Vehicle doors reuse the attributed OldHingeOpen/Close recordings above.
 
 SlendrinaCatch.wav (also used by the harmless boiler hallucination):
-Jumpscare Scream, Breviceps, CC0 1.0.
-Source: https://freesound.org/people/Breviceps/sounds/587354/
-Mirror: https://github.com/AngelicIndustries/EyesInTheShadows/blob/227a6225db57cab0ea9ed7ef4aced974375cd817/src/main/resources/assets/eyesintheshadows/sounds/glitched/jumpscare3.ogg
-Changes: mono 22050 Hz WAV, high-pass at 80 Hz, 15 ms fade-in, louder master.
-This is a licensed replacement recording, not a verified original DVloper/Slendrina asset.
+Scream 1, Soundburst, CC0 1.0 (source and mirror listed above).
+Changes: mono 22050 Hz WAV, 90 Hz high-pass, a broad -5 dB cut at 2.6 kHz,
+4.2 kHz low-pass, 20 ms fade-in, -17 LUFS / -2 dBTP target master.
+Natural performance speed; no pitch shift. Replaces the sharper Breviceps version.
+This is a licensed replacement, not a verified original DVloper/Slendrina asset.
 
 BoilerScareFace.png: original generated close-up illustration for this project's scare.
 BoilerFire.wav: original procedural fire/crackling loop for this project.
+
+ForestMonsterRoar.wav: based on the same CC0 Soundburst performance above.
+Changes: rate shifted from 44100 to 32000 Hz for a lower creature register,
+resampled to 22050 Hz, low-pass at 2.6 kHz, short 80 ms echo, -19 LUFS master.
+ForestThunder.wav: original procedural filtered-noise thunder/rolling rumble.
+CarLocatorAlarm.wav: original procedural two-tone car-security signal.
+WetPineBark.png, WetPineNeedles.png, SpiderCarapace.png, SpiderSkin.png:
+original procedural textures made for this project.
+The inverted human face reuses the existing Slendrina model face mesh/material at runtime.

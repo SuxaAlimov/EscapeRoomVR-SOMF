@@ -11157,6 +11157,7 @@ GameObject:
   - component: {fileID: 6800000000001}
   - component: {fileID: 7000000000001}
   - component: {fileID: 7300000000002}
+  - component: {fileID: 7400000000001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -107361,8 +107362,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ForestEnding
   groundMaterial: {fileID: 2100000, guid: 9d843dbf8b4241c486b4fbfdb1a3f963, type: 2}
-  barkMaterial: {fileID: 2100000, guid: eef5b5573a234dba83fc092fc1b98793, type: 2}
-  pineMaterial: {fileID: 2100000, guid: 2117065b1f2d4b6ca5b01771c48acd38, type: 2}
+  barkMaterial: {fileID: 2100000, guid: 31395c706f40468f862bd8f901d1464d, type: 2}
+  pineMaterial: {fileID: 2100000, guid: 3b6d54e1e28d4582994d3f752ba2e39e, type: 2}
   stoneMaterial: {fileID: 2100000, guid: afe93109d37d41c2bc177b5b96223793, type: 2}
   redMaterial: {fileID: 2100000, guid: d1a565ded3d64b18b9a4507c9641d29c, type: 2}
   rainSound: {fileID: 8300000, guid: ebbe83525af5471a9e6cd3ad69c0600a, type: 3}
@@ -107373,7 +107374,7 @@ MonoBehaviour:
   carSeatMaterial: {fileID: 2100000, guid: 85b76e58c9a740588e78f152abbcd4c7, type: 2}
   carDoorOpen: {fileID: 8300000, guid: 6549541d940e4c018afef2de8db95249, type: 3}
   carDoorClose: {fileID: 8300000, guid: 8baa33bcfa704c788f87973c4f3ad136, type: 3}
-  weatherParticleMaterial: {fileID: 2100000, guid: 636322301315431a839a0654cf379d37, type: 2}
+  weatherParticleMaterial: {fileID: 2100000, guid: a76bf0e1a0ea430ea2686cea44df032c, type: 2}
   outdoorOrigin: {fileID: 7200000000012}
 --- !u!114 &7000000000001
 MonoBehaviour:
@@ -107935,6 +107936,25 @@ MonoBehaviour:
   paper: {fileID: 2100000, guid: 03469194afca4cc888b42b1ea9c0c0e5, type: 2}
   glass: {fileID: 2100000, guid: e6a25edadcf147919934455dfe0540d8, type: 2}
   web: {fileID: 2100000, guid: 636322301315431a839a0654cf379d37, type: 2}
+--- !u!114 &7400000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 981598670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6251f03874c4653824342d58e9fcf90, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ForestPursuit
+  creatureShell: {fileID: 2100000, guid: b4c294032e0b4bd0ae2bc032f236194d, type: 2}
+  creatureSkin: {fileID: 2100000, guid: a46443434e85419697b610a938e7876e, type: 2}
+  creatureEyes: {fileID: 2100000, guid: 61872f5dc24d43b684ecf7e3aab4bcea, type: 2}
+  lightningMaterial: {fileID: 2100000, guid: 636322301315431a839a0654cf379d37, type: 2}
+  monsterRoar: {fileID: 8300000, guid: 741eda4d7ede4036b90ad7cfe95b6336, type: 3}
+  thunderSound: {fileID: 8300000, guid: 729ccb36d22d43159ad81c815c012875, type: 3}
+  carAlarm: {fileID: 8300000, guid: 6753cb6734f241aeaa94085b5bd7593f, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

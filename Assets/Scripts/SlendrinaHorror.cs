@@ -33,6 +33,8 @@ public class SlendrinaHorror : MonoBehaviour
     private float captureReach;
     private Quaternion lhRest,rhRest;
     private bool capturePerformance;
+    private float summonUntil;
+    public void SummonChild(float seconds){summonUntil=Time.time+seconds;}
 
     private void Start()
     {
@@ -193,7 +195,7 @@ public class SlendrinaHorror : MonoBehaviour
         if (upper == null || forearm == null) return;
         float shoulderSide = Vector3.Dot(upper.position - transform.position, transform.right);
         if (Mathf.Abs(shoulderSide) > 0.001f) side = Mathf.Sign(shoulderSide);
-        float reach = caught || (chase != null && chase.IsChasing) ? 1f : 0.55f;
+        float reach = caught || Time.time<summonUntil || (chase != null && chase.IsChasing) ? 1f : 0.55f;
         Vector3 target = (transform.forward * reach + transform.right * side * 0.16f + Vector3.up * (bob - (1f-reach))).normalized;
         if(capturePerformance && captureView!=null)
         {
@@ -202,6 +204,11 @@ public class SlendrinaHorror : MonoBehaviour
             AlignBone(upper,forearm,target);
             if(hand!=null)AlignBone(forearm,hand,Vector3.Slerp(target,(grip-forearm.position).normalized,captureReach));
             return;
+        }
+        if(Time.time<summonUntil)
+        {
+            float sweep=Mathf.Sin((summonUntil-Time.time)*1.9f)*.3f;
+            target=(transform.forward*.8f+Vector3.up*(.8f+sweep)+transform.right*side*.5f).normalized;
         }
         AlignBone(upper, forearm, target);
         if(hand!=null)

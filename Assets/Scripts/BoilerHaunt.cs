@@ -5,18 +5,12 @@ public class BoilerHaunt : MonoBehaviour
 {
     public Material iron,ember,flameMaterial;
     public AudioClip fireSound;
-    private PaperFragment guardedFragment;
     private PlayerScareOverlay scare;
     private Light fireLight;
     private bool triggered;
     private Transform details;
     private void Start()
     {
-        foreach(PaperFragment fragment in FindObjectsByType<PaperFragment>(FindObjectsSortMode.None))
-        {
-            Vector3 delta=fragment.transform.position-transform.position;
-            if(Mathf.Abs(delta.x)<.8f && Mathf.Abs(delta.z)<.6f && Mathf.Abs(delta.y)<1.2f)guardedFragment=fragment;
-        }
         scare=FindFirstObjectByType<PlayerScareOverlay>();
         Renderer old=GetComponent<Renderer>();if(old!=null)old.enabled=false;
         details=new GameObject("Working_Boiler_Details").transform;details.SetParent(transform,false);
@@ -52,9 +46,9 @@ public class BoilerHaunt : MonoBehaviour
     private void Update()
     {
         if(fireLight!=null)fireLight.intensity=Mathf.Lerp(1.4f,2.1f,Mathf.PerlinNoise(Time.time*3.4f,7));
-        if(triggered || guardedFragment==null || scare==null || PlayerInteraction.Active==null || PlayerInteraction.Active.IsGameOver)return;
+        if(triggered || scare==null || PlayerInteraction.Active==null || PlayerInteraction.Active.IsGameOver)return;
         Transform view=PlayerInteraction.CameraTransform;
-        if(view!=null && Vector3.Distance(view.position,guardedFragment.transform.position)<2.65f)
+        if(view!=null && Vector3.Distance(view.position,transform.position+Vector3.up*.55f)<2.65f)
             if(scare.Play())triggered=true;
     }
     private void Box(string name,Vector3 position,Vector3 scale,Material material)

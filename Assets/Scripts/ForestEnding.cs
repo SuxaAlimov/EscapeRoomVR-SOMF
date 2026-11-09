@@ -317,6 +317,7 @@ public class ForestEnding : MonoBehaviour
     }
     private IEnumerator CreatureDeath()
     {
+        if(pursuit!=null)yield return pursuit.PlayCreatureCapture(PlayerInteraction.CameraTransform);
         Image fade=CreateFade();
         for(float t=0;t<.45f;t+=Time.deltaTime)
         {if(fade!=null)fade.color=new Color(0,0,0,t/.45f);yield return null;}

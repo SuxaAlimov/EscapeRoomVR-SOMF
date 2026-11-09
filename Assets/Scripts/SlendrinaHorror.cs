@@ -34,6 +34,10 @@ public class SlendrinaHorror : MonoBehaviour
     private Quaternion lhRest,rhRest;
     private bool capturePerformance;
     private float summonUntil;
+    private bool pianoMode;
+    private float pianoCover;
+    public void PianoPose(float cover){pianoMode=true;pianoCover=Mathf.Clamp01(cover);if(voice!=null)voice.Stop();}
+    public void EndPianoPose(){pianoMode=false;nextVoice=Time.time+25;}
     public void SummonChild(float seconds){summonUntil=Time.time+seconds;}
 
     private void Start()
@@ -111,6 +115,7 @@ public class SlendrinaHorror : MonoBehaviour
 
     private void Update()
     {
+        if(pianoMode)return;
         if(forestEnding)
         {
             if(voice!=null && !voice.isPlaying && Time.time>=nextEndingCry)
@@ -157,6 +162,7 @@ public class SlendrinaHorror : MonoBehaviour
                 yaw=Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-45,45);
                 pitch=-Mathf.Clamp(Mathf.Asin(Mathf.Clamp(local.y,-1,1))*Mathf.Rad2Deg,-24,24);
             }
+            if(pianoMode){pitch=25*pianoCover;yaw=0;}
             Quaternion target=transform.rotation*Quaternion.Euler(pitch+Mathf.Sin(t*2.1f)*3f,yaw,-8f+Mathf.PerlinNoise(t*.5f,3)*7f)*headRestInRoot;
             head.rotation=Quaternion.Slerp(head.rotation,target,1-Mathf.Exp(-Time.deltaTime*4f));
         }
@@ -195,8 +201,13 @@ public class SlendrinaHorror : MonoBehaviour
         if (upper == null || forearm == null) return;
         float shoulderSide = Vector3.Dot(upper.position - transform.position, transform.right);
         if (Mathf.Abs(shoulderSide) > 0.001f) side = Mathf.Sign(shoulderSide);
-        float reach = caught || Time.time<summonUntil || (chase != null && chase.IsChasing) ? 1f : 0.55f;
+        float reach = pianoMode || caught || Time.time<summonUntil || (chase != null && chase.IsChasing) ? 1f : 0.55f;
         Vector3 target = (transform.forward * reach + transform.right * side * 0.16f + Vector3.up * (bob - (1f-reach))).normalized;
+        if(pianoMode && pianoCover>.001f && head!=null && hand!=null)
+        {
+            Vector3 grip=head.position+transform.right*side*.075f+transform.forward*.10f+Vector3.up*.01f;
+            AimHandAt(upper,forearm,hand,grip,side,pianoCover);return;
+        }
         if(capturePerformance && captureView!=null)
         {
             Vector3 grip=captureView.position+captureView.right*(side*.13f)-captureView.forward*.07f-Vector3.up*.05f;
@@ -217,6 +228,20 @@ public class SlendrinaHorror : MonoBehaviour
             Vector3 lower=(target+Vector3.up*(caught?.12f:-.12f)+transform.right*side*.06f).normalized;
             AlignBone(forearm,hand,lower);
         }
+    }
+
+    private void AimHandAt(Transform upper,Transform forearm,Transform hand,Vector3 grip,float side,float blend)
+    {
+        float a=Vector3.Distance(upper.position,forearm.position),b=Vector3.Distance(forearm.position,hand.position);
+        Vector3 delta=grip-upper.position;if(a<.001f || b<.001f || delta.sqrMagnitude<.0001f)return;
+        float distance=Mathf.Clamp(delta.magnitude,Mathf.Abs(a-b)+.001f,a+b-.001f);
+        Vector3 direction=delta.normalized;
+        float cosine=Mathf.Clamp((a*a+distance*distance-b*b)/(2*a*distance),-1,1);
+        Vector3 bend=Vector3.ProjectOnPlane(transform.right*side+Vector3.up*.15f,direction).normalized;
+        Vector3 elbow=upper.position+direction*(a*cosine)+bend*(a*Mathf.Sqrt(Mathf.Max(0,1-cosine*cosine)));
+        Vector3 current=(forearm.position-upper.position).normalized;
+        AlignBone(upper,forearm,Vector3.Slerp(current,(elbow-upper.position).normalized,blend));
+        AlignBone(forearm,hand,Vector3.Slerp((hand.position-forearm.position).normalized,(grip-forearm.position).normalized,blend));
     }
 
     private static void AlignBone(Transform bone, Transform child, Vector3 worldTarget)

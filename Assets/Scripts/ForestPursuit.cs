@@ -3,10 +3,14 @@ using UnityEngine;
 using TMPro;
 
 // Foot escape unlocks after three minutes; a player with the car key can drive away sooner.
+[DefaultExecutionOrder(-50)]
 public class ForestPursuit : MonoBehaviour
 {
     public Material creatureShell,creatureSkin,creatureEyes,lightningMaterial,childFace,mirrorMaterial;
     public AudioClip monsterRoar,thunderSound,carAlarm,chaseScore,heroGrowthLine;
+    public Material fireMaterial;
+    public AudioClip fireCrackle;
+    private bool survivalComplete,monsterDefeated;
     private ForestSpider hunter;
     private ForestStorm storm;
     private TMP_Text countdown;
@@ -18,7 +22,7 @@ public class ForestPursuit : MonoBehaviour
     private bool running,grown,finished;
     private ForestEnding ending;
     public const float SurvivalSeconds=180;
-    public bool CanEscape => running && elapsedSeconds>=SurvivalSeconds;
+    public bool CanEscape => running && monsterDefeated;
     public float Remaining => running?Mathf.Max(0,SurvivalSeconds-elapsedSeconds):SurvivalSeconds;
     public void Prepare(Transform forest,EscapeCarVehicle car,GhostChase ghost,Light moon,Material bark,Material foliage,Material lightning)
     {
@@ -26,7 +30,7 @@ public class ForestPursuit : MonoBehaviour
         GameObject creature=new GameObject("Slendrinas_Spider_Child");hunter=creature.AddComponent<ForestSpider>();
         hunter.Build(forest,transform,ghost,creatureShell,creatureSkin,creatureEyes,childFace,monsterRoar,Caught);
         GameObject weather=new GameObject("Forest_Thunderstorm");weather.transform.SetParent(forest,false);storm=weather.AddComponent<ForestStorm>();
-        storm.Begin(forest,transform,moon,bark,foliage,lightningMaterial!=null?lightningMaterial:lightning,thunderSound);storm.Hunter=hunter;
+        storm.Begin(forest,transform,moon,bark,foliage,lightningMaterial!=null?lightningMaterial:lightning,thunderSound);storm.Hunter=hunter;storm.fireMaterial=fireMaterial;storm.fireCrackle=fireCrackle;
         alarm=car.gameObject.AddComponent<AudioSource>();alarm.playOnAwake=false;alarm.clip=carAlarm;alarm.loop=true;alarm.spatialBlend=.92f;alarm.minDistance=12;alarm.maxDistance=380;alarm.rolloffMode=AudioRolloffMode.Linear;alarm.volume=.4f;alarm.dopplerLevel=0;
         if(carAlarm!=null)alarm.Play();
         vehicle=car;vehicle.SetAlarmFlashing(true);vehicle.AddDriverMirror(mirrorMaterial);
@@ -68,16 +72,28 @@ public class ForestPursuit : MonoBehaviour
         {
             grown=true;hunter.Grow();
             if(heroGrowthLine!=null)heroVoice.PlayOneShot(heroGrowthLine);
-            if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Go! Go! GO!",4);
+            if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Oh shit, what the hell is that?",6);
+        }
+        if(!survivalComplete && elapsed>=SurvivalSeconds)
+        {
+            survivalComplete=true;hunter.StopHunt();StartCoroutine(DefeatMonster());
         }
         if(storm!=null)storm.Tick(elapsed);
         if(countdown!=null)
         {
             int seconds=Mathf.CeilToInt(Remaining);
-            countdown.text=seconds>0?"SURVIVE  "+(seconds/60).ToString("00")+":"+(seconds%60).ToString("00"):"SURVIVED — ESCAPE NOW!";
+            countdown.text=seconds>0?"SURVIVE  "+(seconds/60).ToString("00")+":"+(seconds%60).ToString("00"):(monsterDefeated?"SURVIVED — ESCAPE NOW!":"LIGHTNING STRIKE — KEEP CLEAR!");
             countdown.color=seconds<=30?new Color(1,.25f,.15f):new Color(1,.82f,.65f);
         }
     }
+    private IEnumerator DefeatMonster()
+    {
+        if(storm!=null)yield return storm.DefeatHunter();else yield return hunter.LightningDeath();
+        monsterDefeated=true;
+        if(!finished && QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("It's dead! Get to the road and escape!",8);
+    }
+    public IEnumerator PlayCreatureCapture(Transform view)
+    {if(hunter!=null)yield return hunter.Devour(view,PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR);}
     public void StopHunt(bool keepFinalRoar=false)
     {
         if(vehicle!=null)vehicle.SetAlarmFlashing(false);
@@ -104,6 +120,6 @@ public class ForestPursuit : MonoBehaviour
     {carSequence=false;if(storm!=null)storm.StopStorm();if(music!=null)music.Stop();if(vehicle!=null && vehicle.DriverMirror!=null)vehicle.DriverMirror.SetLive(false);}
     private void Caught()
     {
-        if(finished)return;StopHunt(true);if(ending!=null)ending.CaughtByForestCreature();
+        if(finished || survivalComplete)return;StopHunt(true);if(ending!=null)ending.CaughtByForestCreature();
     }
 }

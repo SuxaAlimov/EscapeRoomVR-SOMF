@@ -67,14 +67,27 @@ original procedural textures made for this project.
 SlendrinaChild.fbx: original sculpted crawler model authored for this project in Blender.
 ChildFaceSkin.png: original procedural skin/forehead albedo for its spherical sculpt UVs.
 ForestChaseScore.wav: original procedural percussion/string/drone score for this game.
-HeroGrowthLine.wav: "Go! Go! GO!", performed by Vortexxian / Flexstyle,
-from the Unvanquished human voice pack (not synthesized speech).
-Source: https://github.com/UnvanquishedAssets/res-voices_src.dpkdir/blob/67c1a14ba934994bdd551f9786be378b46feff9a/voice/human/gogogo.ogg
-Authorship: import commit 6c885be0fe28052db8363a8bb642d72b532b5acc credits Vortexxian.
-Unvanquished media contribution license: Creative Commons Attribution-ShareAlike 4.0.
-Policy: https://wiki.unvanquished.net/wiki/Licenses/Media
-License: https://creativecommons.org/licenses/by-sa/4.0/
-This adapted audio file is distributed under CC BY-SA 4.0.
-Changes: mono 22050 Hz PCM WAV, 85 Hz high-pass, gentle 2.8 kHz reduction,
-7.5 kHz low-pass, edge fade, -18 LUFS / -2 dBTP target. Original speed and pitch.
-Subtitle changed to match the recorded words; plays once at the growth event.
+HeroGrowthLine.wav: generated English speech (not an actor recording).
+Text: "Oh shit, what the hell is that?" Replaces the short "Go! Go! GO!" cue.
+Piper libritts_r medium, speaker 0, via sherpa-onnx, natural register;
+English phoneme input, speed 1.05, high-pass, gentle compression, -18 LUFS master.
+Model: https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-libritts_r-medium.tar.bz2
+Dataset: LibriTTS-R, authors at https://www.openslr.org/141/ (CC BY 4.0).
+License: https://creativecommons.org/licenses/by/4.0/
+
+HauntedPianoMelody.wav: audio extracted from the user's uploaded 60-second piano video,
+AQOCr14ib1pSQFFINck7lJFrf6pFi4apWC50CXBuOJFh3iQ1gl2m1WT6kJGVA72.mp4.
+The user identifies the piece as Davy Jones from Pirates of the Caribbean.
+This supplied recording is NOT represented as CC0, original game audio, or a new composition.
+Changes: entire audio track retained (60.350 seconds), mono 22050 Hz PCM source,
+-20 LUFS / -3 dBTP target; Unity compresses it for the player build.
+HauntedPianoScore.json: approximate key-motion analysis of this supplied recording.
+
+SlendrinaPianoSobs.wav: arranged distressed female breathing takes by dmoran87,
+"Female Anguish Heavy Breathing", CC0 1.0.
+Source: https://freesound.org/people/dmoran87/sounds/128772/
+Mirror excerpts: https://github.com/Fris0uman/CDDA-Soundpacks/tree/master/sound/CC-Sounds/speech/ferals
+Files: female_anguish_heavy_breathing_1.ogg and female_anguish_heavy_breathing_2.ogg.
+Changes: pauses arranged between original-speed breaths, mono, 120 Hz high-pass,
+4.8 kHz low-pass, quiet 55 ms reflection, -23 LUFS master. Used as a distressed/sobbing bed.
+License: https://creativecommons.org/publicdomain/zero/1.0/

@@ -6,6 +6,8 @@ using UnityEngine.Rendering;
 // Two scripted tree strikes. A log blocks part of the trail, with a walkable side remaining.
 public class ForestStorm : MonoBehaviour
 {
+    public Material fireMaterial;
+    public AudioClip fireCrackle;
     private Transform forest,player;
     private Light moon;
     private AudioSource thunder;
@@ -29,14 +31,58 @@ public class ForestStorm : MonoBehaviour
         WeatherOnly();
     }
     public void WeatherOnly()
-    {if(active && Time.time>=nextFlash){nextFlash=Time.time+Random.Range(19f,31f);StartCoroutine(Flash(false));}}
+    {
+        if(active && Time.time>=nextFlash)
+        {
+            nextFlash=Time.time+Random.Range(19f,31f);
+            // Tall branching sky bolts in front of the player, visible through the forest fog.
+            Vector3 forward=Vector3.ProjectOnPlane(player.forward,Vector3.up).normalized;
+            Bolt(player.position+forward*Random.Range(24f,42f)+player.right*Random.Range(-18f,18f)+Vector3.up*16,42,.20f);
+            StartCoroutine(Flash(false));
+        }
+    }
     public void CinematicStrike(Vector3 ground)
     {
         if(!active)return;
-        GameObject bolt=new GameObject("Car_Escape_Lightning");effects.Add(bolt);
-        LineRenderer line=bolt.AddComponent<LineRenderer>();line.sharedMaterial=boltMaterial;line.startColor=line.endColor=new Color(.72f,.85f,1);line.widthMultiplier=.12f;line.positionCount=7;
-        for(int i=0;i<7;i++)line.SetPosition(i,ground+Vector3.up*(i*4)+(i==0?Vector3.zero:new Vector3(Mathf.Sin(i*13)*1.5f,0,Mathf.Cos(i*7))));
-        Destroy(bolt,.15f);StartCoroutine(Flash(true));nextFlash=Time.time+8;
+        Bolt(ground,58,.24f);StartCoroutine(Flash(true));nextFlash=Time.time+8;
+    }
+    private void Bolt(Vector3 ground,float height,float width)
+    {
+        GameObject bolt=new GameObject("Branching_Storm_Lightning");bolt.transform.SetParent(forest,true);effects.Add(bolt);
+        Vector3[] points=new Vector3[15];
+        for(int i=0;i<points.Length;i++)points[i]=ground+Vector3.up*(i*height/(points.Length-1))+(i==0?Vector3.zero:new Vector3(Random.Range(-2.6f,2.6f),0,Random.Range(-1.4f,1.4f)));
+        DrawBolt(bolt.transform,points,width);
+        for(int branch=0;branch<3;branch++)
+        {
+            int at=4+branch*3;Vector3[] fork=new Vector3[5];
+            for(int i=0;i<5;i++)fork[i]=points[at]+new Vector3((branch%2==0?1:-1)*i*2.2f,-i*1.6f,i*.6f+Mathf.Sin(i*9));
+            DrawBolt(bolt.transform,fork,width*.4f);
+        }
+        Destroy(bolt,.38f);
+    }
+    private void DrawBolt(Transform owner,Vector3[] points,float width)
+    {
+        GameObject go=new GameObject("Lightning_Fork");go.transform.SetParent(owner,false);LineRenderer line=go.AddComponent<LineRenderer>();
+        line.sharedMaterial=boltMaterial;line.startColor=line.endColor=new Color(.82f,.91f,1);line.widthMultiplier=width;line.positionCount=points.Length;line.useWorldSpace=true;
+        line.shadowCastingMode=ShadowCastingMode.Off;line.receiveShadows=false;line.SetPositions(points);
+    }
+    public IEnumerator DefeatHunter()
+    {
+        if(Hunter==null)yield break;
+        Vector3 hit=Hunter.MirrorFocus.position;
+        Bolt(hit,65,.35f);StartCoroutine(Flash(true));
+        // Alive until this exact survival event; never restart the hunt after electrocution.
+        IEnumerator fall=Hunter.LightningDeath();
+        Transform body=Hunter.BurningBody;
+        GameObject fire=HorrorWorldEffects.Fire(body,new Vector3(0,.65f,.1f),2.5f,fireMaterial,fireCrackle);effects.Add(fire);
+        effects.Add(HorrorWorldEffects.Fire(body,new Vector3(0,.45f,-.35f),1.6f,fireMaterial));
+        effects.Add(HorrorWorldEffects.Fire(body,new Vector3(0,.95f,.45f),1.8f,fireMaterial));
+        yield return fall;
+        HorrorWorldEffects.GroundDebris(new Vector3(player.position.x,forest.position.y,player.position.z),bark);
+        HorrorWorldEffects.GroundDebris(Hunter.transform.position,bark);
+        if(rumble!=null)thunder.PlayOneShot(rumble,.8f);
+        Bolt(Hunter.MirrorFocus.position,50,.18f);StartCoroutine(Flash(true));
+        nextFlash=Time.time+10;
     }
     public void StopStorm(){active=false;if(thunder!=null)thunder.Stop();}
     private IEnumerator Flash(bool near)
@@ -76,15 +122,16 @@ public class ForestStorm : MonoBehaviour
         if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Watch out! Lightning is striking the trees!",4);
         yield return new WaitForSeconds(2.2f);
         if(!active)yield break;
-        GameObject bolt=new GameObject("Tree_Lightning_Bolt");effects.Add(bolt);
-        LineRenderer line=bolt.AddComponent<LineRenderer>();line.sharedMaterial=boltMaterial;line.startColor=line.endColor=new Color(.7f,.85f,1);line.widthMultiplier=.11f;line.positionCount=7;line.shadowCastingMode=ShadowCastingMode.Off;line.useWorldSpace=true;
         Vector3 strike=tree.TransformPoint(Vector3.up*7.6f);
-        for(int i=0;i<7;i++)line.SetPosition(i,strike+Vector3.up*(i*3.5f)+(i==0?Vector3.zero:new Vector3(Random.Range(-1.3f,1.3f),0,Random.Range(-.6f,.6f))));
-        StartCoroutine(Flash(true));Destroy(bolt,.15f);
+        Bolt(strike,60,.28f);StartCoroutine(Flash(true));
+        // The bolt lands visibly before the trunk moves; flames travel with the fallen tree.
+        effects.Add(HorrorWorldEffects.Fire(tree,new Vector3(0,4,0),1.1f,fireMaterial,fireCrackle));
+        effects.Add(HorrorWorldEffects.Fire(tree,new Vector3(0,6.5f,0),.8f,fireMaterial));
+        yield return new WaitForSeconds(.4f);
         Quaternion landed=Quaternion.Euler(0,0,side*90);
         for(float t=0;t<2.6f;t+=Time.deltaTime)
         {tree.localRotation=Quaternion.Slerp(Quaternion.identity,landed,Mathf.Pow(Mathf.Clamp01(t/2.6f),2));yield return null;}
-        tree.localRotation=landed;log.enabled=true;Physics.SyncTransforms();
+        tree.localRotation=landed;HorrorWorldEffects.Impact(.035f,.7f);log.enabled=true;Physics.SyncTransforms();
         if(Hunter!=null)Hunter.AddFallenLog(tree.position,tree.TransformPoint(Vector3.up*7.6f));
     }
     private static Transform Primitive(Transform owner,PrimitiveType type,string name,Vector3 p,Vector3 size,Material material)

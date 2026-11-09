@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
@@ -38,6 +39,22 @@ public class PianoHaunting : MonoBehaviour
     private Image blackout;
     private GameObject[] flames;
     private bool oldSuspended;
+    private readonly Dictionary<AudioSource,bool> backgroundMuteStates=new Dictionary<AudioSource,bool>();
+    private void SilenceBackgroundAudio()
+    {
+        // Include silent/inactive sources so a random stinger cannot start over the song.
+        foreach(AudioSource source in FindObjectsByType<AudioSource>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+        {
+            if(source==music || source==sobs)continue;
+            if(!backgroundMuteStates.ContainsKey(source))backgroundMuteStates.Add(source,source.mute);
+            source.mute=true;
+        }
+    }
+    private void RestoreBackgroundAudio()
+    {
+        foreach(var state in backgroundMuteStates)if(state.Key!=null)state.Key.mute=state.Value;
+        backgroundMuteStates.Clear();
+    }
     private void Start()
     {
         music=gameObject.AddComponent<AudioSource>();music.playOnAwake=false;music.clip=melody;music.spatialBlend=0;music.volume=.55f;music.dopplerLevel=0;
@@ -85,6 +102,7 @@ public class PianoHaunting : MonoBehaviour
         for(int i=0;i<candles.Length;i++)
         {candles[i].gameObject.SetActive(true);flames[i]=HorrorWorldEffects.Fire(candles[i],new Vector3(0,.19f,0),.075f,flameMaterial);}
         if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("My Heart Always Belongs to YOU",45);
+        SilenceBackgroundAudio();
         music.time=0;frame=0;double start=AudioSettings.dspTime+.05;music.PlayScheduled(start);
         bool appeared=false,attacked=false;float elapsed=0;Vector3 apparition=apparitionSpot.position;
         Quaternion initialLook=view.rotation;Vector3 leapStart=apparition;
@@ -132,7 +150,7 @@ public class PianoHaunting : MonoBehaviour
         if(!input.IsVR){view.localPosition=viewPosition;view.localRotation=viewRotation;}
         for(float t=0;t<1;t+=Time.deltaTime){if(blackout!=null)blackout.color=new Color(0,0,0,1-t);yield return null;}
         if(blackout!=null)Destroy(blackout.gameObject);
-        RestorePlayer();running=false;
+        RestoreBackgroundAudio();RestorePlayer();running=false;
         if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage(input.IsVR?"You're awake. Pick up your flashlight with the right trigger.":"You're awake. Pick up your flashlight [E].",8);
         // Give time to recover the torch before the original patrol resumes.
         yield return new WaitForSeconds(6);ResumeGhost();restored=true;
@@ -170,6 +188,7 @@ public class PianoHaunting : MonoBehaviour
     }
     private void OnDisable()
     {
+        RestoreBackgroundAudio();
         if(!running && restored)return;
         if(input==null)return;
         StopAllCoroutines();if(music!=null)music.Stop();if(sobs!=null)sobs.Stop();Extinguish();RestoreGhost();RestorePlayer();ResumeGhost();

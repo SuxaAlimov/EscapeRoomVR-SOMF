@@ -98,7 +98,7 @@ not tested in this workspace: no Unity Editor is installed. See VR_DEMO.md for c
 
 ## Crawler, early car escape and exterior update
 
-- The face-card construction was removed. Resources/SlendrinaChild.fbx contains the
+- The face-card construction was removed. Models/SlendrinaChild/SlendrinaChild.fbx contains the
   original organic torso/head, four articulated limbs, clawed hands and jaw. The
   authoring script lives in Tools/Art; users need only the committed FBX, not Blender.
   Runtime links use a known Y axis so FBX coordinate conventions cannot rotate them.
@@ -125,3 +125,17 @@ Checks performed: C# syntax/local scopes; FBX re-import/hierarchy/UVs/head volum
 960-tree path/clearance with both fallen logs; resource GUIDs, mirrored camera math,
 scene synchronization and non-clipping audio. Unity Play Mode and actual Quest
 performance/reflection rendering still require a run in the editor/on the headset.
+
+## Native metre geometry fix
+
+Runtime FBX loading, bounds-based model sizing, reparenting imported head/hand
+transforms and joint rescaling were removed. The Blender exporter now bakes each
+part into a declared metre coordinate system, preserving UVs and normals in a small
+versioned .bytes resource. All rig group scales are identity; only the common model
+normalization and growth scale are applied. This avoids the oversized rounded
+parts caused by mixing FBX local mesh bounds and imported hierarchy scales.
+
+The editor's Validate child proportions checks the actual reconstructed vertices,
+four knee-joint sizes and head depth before Android builds. The source FBX remains
+under Models, outside Resources. Front side glass is lowered 0.33 m for a clear
+line of sight toward the driver's mirror. Unity Play Mode still needs verification.

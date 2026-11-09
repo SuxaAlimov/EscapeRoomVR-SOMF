@@ -104,7 +104,7 @@ public class EscapeCarVehicle : MonoBehaviour
         Transform pivot=new GameObject(side<0?"Driver_Door_Pivot":"Passenger_Door_Pivot").transform;
         pivot.SetParent(transform,false);pivot.localPosition=new Vector3(side*.94f,0,.80f);
         Transform panel=Box("Front_Door",new Vector3(side*.94f,.87f,.23f),new Vector3(.08f,.6f,1.08f),paint);
-        Transform pane=Box("Front_Side_Window",new Vector3(side*.94f,1.45f,.23f),new Vector3(.025f,.53f,.98f),glass);
+        Transform pane=Box("Front_Side_Window",new Vector3(side*.94f,1.12f,.23f),new Vector3(.025f,.53f,.98f),glass);
         Transform handle=Box("Door_Handle",new Vector3(side*1.0f,.96f,-.12f),new Vector3(.045f,.045f,.16f),metal);
         panel.SetParent(pivot,true);pane.SetParent(pivot,true);handle.SetParent(pivot,true);return pivot;
     }

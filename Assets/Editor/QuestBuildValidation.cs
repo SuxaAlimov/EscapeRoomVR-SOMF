@@ -58,6 +58,7 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
         string main=File.ReadAllText(QuestBuildSetup.ScenePath);
         foreach(string required in new[]{"QuestPlayerRig","QuestAimPointer","PlayerInteraction","ForestEnding"})
             if(!main.Contains("Assembly-CSharp::"+required+"\n"))Fail("Missing scene component: "+required);
+        ForestChildValidation.Validate();
         Debug.Log("Quest demo setup validated: ARM64 / IL2CPP / Vulkan / OpenXR / Touch profiles. Hardware gameplay and frame rate still require a headset test.");
     }
     public void OnProcessScene(UnityEngine.SceneManagement.Scene scene,BuildReport report)

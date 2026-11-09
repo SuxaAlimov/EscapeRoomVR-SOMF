@@ -5,7 +5,7 @@ using UnityEngine;
 // Physical outdoor hunter. Its body uses a controller, and path planning avoids trees and logs.
 public class ForestSpider : MonoBehaviour
 {
-    private Transform target,forest,body,head,jaw;
+    private Transform target,forest,body,rig,head,jaw;
     private Quaternion headRest,jawRest;
     private Mesh limbMesh;
     private Material limbMaterial;
@@ -40,43 +40,21 @@ public class ForestSpider : MonoBehaviour
         transform.SetParent(forest,false);transform.localPosition=new Vector3(0,0,2);
         motor=gameObject.AddComponent<CharacterController>();motor.height=.65f;motor.center=Vector3.up*.325f;motor.radius=.22f;motor.stepOffset=.14f;motor.slopeLimit=45;
         body=new GameObject("Animated_Crawler_Body").transform;body.SetParent(transform,false);
-        GameObject asset=Resources.Load<GameObject>("SlendrinaChild");
-        if(asset==null){Debug.LogError("Missing Resources/SlendrinaChild.fbx",this);enabled=false;return;}
-        Transform model=Instantiate(asset,body,false).transform;
-        Transform forward=Find(model,"ForwardMarker"),up=Find(model,"UpMarker");
-        if(forward!=null && up!=null)
-        {
-            Vector3 vertical=(up.position-model.position).normalized;
-            Quaternion basis=Quaternion.LookRotation(Vector3.ProjectOnPlane(forward.position-model.position,vertical),vertical);
-            model.rotation=transform.rotation*Quaternion.Inverse(basis)*model.rotation;
-        }
-        Renderer[] renderers=model.GetComponentsInChildren<Renderer>();
-        Bounds bounds=renderers[0].bounds;foreach(Renderer renderer in renderers)bounds.Encapsulate(renderer.bounds);
-        model.localScale*=1.4f/Mathf.Max(.001f,bounds.size.y);
-        bounds=renderers[0].bounds;foreach(Renderer renderer in renderers)bounds.Encapsulate(renderer.bounds);
-        model.position+=new Vector3(transform.position.x-bounds.center.x,transform.position.y-bounds.min.y,transform.position.z-bounds.center.z);
         Material mouth=new Material(shell);mouth.SetColor("_BaseColor",new Color(.008f,.003f,.004f));ownedMaterials.Add(mouth);
         Material teeth=new Material(skin);teeth.SetColor("_BaseColor",new Color(.73f,.70f,.53f));ownedMaterials.Add(teeth);
-        foreach(Renderer renderer in renderers)
-        {
-            string n=renderer.name;
-            Material material=n.StartsWith("Eye_")?eyes:n.StartsWith("Mouth_") || n.StartsWith("Nostril_")?mouth:
-                n.StartsWith("Tooth") || n.StartsWith("Claw")?teeth:
-                n.StartsWith("Head_Sculpt") || n.StartsWith("Ear_") || n.StartsWith("Lower_Jaw")?face:skin;
-            Material[] slots=renderer.sharedMaterials;if(slots.Length==0)renderer.sharedMaterial=material;
-            else{for(int i=0;i<slots.Length;i++)slots[i]=material;renderer.sharedMaterials=slots;}
-        }
+        Transform model=ForestChildGeometry.Create(new[]{skin,face,eyes,mouth,teeth}).transform;
+        model.SetParent(body,false);rig=Find(model,"BodyRoot");
+        foreach(MeshFilter filter in model.GetComponentsInChildren<MeshFilter>())ownedMeshes.Add(filter.sharedMesh);
         head=Find(model,"HeadRoot");jaw=Find(model,"JawRoot");
-        if(head!=null){head.SetParent(body,true);headRest=Quaternion.Inverse(body.rotation)*head.rotation;}
+        if(head!=null)headRest=Quaternion.Inverse(body.rotation)*head.rotation;
         if(jaw!=null)jawRest=jaw.localRotation;
         limbMaterial=skin;limbMesh=BuildLimbMesh();ownedMeshes.Add(limbMesh);
         for(int i=0;i<4;i++)
         {
-            upper.Add(StandardLimb(Find(model,"UpperLimb"+i),"Upper_Link_"+i));
-            lower.Add(StandardLimb(Find(model,"LowerLimb"+i),"Lower_Link_"+i));
-            Transform joint=Find(model,"Joint"+i);joint.SetParent(body,true);MeshFilter jointMesh=joint.GetComponent<MeshFilter>();float size=jointMesh.sharedMesh.bounds.size.x;
-            joint.localScale=Vector3.one*(.16f/Mathf.Max(.001f,size));joints.Add(joint);
-            Transform hand=Find(model,"Hand"+i);hand.SetParent(body,true);hands.Add(hand);handRest.Add(hand.localRotation);
+            upper.Add(StandardLimb("Upper_Link_"+i));
+            lower.Add(StandardLimb("Lower_Link_"+i));
+            joints.Add(Find(model,"Joint"+i));
+            Transform hand=Find(model,"Hand"+i);hands.Add(hand);handRest.Add(hand.localRotation);
         }
         body.localScale=Vector3.one*growth;
         voice=gameObject.AddComponent<AudioSource>();voice.playOnAwake=false;voice.spatialBlend=.9f;voice.minDistance=4;voice.maxDistance=65;voice.volume=.6f;voice.dopplerLevel=0;
@@ -84,11 +62,10 @@ public class ForestSpider : MonoBehaviour
     }
     private static Transform Find(Transform root,string name)
     {foreach(Transform child in root.GetComponentsInChildren<Transform>())if(child.name==name)return child;return null;}
-    private Transform StandardLimb(Transform imported,string name)
+    private Transform StandardLimb(string name)
     {
-        // Runtime links use a known Y axis, avoiding FBX pivot/axis differences on import.
-        imported.gameObject.SetActive(false);
-        GameObject go=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(body,false);
+        // Every link and pivot shares the same metre-based rig space.
+        GameObject go=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(rig,false);
         go.GetComponent<MeshFilter>().sharedMesh=limbMesh;go.GetComponent<Renderer>().sharedMaterial=limbMaterial;return go.transform;
     }
     private static Mesh BuildLimbMesh()

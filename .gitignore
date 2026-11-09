@@ -76,3 +76,5 @@ crashlytics-build.properties
 
 # Optional Blender authoring previews; runtime uses the committed FBX.
 /ArtPreview/
+
+/Tools/Art/__pycache__/

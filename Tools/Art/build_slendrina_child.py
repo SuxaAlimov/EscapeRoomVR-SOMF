@@ -6,7 +6,7 @@ from mathutils import Vector
 from pathlib import Path
 random.seed(381)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-root=Path(os.getcwd());out=root/'Assets/Resources/SlendrinaChild.fbx'
+root=Path(os.getcwd());out=root/'Assets/Models/SlendrinaChild/SlendrinaChild.fbx'
 work=Path(os.environ.get('SLENDRINA_ART_WORKDIR',str(root/'ArtPreview')));work.mkdir(parents=True,exist_ok=True)
 def empty(name,pos=(0,0,0),parent=None):
  o=bpy.data.objects.new(name,None);bpy.context.collection.objects.link(o);o.location=pos;o.parent=parent;return o
@@ -107,6 +107,10 @@ empty('ForwardMarker',(0,-1,0),model);empty('UpMarker',(0,0,1),model)
 bpy.ops.object.select_all(action='SELECT')
 out.parent.mkdir(parents=True,exist_ok=True)
 bpy.ops.export_scene.fbx(filepath=str(out),use_selection=True,add_leaf_bones=False,axis_forward='-Z',axis_up='Y',bake_space_transform=True,apply_unit_scale=True,bake_anim=False,object_types={'EMPTY','MESH'},use_mesh_modifiers=True,path_mode='AUTO')
+import sys
+sys.path.insert(0,str(root/'Tools/Art'))
+from export_child_geometry import export_geometry
+export_geometry(root/'Assets/Resources/SlendrinaChildGeometry.bytes')
 bpy.ops.wm.save_as_mainfile(filepath=str(work/'SlendrinaChild.blend'))
 # Preview the actual exported model's authored geometry, using a CPU render.
 bpy.ops.object.camera_add(location=(2.5,-3.6,1.9));cam=bpy.context.object;cam.rotation_euler=(Vector((0,-.02,.7))-cam.location).to_track_quat('-Z','Y').to_euler();bpy.context.scene.camera=cam;cam.data.lens=52

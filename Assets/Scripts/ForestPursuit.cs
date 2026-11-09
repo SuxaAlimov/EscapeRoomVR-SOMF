@@ -68,7 +68,7 @@ public class ForestPursuit : MonoBehaviour
         {
             grown=true;hunter.Grow();
             if(heroGrowthLine!=null)heroVoice.PlayOneShot(heroGrowthLine);
-            if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("What the hell is that? I need to get out of here!",8);
+            if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Go! Go! GO!",4);
         }
         if(storm!=null)storm.Tick(elapsed);
         if(countdown!=null)

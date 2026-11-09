@@ -26,7 +26,17 @@ public class ForestStorm : MonoBehaviour
         if(!active)return;
         if(!firstTree && elapsed>=35){firstTree=true;StartCoroutine(StrikeTree(-1));}
         if(!secondTree && elapsed>=105){secondTree=true;StartCoroutine(StrikeTree(1));}
-        if(Time.time>=nextFlash){nextFlash=Time.time+Random.Range(19f,31f);StartCoroutine(Flash(false));}
+        WeatherOnly();
+    }
+    public void WeatherOnly()
+    {if(active && Time.time>=nextFlash){nextFlash=Time.time+Random.Range(19f,31f);StartCoroutine(Flash(false));}}
+    public void CinematicStrike(Vector3 ground)
+    {
+        if(!active)return;
+        GameObject bolt=new GameObject("Car_Escape_Lightning");effects.Add(bolt);
+        LineRenderer line=bolt.AddComponent<LineRenderer>();line.sharedMaterial=boltMaterial;line.startColor=line.endColor=new Color(.72f,.85f,1);line.widthMultiplier=.12f;line.positionCount=7;
+        for(int i=0;i<7;i++)line.SetPosition(i,ground+Vector3.up*(i*4)+(i==0?Vector3.zero:new Vector3(Mathf.Sin(i*13)*1.5f,0,Mathf.Cos(i*7))));
+        Destroy(bolt,.15f);StartCoroutine(Flash(true));nextFlash=Time.time+8;
     }
     public void StopStorm(){active=false;if(thunder!=null)thunder.Stop();}
     private IEnumerator Flash(bool near)

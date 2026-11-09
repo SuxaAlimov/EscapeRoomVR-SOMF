@@ -68,15 +68,16 @@ and Quest validation; no Unity Editor is installed in the execution environment.
 ## Extended forest pursuit
 
 The outdoor terrain now extends 432 m, with the road/car at local z=320 m and the
-foot exit at z=360 m. The forest has 520 irregular, textured pines; rain uses tapered
+foot exit at z=360 m. The forest has 960 irregular, textured pines; rain uses tapered
 transparent streaks with an Android particle budget. Both original endings remain.
 
-Slendrina raises/sweeps her arms to summon a six-metre spider-bodied child with an
-upside-down human face. Eight jointed legs animate from actual travel distance.
+Slendrina summons a four-limbed crawling child, based on the supplied references.
+It has an original sculpted head, sockets, mouth cavity, teeth and an animated jaw.
 The player gets a focused-play countdown from 03:00 and English escape instructions.
-At 60 seconds the creature grows smoothly from about 3x to 5x player height, roaring.
-At 180 seconds both exits unlock; the hunter continues until the player actually
-escapes or boards the car. Reaching a locked car without its separate house key still
+The child starts about 0.70 m high. At 60 seconds it writhes/roars and grows to about
+8.96 m over six seconds; the hero speaks an English reaction with matching subtitles.
+At 180 seconds the foot exit unlocks. A player carrying the separate car key can
+board the car and escape immediately, including before the countdown reaches zero. Reaching a locked car without its separate house key still
 requires escape on foot. Car boarding retains the existing rear-seat Slendrina ending.
 
 The hunter uses a physical character controller and an outdoor A* grid with diagonal
@@ -89,8 +90,38 @@ A forest capture fades to the existing bloody YOU'RE DEAD artwork.
 Two nearby trees are warned, struck and toppled at 35 and 105 seconds. Their trunks
 become solid only after landing, and the hunter recalculates its map. Each log crosses
 one side of the trail, leaving the other side open. Lightning brightens the outdoor
-light/ambient level briefly and plays delayed rolling thunder. The car emits a modest
-repeating two-tone alarm and blinks its headlights to help navigation.
+light/ambient level briefly and plays delayed rolling thunder. The car plays a licensed recording of a real car alarm and flashes both its front
+and rear lenses/lights to help navigation.
 
 Unity Play Mode, Quest rendering/performance and final audio/headphone balance are
 not tested in this workspace: no Unity Editor is installed. See VR_DEMO.md for checks.
+
+## Crawler, early car escape and exterior update
+
+- The face-card construction was removed. Resources/SlendrinaChild.fbx contains the
+  original organic torso/head, four articulated limbs, clawed hands and jaw. The
+  authoring script lives in Tools/Art; users need only the committed FBX, not Blender.
+  Runtime links use a known Y axis so FBX coordinate conventions cannot rotate them.
+- The child is dog-sized for the first minute, then grows with writhing limbs, head
+  motion and a cry. The generated hero line says: "What the hell is that? I need to
+  get out of here!" The original escape score ducks beneath this line.
+- Early car boarding requires only the car key and the driver's door. The pursuit
+  stops, but rain and thunder continue. A planar driver's-side mirror reflects the
+  actual creature looking at the sky and roaring; an additional lightning strike
+  accompanies it. Desktop view initially faces the mirror; XR keeps tracked rotation.
+- The mirror renders separate reflected eye views in XR (256 px, throttled to 10 Hz),
+  or one desktop view (512 px, 15 Hz), only while visible during the car sequence.
+  It is not an overlay image. The existing back-seat Slendrina reveal follows at
+  eight seconds and still ends in The END with the original bloody artwork.
+- The exterior now has a decayed facade, black boarded windows, broken roof boards,
+  exposed rafters, an old chimney, ivy and rubble. Physical walls leave a 2.6 m
+  central doorway, wider than the existing red-door frame.
+- Forest density increased to 960 pines. Fallen logs stay off the central trail;
+  small ground branches and leaf litter are decorative. Wind-blown leaves use a
+  low particle budget and a serrated leaf shader. Their meshes are batched.
+- Third-party audio credits are included in StreamingAssets for exported builds.
+
+Checks performed: C# syntax/local scopes; FBX re-import/hierarchy/UVs/head volume;
+960-tree path/clearance with both fallen logs; resource GUIDs, mirrored camera math,
+scene synchronization and non-clipping audio. Unity Play Mode and actual Quest
+performance/reflection rendering still require a run in the editor/on the headset.

@@ -1,0 +1,80 @@
+Wooden door sound recordings sourced from Luanti/Minetest Game, mods/doors/sounds:
+https://github.com/luanti-org/minetest_game/tree/master/mods/doors/sounds
+
+OldHingeOpen.wav and BarrelWoodOpen.wav:
+Based on doors_door_open.ogg. Opening sound by CGEffex, modified by BlockMen.
+Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
+Changes: converted to mono WAV, playback rate/time adjustment.
+
+OldHingeClose.wav and BarrelWoodClose.wav:
+Based on doors_door_close.ogg. Closing sound by bennstir.
+Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
+Changes: converted to mono WAV, playback rate adjustment for barrel lid.
+
+Slendrina voice assets — natural nonverbal performances, no pitch/time stretching:
+
+SlendrinaBaby.wav:
+Female Scream 1, AuraVoice / Nocturnal_Vanguard, CC0 1.0.
+Source: https://opengameart.org/content/female-scream-1
+Mirror: https://github.com/KeepingMoving/little-red-flower-game/blob/edaa408409af32c85c46ae81ccc8a95cdb990f9b/docs/typhoon-deadline/source-audio/female_scream_1.ogg
+
+SlendrinaThreat.wav:
+woman scream.wav, starnezio (community theatre actress, with permission), CC0 1.0.
+Source: https://freesound.org/people/starnezio/sounds/609973/
+Mirror excerpt: https://github.com/Dhruv-Mishra/VoxelGame/blob/89fa46497a4899c42330bbcb14940e1afe872626/assets/sfx/scream_f.mp3
+
+SlendrinaRoamScream.wav:
+Scream 1, Soundburst, CC0 1.0.
+Source: https://freesound.org/people/Soundburst/sounds/608752/
+Mirror: https://github.com/vidushikrishna19/swift-challenge-2/blob/93d06bc8386f36c97ae3f05ca9baefdc8c9ebc1b/testapp3/608752__soundburst__scream-1.mp3
+
+CC0 license: https://creativecommons.org/publicdomain/zero/1.0/
+Changes to all voice files: mono 22050 Hz WAV, 80 Hz high-pass, 15 ms fade-in,
+louder master (target -16 LUFS / -1.5 dBTP; peak limited where necessary). No loops, concatenated cries,
+artificial dialogue, added echo, pitch shifting or time stretching.
+
+GrudgeFace6.png: generated replacement albedo edited from the existing face UV
+texture for this project; model, topology and UVs preserved.
+ChainRelease.wav: original procedural metal-impact rattle for this project.
+
+ForestRain.wav: original procedurally generated rainfall noise and droplets for this project.
+ForestMud.png: generated seamless forest floor texture for this project.
+
+WetAsphalt.png and OldCarPaint.png: original procedurally generated textures for this project.
+Vehicle engine: original procedural motor loop generated at runtime.
+Vehicle doors reuse the attributed OldHingeOpen/Close recordings above.
+
+SlendrinaCatch.wav (also used by the harmless boiler hallucination):
+Scream 1, Soundburst, CC0 1.0 (source and mirror listed above).
+Changes: mono 22050 Hz WAV, 90 Hz high-pass, a broad -5 dB cut at 2.6 kHz,
+4.2 kHz low-pass, 20 ms fade-in, -17 LUFS / -2 dBTP target master.
+Natural performance speed; no pitch shift. Replaces the sharper Breviceps version.
+This is a licensed replacement, not a verified original DVloper/Slendrina asset.
+
+BoilerScareFace.png: original generated close-up illustration for this project's scare.
+BoilerFire.wav: original procedural fire/crackling loop for this project.
+
+ForestMonsterRoar.wav: based on the same CC0 Soundburst performance above.
+Changes: rate shifted from 44100 to 32000 Hz for a lower creature register,
+resampled to 22050 Hz, low-pass at 2.6 kHz, short 80 ms echo, -19 LUFS master.
+ForestThunder.wav: original procedural filtered-noise thunder/rolling rumble.
+CarLocatorAlarm.wav: "Car Alarm, Distant, A.wav" by InspectorJ (www.jshaw.co.uk),
+Freesound.org, Attribution 4.0 (CC BY 4.0).
+Source: https://freesound.org/people/InspectorJ/sounds/422051/
+License: https://creativecommons.org/licenses/by/4.0/
+Mirror excerpt: https://github.com/Fris0uman/CDDA-Soundpacks/tree/master/sound/CC-Sounds/vehicle/car_alarm
+Changes: uses the soundpack's short excerpt; mono 22050 Hz WAV, 250 Hz high-pass,
+6.5 kHz low-pass, short edge fades and a -20 LUFS target master.
+This is a recording of an actual car alarm, replacing the previous synthetic signal.
+WetPineBark.png, WetPineNeedles.png, SpiderCarapace.png, SpiderSkin.png:
+original procedural textures made for this project.
+SlendrinaChild.fbx: original sculpted crawler model authored for this project in Blender.
+ChildFaceSkin.png: original procedural skin/forehead albedo for its spherical sculpt UVs.
+ForestChaseScore.wav: original procedural percussion/string/drone score for this game.
+HeroGrowthLine.wav: generated English speech (not an actor recording), using Piper's
+libritts_r medium voice, speaker ID 0, via sherpa-onnx. Text: "What the hell is that?
+I need to get out of here!" Model source:
+https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-libritts_r-medium.tar.bz2
+Dataset: LibriTTS-R, the authors credited at https://www.openslr.org/141/ (CC BY 4.0).
+License: https://creativecommons.org/licenses/by/4.0/
+Changes: English phoneme input, speed adjustment, high-pass filter and loudness master.

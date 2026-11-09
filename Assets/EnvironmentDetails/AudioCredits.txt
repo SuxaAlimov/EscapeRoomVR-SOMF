@@ -58,7 +58,23 @@ ForestMonsterRoar.wav: based on the same CC0 Soundburst performance above.
 Changes: rate shifted from 44100 to 32000 Hz for a lower creature register,
 resampled to 22050 Hz, low-pass at 2.6 kHz, short 80 ms echo, -19 LUFS master.
 ForestThunder.wav: original procedural filtered-noise thunder/rolling rumble.
-CarLocatorAlarm.wav: original procedural two-tone car-security signal.
+CarLocatorAlarm.wav: "Car Alarm, Distant, A.wav" by InspectorJ (www.jshaw.co.uk),
+Freesound.org, Attribution 4.0 (CC BY 4.0).
+Source: https://freesound.org/people/InspectorJ/sounds/422051/
+License: https://creativecommons.org/licenses/by/4.0/
+Mirror excerpt: https://github.com/Fris0uman/CDDA-Soundpacks/tree/master/sound/CC-Sounds/vehicle/car_alarm
+Changes: uses the soundpack's short excerpt; mono 22050 Hz WAV, 250 Hz high-pass,
+6.5 kHz low-pass, short edge fades and a -20 LUFS target master.
+This is a recording of an actual car alarm, replacing the previous synthetic signal.
 WetPineBark.png, WetPineNeedles.png, SpiderCarapace.png, SpiderSkin.png:
 original procedural textures made for this project.
-The inverted human face reuses the existing Slendrina model face mesh/material at runtime.
+SlendrinaChild.fbx: original sculpted crawler model authored for this project in Blender.
+ChildFaceSkin.png: original procedural skin/forehead albedo for its spherical sculpt UVs.
+ForestChaseScore.wav: original procedural percussion/string/drone score for this game.
+HeroGrowthLine.wav: generated English speech (not an actor recording), using Piper's
+libritts_r medium voice, speaker ID 0, via sherpa-onnx. Text: "What the hell is that?
+I need to get out of here!" Model source:
+https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-libritts_r-medium.tar.bz2
+Dataset: LibriTTS-R, the authors credited at https://www.openslr.org/141/ (CC BY 4.0).
+License: https://creativecommons.org/licenses/by/4.0/
+Changes: English phoneme input, speed adjustment, high-pass filter and loudness master.

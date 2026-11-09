@@ -11,10 +11,16 @@ public class EscapeCarVehicle : MonoBehaviour
     private Material glass;
     private AudioClip motorClip;
     private AudioSource motor;
+    private readonly List<Light> alarmLights=new List<Light>();
+    private readonly List<Renderer> frontLenses=new List<Renderer>(),rearLenses=new List<Renderer>();
+    private Material frontLightMaterial,rearLightMaterial,mirrorHousing;
+    private bool alarmFlashing;
+    public CarWingMirror DriverMirror {get;private set;}
     public Transform DriverDoor {get;private set;}
 
     public void Build(Material paint,Material metal,Material rubber,Material upholstery,Material window)
     {
+        mirrorHousing=metal;
         glass=new Material(window!=null?window:metal);
         glass.name="Car_Glass_Runtime";
         glass.SetColor("_BaseColor",new Color(.12f,.18f,.20f,.13f));
@@ -28,10 +34,12 @@ public class EscapeCarVehicle : MonoBehaviour
         Box("Front_Bumper",new Vector3(0,.49f,2.24f),new Vector3(1.96f,.14f,.15f),metal);
         Box("Rear_Bumper",new Vector3(0,.49f,-2.24f),new Vector3(1.96f,.14f,.15f),metal);
         Box("Grille",new Vector3(0,.77f,2.21f),new Vector3(1.03f,.22f,.025f),rubber);
+        frontLightMaterial=new Material(metal);rearLightMaterial=new Material(metal);
+        frontLightMaterial.EnableKeyword("_EMISSION");rearLightMaterial.EnableKeyword("_EMISSION");
         for(int side=-1;side<=1;side+=2)
         {
-            Box("Headlamp",new Vector3(side*.69f,.81f,2.22f),new Vector3(.41f,.24f,.035f),metal);
-            Box("Tail_Lamp",new Vector3(side*.7f,.79f,-2.22f),new Vector3(.36f,.16f,.035f),paint);
+            frontLenses.Add(Box("Headlamp",new Vector3(side*.69f,.81f,2.22f),new Vector3(.41f,.24f,.035f),frontLightMaterial).GetComponent<Renderer>());
+            rearLenses.Add(Box("Tail_Lamp",new Vector3(side*.7f,.79f,-2.22f),new Vector3(.36f,.16f,.035f),rearLightMaterial).GetComponent<Renderer>());
             for(int end=-1;end<=1;end+=2)
             {
                 Transform wheel=Shape(PrimitiveType.Cylinder,"Wheel",new Vector3(side*.98f,.43f,end*1.39f),new Vector3(.81f,.12f,.81f),rubber);
@@ -66,8 +74,30 @@ public class EscapeCarVehicle : MonoBehaviour
         for(int side=-1;side<=1;side+=2)
         {
             GameObject lamp=new GameObject("Headlight_Beam");lamp.transform.SetParent(transform,false);lamp.transform.localPosition=new Vector3(side*.68f,.81f,2.25f);
-            Light light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.86f,.61f);light.range=24;light.spotAngle=52;light.intensity=2.5f;
+            Light light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.86f,.61f);light.range=24;light.spotAngle=52;light.intensity=2.5f;alarmLights.Add(light);
+            GameObject rear=new GameObject("Rear_Alarm_Light");rear.transform.SetParent(transform,false);rear.transform.localPosition=new Vector3(side*.7f,.79f,-2.3f);
+            Light tail=rear.AddComponent<Light>();tail.type=LightType.Point;tail.range=2;tail.color=new Color(1,.06f,.015f);tail.intensity=0;alarmLights.Add(tail);
         }
+    }
+    public void AddDriverMirror(Material material)
+    {
+        Box("Driver_Mirror_Arm",new Vector3(-1.03f,1.4f,.75f),new Vector3(.3f,.06f,.08f),carMirrorBody());
+        Transform glass=Box("Driver_Wing_Mirror",new Vector3(-1.2f,1.43f,.85f),new Vector3(.36f,.22f,.035f),carMirrorBody());
+        glass.localRotation=Quaternion.Euler(0,157.5f,0);
+        Collider c=glass.GetComponent<Collider>();c.enabled=false;Destroy(c);
+        DriverMirror=glass.gameObject.AddComponent<CarWingMirror>();DriverMirror.Configure(material);
+    }
+    private Material carMirrorBody()=>mirrorHousing;
+    public void SetAlarmFlashing(bool value){alarmFlashing=value;UpdateLamps(false);}
+    private void Update(){if(alarmFlashing)UpdateLamps(Mathf.Repeat(Time.time,1.0f)<.45f);}
+    private void UpdateLamps(bool flash)
+    {
+        if(frontLightMaterial==null)return;
+        frontLightMaterial.SetColor("_BaseColor",flash?new Color(1,.87f,.6f):new Color(.12f,.13f,.12f));
+        frontLightMaterial.SetColor("_EmissionColor",flash?new Color(4,3.3f,1.8f):alarmFlashing?Color.black:new Color(.3f,.26f,.16f));
+        rearLightMaterial.SetColor("_BaseColor",flash?new Color(1,.05f,.01f):new Color(.15f,.01f,.005f));
+        rearLightMaterial.SetColor("_EmissionColor",flash?new Color(4,.12f,.02f):new Color(.08f,.002f,0));
+        foreach(Light lamp in alarmLights)lamp.intensity=flash?(lamp.type==LightType.Spot?3:1.2f):(lamp.type==LightType.Spot?(alarmFlashing?.08f:2.5f):0);
     }
     private Transform BuildDoor(int side,Material paint,Material metal)
     {
@@ -100,5 +130,5 @@ public class EscapeCarVehicle : MonoBehaviour
         foreach(Transform wheel in wheels)wheel.Rotate(Vector3.up,distance/.405f*Mathf.Rad2Deg,Space.Self);
     }
     public void StopEngine(){if(motor!=null)motor.Stop();}
-    private void OnDestroy(){if(glass!=null)Destroy(glass);if(motorClip!=null)Destroy(motorClip);}
+    private void OnDestroy(){if(frontLightMaterial!=null)Destroy(frontLightMaterial);if(rearLightMaterial!=null)Destroy(rearLightMaterial);if(glass!=null)Destroy(glass);if(motorClip!=null)Destroy(motorClip);}
 }

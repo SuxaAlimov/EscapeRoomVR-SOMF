@@ -180,7 +180,7 @@ public class ForestEnding : MonoBehaviour
         forest.Find("Wet_Forest_Ground").gameObject.AddComponent<MeshCollider>().sharedMesh=floor;
         List<Vector3> trunks=new List<Vector3>(),needles=new List<Vector3>();List<int> ti=new List<int>(),ni=new List<int>();List<Vector2> tu=new List<Vector2>(),nu=new List<Vector2>();
         System.Random random=new System.Random(9357);
-        for(int tree=0;tree<520;tree++)
+        for(int tree=0;tree<960;tree++)
         {
             float x,z;do{x=(float)random.NextDouble()*76-38;z=(float)random.NextDouble()*420+2;}while(Mathf.Abs(x)<3.6f || Mathf.Abs(z-RoadZ)<6.5f || (Mathf.Abs(x)<6 && z<6));
             float height=8+(float)random.NextDouble()*6,radius=.19f+(float)random.NextDouble()*.16f;
@@ -213,6 +213,8 @@ public class ForestEnding : MonoBehaviour
         GameObject moon=new GameObject("Forest_Moonlight");moon.transform.SetParent(forest,false);moon.transform.localRotation=Quaternion.Euler(38,-25,0);
         Light light=moon.AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(.45f,.65f,1f);light.intensity=.7f;light.shadows=LightShadows.Hard;forestMoon=light;light.enabled=false;
         BuildRoadAndCar();
+        ForestSetDressing dressing=GetComponent<ForestSetDressing>();
+        if(dressing!=null)dressing.Build(forest,barkMaterial,stoneMaterial,groundMaterial,pineMaterial,Height);
         BuildRain();
     }
     private Transform Box(string name,Vector3 position,Vector3 size,Material material)
@@ -303,9 +305,7 @@ public class ForestEnding : MonoBehaviour
             Vector3 local=vehicle.transform.InverseTransformPoint(transform.position);
             if(local.x>-.65f || Mathf.Abs(local.z)>.95f)
             {if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Go to the driver's door.",3f);return;}
-            if(pursuit!=null && !pursuit.CanEscape)
-            {if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Keep moving! Survive until the countdown reaches zero, then return to the car.",5);return;}
-            finishing=true;exploring=false;if(pursuit!=null)pursuit.StopHunt();StartCoroutine(CarEscape());
+            finishing=true;exploring=false;if(pursuit!=null)pursuit.BoardCar();StartCoroutine(CarEscape());
         }
     }
     public void CaughtByForestCreature()
@@ -346,6 +346,7 @@ public class ForestEnding : MonoBehaviour
         if(PlayerInteraction.Active!=null)PlayerInteraction.Active.IsGameOver=true;
         if(rainAudio!=null)rainAudio.volume=.08f;
         if(vehicle!=null)vehicle.StopEngine();
+        if(pursuit!=null)pursuit.EndWeather();
         Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         if(backdrop==null)return;
         backdrop.color=Color.black;
@@ -410,15 +411,17 @@ public class ForestEnding : MonoBehaviour
         // Keep a seat-relative BODY offset, so physical VR leaning remains tracked.
         Vector3 seatedBody=vehicle.transform.InverseTransformPoint(transform.position);
         Quaternion seatedRotation=Quaternion.Inverse(vehicle.transform.rotation)*transform.rotation;
-        if(view!=null && !vr)view.localRotation=Quaternion.identity;
+        if(view!=null && !vr)view.localRotation=Quaternion.Euler(0,-42,0);
         vehicle.DriverDoor.localRotation=Quaternion.identity;
         if(carDoorClose!=null)doorSound.PlayOneShot(carDoorClose);
         if(actor!=null)actor.gameObject.SetActive(false);
         vehicle.StartEngine();
+        if(vehicle.DriverMirror!=null)vehicle.DriverMirror.SetLive(true);
         if(rainAudio!=null)rainAudio.volume=.11f;
         for(float t=0;t<.4f;t+=Time.deltaTime){if(fade!=null)fade.color=new Color(0,0,0,1-t/.4f);yield return null;}
         if(fade!=null)Destroy(fade.gameObject);
-        float yaw=0,pitch=0,elapsed=0,lookTime=0;
+        if(pursuit!=null)pursuit.BeginMirrorMoment(vehicle.transform);
+        float yaw=-42,pitch=0,elapsed=0,lookTime=0;
         bool revealed=false;
         while(true)
         {
@@ -433,7 +436,7 @@ public class ForestEnding : MonoBehaviour
                 pitch=Mathf.Clamp(pitch-DesktopInput.LookDelta.y*2f,-55,55);
                 view.localRotation=Quaternion.Euler(pitch,yaw,0);
             }
-            if(!revealed && elapsed>=3f && actor!=null)
+            if(!revealed && elapsed>=8f && actor!=null)
             {
                 revealed=true;
                 actor.transform.SetParent(vehicle.transform,false);

@@ -33,6 +33,9 @@ public class PianoEventBuildValidation : IProcessSceneWithReport
         if(piano.keys==null || piano.keys.Length!=61 || piano.keys.Any(key=>key==null) || piano.keys.Distinct().Count()!=61)
             Fail("Piano requires 61 different key pivots.");
         if(piano.candles==null || piano.candles.Length!=2 || piano.candles.Any(candle=>candle==null))Fail("Both piano candles must be assigned.");
+        ExitCorridorScare exit=roots.SelectMany(root=>root.GetComponentsInChildren<ExitCorridorScare>(true)).FirstOrDefault();
+        if(exit==null || exit.flybyScream==null || exit.rightDoorCorner==null || exit.leftDoorCorner==null || exit.lookPoint==null)
+            Fail("Assign the exit ghost's right/left doorway corners, look marker and scream in the updated scene.");
         ForestPursuit pursuit=roots.SelectMany(root=>root.GetComponentsInChildren<ForestPursuit>(true)).FirstOrDefault();
         if(pursuit==null || pursuit.fireMaterial==null || pursuit.lightningMaterial==null || pursuit.fireCrackle==null || pursuit.heroGrowthLine==null)
             Fail("Forest lightning, burning or hero-voice references are missing.");

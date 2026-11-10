@@ -9,6 +9,7 @@ public class PlayerScareOverlay : MonoBehaviour
     public AudioClip scream;
     public static bool GraceActive => Time.time<graceUntil;
     private static float graceUntil;
+    public static void ExtendGrace(float seconds){graceUntil=Mathf.Max(graceUntil,Time.time+seconds);}
     private bool showing;
     private GameObject visual;
     private AudioSource source;

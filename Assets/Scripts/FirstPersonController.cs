@@ -25,7 +25,7 @@ public class FirstPersonController : MonoBehaviour
     void Update()
     {
         PlayerInteraction input=PlayerInteraction.Active;
-        if ((input!=null && (input.IsVR || input.IsGameOver || input.InputSuspended)) || !Application.isFocused)
+        if (GameMenu.IsVisible || (input!=null && (input.IsVR || input.IsGameOver || input.InputSuspended)) || !Application.isFocused)
         {
             verticalVelocity=0f;
             HandleCursor();
@@ -94,6 +94,7 @@ public class FirstPersonController : MonoBehaviour
 
     private void HandleCursor()
     {
+        if(GameMenu.IsVisible)return;
         if (DesktopInput.Pressed(KeyCode.Escape))
         {
             Cursor.lockState = CursorLockMode.None;

@@ -58,7 +58,7 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
         string main=File.ReadAllText(QuestBuildSetup.ScenePath);
         // Unity can clear m_EditorClassIdentifier on save, and Windows uses CRLF.
         // The serialized MonoScript GUID identifies the actual component in both cases.
-        foreach(string required in new[]{"QuestPlayerRig","QuestAimPointer","PlayerInteraction","ForestEnding"})
+        foreach(string required in new[]{"QuestPlayerRig","QuestAimPointer","PlayerInteraction","ForestEnding","GameMenu"})
         {
             string scriptGuid=AssetDatabase.AssetPathToGUID("Assets/Scripts/"+required+".cs");
             if(string.IsNullOrEmpty(scriptGuid) || !Regex.IsMatch(main,

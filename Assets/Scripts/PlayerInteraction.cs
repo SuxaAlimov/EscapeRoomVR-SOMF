@@ -84,12 +84,14 @@ public class PlayerInteraction : MonoBehaviour
 
     public static bool Pressed(KeyCode key)
     {
+        if(GameMenu.IsVisible)return false;
         if (Active != null && (Active.IsGameOver || Active.InputSuspended)) return false;
         return Active != null && Active.IsVR ? Active.interactPressed : DesktopInput.Pressed(key);
     }
 
     public static bool TogglePressed(KeyCode key)
     {
+        if(GameMenu.IsVisible)return false;
         if (Active != null && (Active.IsGameOver || Active.InputSuspended)) return false;
         return Active != null && Active.IsVR ? Active.togglePressed : DesktopInput.Pressed(key);
     }

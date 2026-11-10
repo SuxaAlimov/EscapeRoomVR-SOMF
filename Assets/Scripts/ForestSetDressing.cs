@@ -55,6 +55,11 @@ public class ForestSetDressing : MonoBehaviour
         }
         Flush();BuildWindLeaves();
     }
+    public void BuildMenuHouse(Transform space,Material stone,Material wood,Material foliage)
+    {
+        forest=space;BuildHouse(stone,wood,foliage);Flush();
+        foreach(Collider shape in GetComponentsInChildren<Collider>())shape.enabled=false;
+    }
     private void BuildHouse(Material stone,Material wood,Material foliage)
     {
         // Main facade has a 2.6 m clear opening around the already-authored red exit.

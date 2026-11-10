@@ -358,7 +358,7 @@ public class ForestEnding : MonoBehaviour
         title.enableAutoSizing=true;title.fontSizeMin=34;title.fontSizeMax=80;title.raycastTarget=false;
         title.rectTransform.anchorMin=new Vector2(.1f,.3f);title.rectTransform.anchorMax=new Vector2(.9f,.7f);
         title.rectTransform.offsetMin=title.rectTransform.offsetMax=Vector2.zero;
-        if(bloody)StartCoroutine(RevealEndBlood(title));
+        if(bloody){StartCoroutine(RevealEndBlood(title));GameMenu.QueueDeath();}
     }
     private IEnumerator RevealEndBlood(TMP_Text title)
     {

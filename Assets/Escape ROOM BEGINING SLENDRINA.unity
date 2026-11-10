@@ -11159,6 +11159,7 @@ GameObject:
   - component: {fileID: 7300000000002}
   - component: {fileID: 7400000000001}
   - component: {fileID: 7500000000001}
+  - component: {fileID: 8000000000001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -118584,6 +118585,18 @@ MonoBehaviour:
   ghost: {fileID: 1098033418}
   apparitionSpot: {fileID: 7900000000500}
   flashlightSpot: {fileID: 7900000000502}
+--- !u!114 &8000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 981598670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b1774c2f85d4a0ea7f0a6d7c168a9f4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GameMenu
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

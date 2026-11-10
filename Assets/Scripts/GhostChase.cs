@@ -158,6 +158,7 @@ public class GhostChase : MonoBehaviour
 
     private void Update()
     {
+        if(GameMenu.IsVisible)return;
         if (!agent.enabled || !agent.isOnNavMesh || player == null || state == State.Caught) return;
         bool hidden = playerHiding != null && playerHiding.IsHidden;
         if (hidden && !wasHidden)
@@ -363,7 +364,7 @@ public class GhostChase : MonoBehaviour
 
     public void ShowDeathScreen()
     {
-        DeathScreenReady=true;
+        DeathScreenReady=true;GameMenu.QueueDeath();
         if (deathText != null)
         {
             deathText.text = "YOU'RE DEAD!";

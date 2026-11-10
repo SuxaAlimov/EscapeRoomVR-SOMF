@@ -3,11 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using Mouse = UnityEngine.InputSystem.Mouse;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR;
 using InputDevice = UnityEngine.XR.InputDevice;
+using CommonUsages = UnityEngine.XR.CommonUsages;
 
 // The menu uses raw UI input while gameplay input is suspended, including tracked Quest hands.
 [DefaultExecutionOrder(-450)]

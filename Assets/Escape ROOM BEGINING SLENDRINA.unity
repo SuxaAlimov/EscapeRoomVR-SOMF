@@ -120375,7 +120375,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ExitCorridorScare
   flybyScream: {fileID: 8300000, guid: cbd8cfbd36e549ae9fdc9bac79f2bac2, type: 3}
-  triggerDistance: 6
+  triggerDistance: 1.25
   flightSeconds: 0.55
   rightDoorCorner: {fileID: 8500000000002}
   leftDoorCorner: {fileID: 8500000000004}

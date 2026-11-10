@@ -5,7 +5,7 @@ using UnityEngine;
 public class ExitCorridorScare : MonoBehaviour
 {
     public AudioClip flybyScream;
-    public float triggerDistance=6f;
+    public float triggerDistance=1.25f;
     public float flightSeconds=.55f;
     public Transform rightDoorCorner,leftDoorCorner,lookPoint;
     private bool played;
@@ -32,10 +32,10 @@ public class ExitCorridorScare : MonoBehaviour
         Vector3 center=lookPoint.position+Vector3.up*1.25f;
         Vector3 relative=view.position-lookPoint.position;
         float beforeDoor=Vector3.Dot(relative,lookPoint.forward);
-        // Watch the entrance from its room side; never trigger halfway down the solid passage.
-        if(beforeDoor> -1.4f || beforeDoor< -Mathf.Min(triggerDistance,6f) || Mathf.Abs(Vector3.Dot(relative,lookPoint.right))>.9f || Mathf.Abs(view.position.y-center.y)>1.3f)return;
+        // Fire at the threshold: about 0.0–0.8 m before the front face of the doorway.
+        if(beforeDoor> -.55f || beforeDoor< -Mathf.Min(triggerDistance,1.25f) || Mathf.Abs(Vector3.Dot(relative,lookPoint.right))>.9f || Mathf.Abs(view.position.y-center.y)>1.3f)return;
         Vector3 toward=center-view.position;
-        if(Vector3.Dot(view.forward,toward.normalized)<.85f)return;
+        if(Vector3.Dot(Vector3.ProjectOnPlane(view.forward,Vector3.up).normalized,Vector3.ProjectOnPlane(toward,Vector3.up).normalized)<.85f)return;
         if(Physics.Raycast(view.position,toward.normalized,out RaycastHit hit,toward.magnitude-.15f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))return;
         if(!Prepare())return;played=true;StartCoroutine(FlyPast());
     }

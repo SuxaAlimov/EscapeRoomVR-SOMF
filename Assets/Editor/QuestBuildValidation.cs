@@ -56,8 +56,16 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
         if(!EditorBuildSettings.scenes.Any(scene=>scene.enabled && scene.path==QuestBuildSetup.ScenePath))
             Fail("The main Slendrina scene is missing from the build.");
         string main=File.ReadAllText(QuestBuildSetup.ScenePath);
+        // Unity can clear m_EditorClassIdentifier on save, and Windows uses CRLF.
+        // The serialized MonoScript GUID identifies the actual component in both cases.
         foreach(string required in new[]{"QuestPlayerRig","QuestAimPointer","PlayerInteraction","ForestEnding"})
-            if(!main.Contains("Assembly-CSharp::"+required+"\n"))Fail("Missing scene component: "+required);
+        {
+            string scriptGuid=AssetDatabase.AssetPathToGUID("Assets/Scripts/"+required+".cs");
+            if(string.IsNullOrEmpty(scriptGuid) || !Regex.IsMatch(main,
+                @"(?m)^[ \t]*m_Script:[ \t]*\{[^}\r\n]*\bguid:[ \t]*"+Regex.Escape(scriptGuid)+@"[ \t]*[,}]"))
+                Fail("Missing scene component: "+required);
+        }
+        ForestChildValidation.Validate();
         Debug.Log("Quest demo setup validated: ARM64 / IL2CPP / Vulkan / OpenXR / Touch profiles. Hardware gameplay and frame rate still require a headset test.");
     }
     public void OnProcessScene(UnityEngine.SceneManagement.Scene scene,BuildReport report)
@@ -74,9 +82,12 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
             || quest.wallPoints.Where(point=>point!=null).Distinct().Count()<3
             || quest.hidingPoints.Where(point=>point!=null).Distinct().Count()<6)
             Fail("Assign at least three distinct wall anchors and six cache anchors for the key quest.");
+        if(quest.fragmentPaintings==null || quest.fragmentPaintings.Where(picture=>picture!=null).Distinct().Count()<2
+            || quest.fragmentPaintings.Any(picture=>picture==null || picture.name=="Painting_Frame"))
+            Fail("Assign at least two fragment paintings outside Room 1.");
         QuestAimPointer pointer=rig.GetComponent<QuestAimPointer>();
         ForestEnding ending=rig.GetComponent<ForestEnding>();
-        if(pointer==null || pointer.material==null || ending==null || ending.weatherParticleMaterial==null)
+        if(pointer==null || pointer.material==null || ending==null || ending.weatherParticleMaterial==null || ending.outdoorOrigin==null)
             Fail("Assign the Quest pointer and rain materials so their stereo shader is included in the APK.");
     }
     private static void Fail(string message){throw new BuildFailedException("Quest demo: "+message);}

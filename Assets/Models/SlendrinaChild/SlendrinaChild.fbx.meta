@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 81ed303f70e14f479aa427484e5e811d
+ModelImporter:
+  serializedVersion: 22200
+  externalObjects: {}
+  materials:
+    materialImportMode: 0
+  meshes:
+    globalScale: 1
+    meshCompression: 0
+    isReadable: 0
+    optimizeBones: 0
+    preserveHierarchy: 1
+    useFileUnits: 1
+  animations:
+    importAnimation: 0
+  animationType: 0

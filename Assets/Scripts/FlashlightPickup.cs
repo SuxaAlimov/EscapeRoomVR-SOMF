@@ -72,6 +72,17 @@ public class FlashlightPickup : MonoBehaviour
             PickUpFlashlight();
     }
 
+    public bool IsHeld => isPickedUp;
+    public void DropForHaunting(Vector3 position,Quaternion rotation)
+    {
+        isPickedUp=false;SetPower(false);transform.SetParent(null,true);transform.SetPositionAndRotation(position,rotation);
+        foreach(Rigidbody body in GetComponentsInChildren<Rigidbody>(true)){body.isKinematic=true;body.useGravity=false;body.detectCollisions=false;}
+        foreach(Collider shape in GetComponentsInChildren<Collider>(true))shape.enabled=false;
+        BoxCollider pickup=GetComponent<BoxCollider>();if(pickup==null)pickup=gameObject.AddComponent<BoxCollider>();
+        pickup.center=Vector3.zero;pickup.size=new Vector3(.18f,.18f,.6f);pickup.isTrigger=false;pickup.enabled=true;
+        Physics.SyncTransforms();
+    }
+
     private void PickUpFlashlight()
     {
         isPickedUp = true;

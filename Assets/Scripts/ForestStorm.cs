@@ -89,12 +89,13 @@ public class ForestStorm : MonoBehaviour
     {
         if(flashing)yield break;flashing=true;
         float intensity=moon!=null?moon.intensity:.7f;Color ambient=RenderSettings.ambientLight;
-        if(moon!=null)moon.intensity=2.6f;
+        float peak=PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR?1.6f:2.6f;
+        if(moon!=null)moon.intensity=peak;
         RenderSettings.ambientLight=new Color(.42f,.49f,.61f);
         yield return new WaitForSeconds(.11f);
         for(float t=0;t<.35f;t+=Time.deltaTime)
         {
-            float a=1-Mathf.Clamp01(t/.35f);if(moon!=null)moon.intensity=Mathf.Lerp(intensity,2.6f,a);
+            float a=1-Mathf.Clamp01(t/.35f);if(moon!=null)moon.intensity=Mathf.Lerp(intensity,peak,a);
             RenderSettings.ambientLight=Color.Lerp(ambient,new Color(.42f,.49f,.61f),a);yield return null;
         }
         if(moon!=null)moon.intensity=intensity;RenderSettings.ambientLight=ambient;flashing=false;

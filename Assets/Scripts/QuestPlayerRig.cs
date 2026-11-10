@@ -11,7 +11,10 @@ public class QuestPlayerRig : MonoBehaviour
     public XROrigin xrOrigin;
     public Camera desktopCamera;
     public Camera unusedCamera;
-    public float moveSpeed = 2f;
+    public float moveSpeed = 4f;
+    public float sprintSpeed = 6f;
+    public float jumpHeight = .55f;
+    public float WalkSpeed => moveSpeed*(PlayerPrefs.GetInt("Slendrina.GentleMovement",0)==1?.75f:1f);
     public float snapAngle = 30f;
     public bool IsVR { get; private set; }
 
@@ -89,13 +92,7 @@ public class QuestPlayerRig : MonoBehaviour
         input.LeftHand = CreateHand("Left Controller");
         input.RightHand = CreateHand("Right Controller");
         if (hiding != null) hiding.SetView(input.View);
-        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (canvas.renderMode != RenderMode.ScreenSpaceOverlay) continue;
-            canvas.renderMode = RenderMode.ScreenSpaceCamera;
-            canvas.worldCamera = xrOrigin.Camera;
-            canvas.planeDistance = 1f;
-        }
+        VRHudLayout hud=GetComponent<VRHudLayout>();if(hud!=null)hud.Refresh();
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = false;
         StartCoroutine(ShowControls());
@@ -105,7 +102,7 @@ public class QuestPlayerRig : MonoBehaviour
     {
         yield return null; // QuestKeyFlow creates its message canvas in Start.
         if(QuestKeyFlow.Active!=null)
-            QuestKeyFlow.Active.ShowMessage("Left stick: move | Right stick: turn | Right trigger: interact | A: flashlight",10f);
+            QuestKeyFlow.Active.ShowMessage("Left stick: move | Left grip / stick click: RUN | B: jump\nRight trigger: interact | A: flashlight | Y: menu",10f);
     }
 
     private Transform CreateHand(string label)
@@ -137,20 +134,29 @@ public class QuestPlayerRig : MonoBehaviour
         controller.height = Mathf.Clamp(head.y - feet, 0.6f, 2.3f);
         controller.center = new Vector3(head.x, feet + controller.height * 0.5f, head.z);
 
-        Vector3 forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
+        bool controllerRelative=PlayerPrefs.GetInt("Slendrina.ControllerMovement",1)==1;
+        Transform heading=controllerRelative && input.LeftTracked?input.LeftHand:controllerRelative?transform:view;
+        Vector3 forward = Vector3.ProjectOnPlane(heading.forward, Vector3.up).normalized;
         if(forward.sqrMagnitude<.01f)forward=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
         Vector3 right = Vector3.Cross(Vector3.up, forward);
         Vector2 stick = Vector2.ClampMagnitude(input.Move, 1f);
         if (stick.magnitude < 0.15f) stick = Vector2.zero;
-        if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+        if (controller.isGrounded)
+        {
+            if(verticalVelocity<0)verticalVelocity=-2f;
+            if(input.JumpPressed && PlayerPrefs.GetInt("Slendrina.JumpEnabled",1)==1)
+                verticalVelocity=Mathf.Sqrt(2f*jumpHeight*Mathf.Max(.01f,-Physics.gravity.y));
+        }
         verticalVelocity += Physics.gravity.y * Time.deltaTime;
-        controller.Move(((forward * stick.y + right * stick.x) * moveSpeed +
+        float speed=input.SprintHeld?sprintSpeed*(WalkSpeed/Mathf.Max(.1f,moveSpeed)):WalkSpeed;
+        controller.Move(((forward * stick.y + right * stick.x) * speed +
             Vector3.up * verticalVelocity) * Time.deltaTime);
 
         float turn = input.Turn.x;
         if (Mathf.Abs(turn) < 0.25f) turnReleased = true;
         if (turnReleased && Mathf.Abs(turn) > 0.7f)
         {
+            VRComfort comfort=GetComponent<VRComfort>();if(comfort!=null)comfort.Blink(.13f);
             transform.RotateAround(view.position, Vector3.up, Mathf.Sign(turn) * snapAngle);
             turnReleased = false;
         }

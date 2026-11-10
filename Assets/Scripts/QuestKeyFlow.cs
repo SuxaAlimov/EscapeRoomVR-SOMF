@@ -21,6 +21,7 @@ public class QuestKeyFlow : MonoBehaviour
     private ForestEnding ending;
     private float messageUntil;
     private bool spawned;
+    private PianoHeartGraphic pianoHeart;
 
     private void Awake()
     {
@@ -107,7 +108,17 @@ public class QuestKeyFlow : MonoBehaviour
     }
     public void ShowMessage(string text,float seconds)
     {
-        if(message==null)return;message.text=text;message.gameObject.SetActive(true);messageUntil=Time.time+seconds;
+        if(message==null)return;
+        bool heart=text.Contains("♥") || text.Contains("❤");
+        text=text.Replace("♥","").Replace("❤","").Replace("\uFE0F","").TrimEnd();
+        if(pianoHeart==null && heart)
+        {
+            GameObject go=new GameObject("Piano_Red_Heart",typeof(RectTransform),typeof(CanvasRenderer),typeof(PianoHeartGraphic));go.transform.SetParent(message.transform,false);
+            pianoHeart=go.GetComponent<PianoHeartGraphic>();pianoHeart.label=message;
+        }
+        if(pianoHeart!=null)pianoHeart.gameObject.SetActive(heart);
+        message.text=text+(heart?"<space=1.3em>":"");message.gameObject.SetActive(true);messageUntil=Time.time+seconds;
+        VRHudLayout vrHud=GetComponent<VRHudLayout>();if(vrHud!=null)vrHud.Refresh();
     }
     private void SpawnFinalKey()
     {

@@ -37,7 +37,7 @@ public class BoilerHaunt : MonoBehaviour
         ParticleSystemRenderer renderer=flames.GetComponent<ParticleSystemRenderer>();renderer.sharedMaterial=flameMaterial;renderer.renderMode=ParticleSystemRenderMode.Stretch;renderer.lengthScale=1.5f;renderer.velocityScale=.08f;
         particles.Play();
         GameObject light=new GameObject("Boiler_Firelight");light.transform.SetParent(details,false);light.transform.localPosition=new Vector3(0,-.15f,.65f);
-        fireLight=light.AddComponent<Light>();fireLight.type=LightType.Point;fireLight.color=new Color(1,.35f,.07f);fireLight.range=4.5f;fireLight.shadows=LightShadows.Hard;
+        fireLight=light.AddComponent<Light>();fireLight.type=LightType.Point;fireLight.color=new Color(1,.35f,.07f);fireLight.range=4.5f;fireLight.shadows=Application.isMobilePlatform?LightShadows.None:LightShadows.Hard;
         if(fireSound!=null)
         {
             AudioSource source=flames.AddComponent<AudioSource>();source.playOnAwake=false;source.clip=fireSound;source.loop=true;source.volume=.28f;source.spatialBlend=1;source.minDistance=1;source.maxDistance=9;source.dopplerLevel=0;source.Play();
@@ -49,7 +49,7 @@ public class BoilerHaunt : MonoBehaviour
         if(triggered || scare==null || PlayerInteraction.Active==null || PlayerInteraction.Active.IsGameOver)return;
         Transform view=PlayerInteraction.CameraTransform;
         if(view!=null && Vector3.Distance(view.position,transform.position+Vector3.up*.55f)<2.65f)
-            if(scare.Play())triggered=true;
+            if(scare.Play(transform))triggered=true;
     }
     private void Box(string name,Vector3 position,Vector3 scale,Material material)
     {

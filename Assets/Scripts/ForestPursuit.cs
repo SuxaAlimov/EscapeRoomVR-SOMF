@@ -43,6 +43,7 @@ public class ForestPursuit : MonoBehaviour
             countdown.enableAutoSizing=true;countdown.fontSizeMin=17;countdown.fontSizeMax=30;countdown.textWrappingMode=TextWrappingModes.Normal;
             countdown.rectTransform.anchorMin=new Vector2(.18f,.82f);countdown.rectTransform.anchorMax=new Vector2(.82f,.98f);countdown.rectTransform.offsetMin=countdown.rectTransform.offsetMax=Vector2.zero;
             countdown.text="SLENDRINA HAS SENT HER CHILD";
+            VRHudLayout vrHud=GetComponent<VRHudLayout>();if(vrHud!=null)vrHud.Refresh();
         }
     }
     public void BeginSurvival()

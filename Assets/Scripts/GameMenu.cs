@@ -135,18 +135,33 @@ public class GameMenu : MonoBehaviour
         }
         else if(page==Page.Settings)
         {
-            Text("Title","SETTINGS",panel.transform,new Vector2(600,80),new Vector2(0,260),44,new Color(.83f,.12f,.09f));
-            Slider("Volume",125,()=>masterVolume,v=>{masterVolume=v;ApplySettings();},()=>"MASTER VOLUME  "+Mathf.RoundToInt(masterVolume*100)+"%");
-            if(!wasVR)Slider("Mouse sensitivity",-5,()=>Mathf.InverseLerp(.5f,5,sensitivity),v=>{sensitivity=Mathf.Lerp(.5f,5,v);ApplySettings();},()=>"MOUSE SENSITIVITY  "+sensitivity.ToString("0.0"));
+            Text("Title","SETTINGS",panel.transform,new Vector2(600,80),new Vector2(0,wasVR?310:260),wasVR?36:44,new Color(.83f,.12f,.09f));
+            Slider("Volume",wasVR?190:125,()=>masterVolume,v=>{masterVolume=v;ApplySettings();},()=>"MASTER VOLUME  "+Mathf.RoundToInt(masterVolume*100)+"%");
+            if(!wasVR)
+            {
+                Slider("Mouse sensitivity",-5,()=>Mathf.InverseLerp(.5f,5,sensitivity),v=>{sensitivity=Mathf.Lerp(.5f,5,v);ApplySettings();},()=>"MOUSE SENSITIVITY  "+sensitivity.ToString("0.0"));
+            }
             else
-            {Entry turn=Button("Turn",new Vector2(0,-10),()=>{snapAngle=snapAngle<40?45:30;ApplySettings();},true,560);turn.caption=()=>"SNAP TURN  "+Mathf.RoundToInt(snapAngle)+" DEGREES";}
-            Button("Back",new Vector2(0,-180),()=>{PlayerPrefs.Save();page=Page.Home;BuildPage();});
+            {
+                Entry turn=Button("Turn",new Vector2(0,80),()=>{snapAngle=snapAngle<40?45:30;ApplySettings();},true,560);turn.caption=()=>"SNAP TURN  "+Mathf.RoundToInt(snapAngle)+" DEGREES";
+                Preference("Comfort vignette",5,"Slendrina.Vignette",1,"COMFORT VIGNETTE");
+                Preference("Movement direction",-70,"Slendrina.ControllerMovement",1,"MOVE DIRECTION","CONTROLLER","HEAD");
+                Preference("Movement speed",-145,"Slendrina.GentleMovement",0,"MOVEMENT SPEED","GENTLE","NORMAL");
+                Preference("Jump",-220,"Slendrina.JumpEnabled",1,"JUMP [B]");
+            }
+            Button("Back",new Vector2(0,wasVR?-310:-180),()=>{PlayerPrefs.Save();page=Page.Home;BuildPage();});
         }
         else
         {
-            Button("Restart",new Vector2(-140,-285),ReloadRun,true,240);Button("Quit",new Vector2(140,-285),Quit,true,240);
+            Button("Restart",new Vector2(0,-215),ReloadRun,true,300);Button("Quit",new Vector2(0,-295),Quit,true,300);
         }
         dot.transform.SetAsLastSibling();
+        VRHudLayout vrHud=GetComponent<VRHudLayout>();if(vrHud!=null)vrHud.Refresh();
+    }
+    private void Preference(string name,float y,string key,int fallback,string label,string on="ON",string off="OFF")
+    {
+        Entry entry=Button(name,new Vector2(0,y),()=>PlayerPrefs.SetInt(key,1-PlayerPrefs.GetInt(key,fallback)),true,560);
+        entry.text.fontSize=23;entry.caption=()=>label+"  "+(PlayerPrefs.GetInt(key,fallback)==1?on:off);
     }
     private void ApplySettings()
     {

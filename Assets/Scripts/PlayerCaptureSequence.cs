@@ -6,6 +6,7 @@ using UnityEngine.AI;
 // Desktop: visible grab, neck turn, fall and eyelids. XR: tracked head pose stays owned by XR.
 public class PlayerCaptureSequence : MonoBehaviour
 {
+    public AudioClip neckBreakSound;
     private bool running;
     private Image upperLid,lowerLid;
     public bool Begin(Transform victim)
@@ -37,6 +38,7 @@ public class PlayerCaptureSequence : MonoBehaviour
         NavMeshAgent agent=GetComponent<NavMeshAgent>();if(agent!=null)agent.enabled=false;
         Canvas canvas=chase.deathText.canvas;
         upperLid=Lid("Closing_Upper_Eyelid",canvas);lowerLid=Lid("Closing_Lower_Eyelid",canvas);CloseEyes(0);
+        VRHudLayout vrHud=victim.GetComponent<VRHudLayout>();if(vrHud!=null)vrHud.Refresh();
         SlendrinaHorror horror=GetComponent<SlendrinaHorror>();
         if(horror!=null)horror.BeginCapturePerformance(view);
         Vector3 forward=Vector3.ProjectOnPlane(vr?view.forward:transform.position-view.position,Vector3.up).normalized;
@@ -61,9 +63,10 @@ public class PlayerCaptureSequence : MonoBehaviour
         {
             // The desktop camera can animate independently; a tracked XR camera cannot.
             Quaternion grabbed=view.rotation;
-            Quaternion twisted=grabbed*Quaternion.Euler(0,180,24);
+            Quaternion twisted=grabbed*Quaternion.Euler(0,90,24);
             for(float t=0;t<.55f;t+=Time.deltaTime)
             {view.rotation=Quaternion.Slerp(grabbed,twisted,Mathf.SmoothStep(0,1,t/.55f));yield return null;}
+            PlayNeckBreak();
             if(horror!=null)horror.SetCaptureReach(0);
             Vector3 start=view.position;
             Vector3 landed=new Vector3(start.x,floor+.20f,start.z)-forward*.12f;
@@ -79,15 +82,24 @@ public class PlayerCaptureSequence : MonoBehaviour
         }
         else
         {
-            // Surrounding visual/audio grab, then blackout before relocating to the floor.
-            for(float t=0;t<.7f;t+=Time.deltaTime){CloseEyes(t/.7f);yield return null;}
+            // Her hands visibly twist across the player's neck; tracked head pose stays intact.
+            for(float t=0;t<.55f;t+=Time.deltaTime)
+            {
+                float phase=Mathf.SmoothStep(0,1,t/.55f);if(horror!=null)horror.SetNeckTwist(phase);
+                CloseEyes(phase*.55f);yield return null;
+            }
+            VRComfort.Pulse(.8f,.22f);PlayNeckBreak();
+            yield return new WaitForSeconds(.12f);VRComfort.Pulse(.55f,.16f);
+            for(float t=0;t<.55f;t+=Time.deltaTime){CloseEyes(Mathf.Lerp(.55f,1,t/.55f));yield return null;}
             CloseEyes(1);
-            QuestPlayerRig rig=victim.GetComponent<QuestPlayerRig>();
-            if(rig!=null)rig.AlignHiddenView(new Vector3(view.position.x,floor+.25f,view.position.z));
         }
         CloseEyes(1);yield return new WaitForSeconds(.25f);
         // Keep the lids behind the existing red text and blood so there is no one-frame flash.
         chase.ShowDeathScreen();
+    }
+    private void PlayNeckBreak()
+    {
+        if(neckBreakSound==null)return;AudioSource audio=gameObject.AddComponent<AudioSource>();audio.playOnAwake=false;audio.spatialBlend=0;audio.volume=.55f;audio.PlayOneShot(neckBreakSound);Destroy(audio,neckBreakSound.length+.2f);
     }
     private static Image Lid(string name,Canvas canvas)
     {

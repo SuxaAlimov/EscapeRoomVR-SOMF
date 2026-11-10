@@ -218,7 +218,7 @@ public class ForestSpider : MonoBehaviour
         return true;
     }
     private float GetSpeedDesktop(){FirstPersonController p=target.GetComponent<FirstPersonController>();return p!=null?p.moveSpeed:4;}
-    private float GetSpeedVR(){QuestPlayerRig p=target.GetComponent<QuestPlayerRig>();return p!=null?p.moveSpeed:2;}
+    private float GetSpeedVR(){QuestPlayerRig p=target.GetComponent<QuestPlayerRig>();return p!=null?p.WalkSpeed:4;}
     private void Catch(){if(!chasing)return;chasing=false;if(roar!=null)voice.PlayOneShot(roar);onCatch?.Invoke();}
     private void Animate(float speed)
     {

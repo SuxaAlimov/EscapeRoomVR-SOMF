@@ -91,3 +91,9 @@ Files: female_anguish_heavy_breathing_1.ogg and female_anguish_heavy_breathing_2
 Changes: pauses arranged between original-speed breaths, mono, 120 Hz high-pass,
 4.8 kHz low-pass, quiet 55 ms reflection, -23 LUFS master. Used as a distressed/sobbing bed.
 License: https://creativecommons.org/publicdomain/zero/1.0/
+
+NeckBreakSnap.wav: original procedural short dry crack/impact authored for this project.
+No human recording or third-party sample is used in this sound.
+Boiler scare: animated 3D charred apparition using the original SlendrinaChildGeometry
+mesh and new runtime material tints; BoilerScareFace.png is retained as legacy art
+and is no longer displayed by the boiler encounter.

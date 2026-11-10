@@ -13,6 +13,10 @@ public class PlayerInteraction : MonoBehaviour
     public Transform RightHand { get; set; }
     public Transform LeftHand { get; set; }
     public bool RightTracked { get; private set; }
+    public bool LeftTracked { get; private set; }
+    public bool SprintHeld { get; private set; }
+    public bool JumpPressed { get; private set; }
+    private bool previousJump;
     public Vector2 Move { get; private set; }
     public Vector2 Turn { get; private set; }
 
@@ -40,6 +44,7 @@ public class PlayerInteraction : MonoBehaviour
     {
         interactPressed = false;
         togglePressed = false;
+        JumpPressed=false;SprintHeld=false;
         if (!IsVR) return;
 
         InputDevice right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
@@ -50,13 +55,17 @@ public class PlayerInteraction : MonoBehaviour
         togglePressed = toggle && !previousToggle;
         previousTrigger = trigger;
         previousToggle = toggle;
+        bool jump=right.TryGetFeatureValue(CommonUsages.secondaryButton,out bool jumpHeld) && jumpHeld;
+        JumpPressed=jump && !previousJump;previousJump=jump;
+        SprintHeld=(left.TryGetFeatureValue(CommonUsages.gripButton,out bool grip) && grip)
+            || (left.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out bool click) && click);
         left.TryGetFeatureValue(CommonUsages.primary2DAxis, out Vector2 move);
         right.TryGetFeatureValue(CommonUsages.primary2DAxis, out Vector2 turn);
         Move = move;
         Turn = turn;
         if(!Application.isFocused || IsGameOver || InputSuspended)
-        {Move=Turn=Vector2.zero;interactPressed=togglePressed=false;}
-        UpdateHand(left, LeftHand);
+        {Move=Turn=Vector2.zero;interactPressed=togglePressed=false;JumpPressed=SprintHeld=false;}
+        LeftTracked=UpdateHand(left, LeftHand);
         RightTracked = UpdateHand(right, RightHand);
     }
 

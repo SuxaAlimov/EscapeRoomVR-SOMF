@@ -118,7 +118,7 @@ public class MenuIntroStage : MonoBehaviour
             nextStrike=t+Random.Range(7,13);flashUntil=t+.55f;Bolt(new Vector3(Random.Range(-7f,7f),.3f,Random.Range(1f,3f)));
             if(weather!=null && thunder!=null)weather.PlayOneShot(thunder,.8f);
         }
-        if(moon!=null)moon.intensity=t<flashUntil?(.4f+Mathf.Abs(Mathf.Sin((flashUntil-t)*65))*2.8f):.25f;
+        if(moon!=null){float flash=Mathf.Clamp01((flashUntil-t)/.55f);moon.intensity=Mathf.Lerp(.25f,1.6f,flash*flash);}
     }
     private void Bolt(Vector3 bottom)
     {

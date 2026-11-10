@@ -58,7 +58,7 @@ public class PianoHaunting : MonoBehaviour
     private void Start()
     {
         music=gameObject.AddComponent<AudioSource>();music.playOnAwake=false;music.clip=melody;music.spatialBlend=0;music.volume=.55f;music.dopplerLevel=0;
-        sobs=gameObject.AddComponent<AudioSource>();sobs.playOnAwake=false;sobs.clip=crying;sobs.loop=true;sobs.spatialBlend=.65f;sobs.minDistance=3;sobs.maxDistance=16;sobs.volume=.32f;sobs.dopplerLevel=0;
+        sobs=gameObject.AddComponent<AudioSource>();sobs.playOnAwake=false;sobs.clip=crying;sobs.loop=false;sobs.spatialBlend=.65f;sobs.minDistance=3;sobs.maxDistance=16;sobs.volume=.32f;sobs.dopplerLevel=0;
         if(keyScore!=null)score=JsonUtility.FromJson<Score>(keyScore.text);
         keyRest=new Quaternion[keys.Length];pressedUntil=new float[keys.Length];
         for(int i=0;i<keys.Length;i++)keyRest[i]=keys[i].localRotation;
@@ -101,7 +101,7 @@ public class PianoHaunting : MonoBehaviour
         flames=new GameObject[candles.Length];
         for(int i=0;i<candles.Length;i++)
         {candles[i].gameObject.SetActive(true);flames[i]=HorrorWorldEffects.Fire(candles[i],new Vector3(0,.19f,0),.075f,flameMaterial);}
-        if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("My Heart Always Belongs to YOU ♥",45);
+        if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("My Heart Always Belongs to YOU",45);
         SilenceBackgroundAudio();
         music.time=0;frame=0;double start=AudioSettings.dspTime+.05;music.PlayScheduled(start);
         bool appeared=false,attacked=false;float elapsed=0;Vector3 apparition=apparitionSpot.position;

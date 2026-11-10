@@ -83,14 +83,16 @@ Changes: entire audio track retained (60.350 seconds), mono 22050 Hz PCM source,
 -20 LUFS / -3 dBTP target; Unity compresses it for the player build.
 HauntedPianoScore.json: approximate key-motion analysis of this supplied recording.
 
-SlendrinaPianoSobs.wav: arranged distressed female breathing takes by dmoran87,
-"Female Anguish Heavy Breathing", CC0 1.0.
-Source: https://freesound.org/people/dmoran87/sounds/128772/
-Mirror excerpts: https://github.com/Fris0uman/CDDA-Soundpacks/tree/master/sound/CC-Sounds/speech/ferals
-Files: female_anguish_heavy_breathing_1.ogg and female_anguish_heavy_breathing_2.ogg.
-Changes: pauses arranged between original-speed breaths, mono, 120 Hz high-pass,
-4.8 kHz low-pass, quiet 55 ms reflection, -23 LUFS master. Used as a distressed/sobbing bed.
-License: https://creativecommons.org/publicdomain/zero/1.0/
+SlendrinaPianoSobs.wav: "Sobbing - Young Lady" by AderuMoro.
+Source: https://freesound.org/people/AderuMoro/sounds/272093/
+Author: https://www.youtube.com/user/AderuMoro
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Recording mirror: https://github.com/mayerwin/halloween-soundboard/blob/main/src/sounds/sfx/crying/woman-sobbing.mp3
+Changes: first 12 seconds of the recorded sobbing performance, natural speed and
+pitch, mono 22050 Hz PCM, 85 Hz high-pass, 6.5 kHz low-pass, short edge fades,
+-23 LUFS / -4 dBTP target master. Played once during the piano apparition;
+replaces the previous arranged heavy-breathing recording.
 
 NeckBreakSnap.wav: original procedural short dry crack/impact authored for this project.
 No human recording or third-party sample is used in this sound.

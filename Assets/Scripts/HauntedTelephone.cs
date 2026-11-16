@@ -32,7 +32,6 @@ public class HauntedTelephone : MonoBehaviour
     private float nextRing;
     private const float LungeDuration=.18f;
     private const float LookBackDuration=.20f;
-    private const float LungeDistance=1.15f;
     private void Start()
     {
         if(receiver==null || receiverCradle==null || ambushSpot==null){Debug.LogError("Telephone: assign receiver, cradle and apparition marker.",this);enabled=false;return;}
@@ -109,16 +108,14 @@ public class HauntedTelephone : MonoBehaviour
             // If the player does not look back, come around their right side, never through their eyes.
             if(Vector3.Dot(view.forward,(clown.Face.position-view.position).normalized)<.55f)
             {
-                Vector3 foot=view.position;foot.y=ambushSpot.position.y;Vector3 initial=Vector3.ProjectOnPlane(clown.transform.position-foot,Vector3.up).normalized;
+                Vector3 foot=view.position-Vector3.up*1.75f;Vector3 initial=Vector3.ProjectOnPlane(clown.transform.position-foot,Vector3.up).normalized;
                 float angle=Vector3.SignedAngle(initial,Vector3.ProjectOnPlane(view.forward,Vector3.up),Vector3.up);
                 for(float t=0;t<.22f;t+=Time.deltaTime){float a=Mathf.Clamp01(t/.22f);clown.transform.position=foot+Quaternion.AngleAxis(angle*a,Vector3.up)*initial*1.6f;FacePlayer();clown.Pose(a,t);yield return null;}
             }
         }
         else
         {
-            Quaternion previous=view.rotation;
-            Vector3 framing=Vector3.Lerp(clown.Face.position,clown.transform.position+Vector3.up*1.1f,.35f);
-            Quaternion target=Quaternion.LookRotation(framing-view.position);
+            Quaternion previous=view.rotation;Quaternion target=Quaternion.LookRotation(clown.Face.position-view.position);
             for(float t=0;t<LookBackDuration;t+=Time.deltaTime){view.rotation=Quaternion.Slerp(previous,target,Mathf.SmoothStep(0,1,t/LookBackDuration));clown.Pose(t/LookBackDuration,t);yield return null;}
             view.rotation=target;
         }
@@ -126,13 +123,14 @@ public class HauntedTelephone : MonoBehaviour
         for(float t=0;t<LungeDuration;t+=Time.deltaTime)
         {
             float a=Mathf.Clamp01(t/LungeDuration);clown.PoseTelephoneLunge(t);FacePlayer();
-            Vector3 destination=LungeDestination();
+            Vector3 offset=clown.Face.position-clown.transform.position;
+            Vector3 destination=view.position+view.forward*.65f-offset;
             clown.transform.position=Vector3.Lerp(leap,destination,1-Mathf.Pow(1-a,3))+Vector3.up*Mathf.Sin(a*Mathf.PI)*.10f;
             yield return null;
         }
         // Reach the final pose even when frame time does not divide the short lunge duration.
         clown.PoseTelephoneLunge(LungeDuration);FacePlayer();
-        clown.transform.position=LungeDestination();
+        clown.transform.position=view.position+view.forward*.65f-(clown.Face.position-clown.transform.position);
         if(input.IsVR)VRComfort.Pulse(.35f,.16f);
         blackout=MakeBlackout();VRHudLayout hud=input.GetComponent<VRHudLayout>();if(hud!=null)hud.Refresh();
         for(float t=0;t<.12f;t+=Time.deltaTime){if(blackout!=null)blackout.color=new Color(0,0,0,t/.12f);yield return null;}
@@ -142,15 +140,6 @@ public class HauntedTelephone : MonoBehaviour
         if(!input.IsVR){view.localPosition=viewPosition;view.localRotation=viewRotation;}
         for(float t=0;t<.75f;t+=Time.deltaTime){if(blackout!=null)blackout.color=new Color(0,0,0,1-t/.75f);yield return null;}
         Restore();PlayerScareOverlay.ExtendGrace(3);
-    }
-    private Vector3 LungeDestination()
-    {
-        // Move the full standing character; aligning only its face to the eyes buries its body
-        // when the player crouches, and pushes the chest out of frame at close range.
-        Vector3 direction=Vector3.ProjectOnPlane(view.forward,Vector3.up).normalized;
-        if(direction.sqrMagnitude<.01f)direction=Vector3.ProjectOnPlane(input.transform.forward,Vector3.up).normalized;
-        Vector3 position=view.position+direction*LungeDistance;position.y=ambushSpot.position.y;
-        return position;
     }
     private Vector3 EarPosition()=>view.TransformPoint(new Vector3(.13f,-.035f,-.035f));
     private Quaternion EarRotation()=>view.rotation*Quaternion.Euler(0,0,85);

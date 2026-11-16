@@ -16,7 +16,7 @@ Upstairs has **9 rooms and 11 corridors**, matching the original counts, with tw
 - Room 17: dormitory with two beds and a falling painting.
 - Room 18: tailor's room with mannequins and a usable wardrobe.
 
-The floor includes blood smears/drips on walls, ceiling-corner and corridor webs, old furnishings, creaking doors, subdued lighting, patrol/spawn anchors and random key caches. There are ten main-key fragments: exactly six downstairs and four upstairs, randomized within each floor quota. Gallery and dormitory paintings are included in the randomized painting pool.
+The floor includes blood smears/drips on walls, ceiling-corner and corridor webs, old furnishings, creaking doors, flashlight-led lighting with ceiling fixtures disabled, patrol/spawn anchors and random key caches. There are ten main-key fragments: exactly six downstairs and four upstairs, randomized within each floor quota. Gallery and dormitory paintings are included in the randomized painting pool.
 
 The forest child uses the uploaded model's painted atlas, normal/glow maps and original idle, walk, attack, eat and electrical death animations. The gameplay growth, heavy footsteps, tree destruction, forest capture and lightning ending remain connected. Native cached geometry works without a GLB/FBX plugin on Windows, Mac and Android. Model provenance is recorded in both ModelCredits files.
 

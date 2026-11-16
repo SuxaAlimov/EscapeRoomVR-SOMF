@@ -242,7 +242,7 @@ append_array(ghost,'patrolPoints',roomMarkers);append_array(ghost,'spawnPoints',
 lightTemplate=next(i for i,(k,_,b) in blocks.items() if k=='108' and 'm_GameObject: {fileID: 579883140}' in b)
 def light(name,p,intensity,range):
  go,t=empty(name,p,owner=props);ident=alloc();blocks[ident]=['108','',re.sub(r'm_GameObject: \{fileID: \d+}',f'm_GameObject: {{fileID: {go}}}',body(lightTemplate))]
- s=body(go);a=s.index('  m_Layer:');setbody(go,s[:a]+f'  - component: {{fileID: {ident}}}\n'+s[a:]);field(ident,'m_Intensity',str(intensity));field(ident,'m_Range',str(range));field(ident,'m_Color','{r: 0.84, g: 0.78, b: 0.68, a: 1}')
+ s=body(go);a=s.index('  m_Layer:');setbody(go,s[:a]+f'  - component: {{fileID: {ident}}}\n'+s[a:]);field(ident,'m_Enabled','0');field(ident,'m_Intensity',str(intensity));field(ident,'m_Range',str(range));field(ident,'m_Color','{r: 0.84, g: 0.78, b: 0.68, a: 1}')
 for n,name,(x,z),size in rooms:light('Upper_Room_Light_'+str(n),(x,Y+2.7,z),.85,6.8)
 for i,path in enumerate(paths):x,z=path[len(path)//2];light('Upper_Hall_Light_'+str(i+1),(x,Y+2.7,z),.55,5.5)
 light('Stair_Lantern',(12,4.5,-61),.8,6)

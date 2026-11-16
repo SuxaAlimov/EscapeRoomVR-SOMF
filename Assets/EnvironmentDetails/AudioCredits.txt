@@ -105,3 +105,15 @@ soundreality-scream-noise-142446.mp3, attributed by the filename to SoundReality
 This supplied asset is not represented as an original recording or CC0.
 Changes: mono 22050 Hz PCM WAV, tiny edge fades, -20 LUFS / -3 dBTP target master.
 Natural speed and pitch; one full take, without repeated concatenation.
+
+PennywiseAttack.wav, PennywisePhoneVoice.wav, PennywisePhoneEffect.wav:
+Converted from the user's supplied MP3 recordings smeh-i-napadenie-penniwaisa.mp3,
+penniwais-golos.mp3, and penniwais-effekt.mp3 respectively.
+These supplied recordings are not represented as CC0 or original project performances.
+Changes: voice trimmed to its first 7 seconds; attack and effect retained in full.
+Natural speed/pitch, mono 22050 Hz PCM, gentle telephone EQ on the voice,
+-20 LUFS / -3 dBTP target masters. No repeated concatenation.
+AntiqueTelephoneRing.wav: original procedural mechanical double-bell ringing for this project.
+PennywiseGeometry.bytes: original articulated 3D sculpture authored for this project,
+inspired by the user-supplied Pennywise reference; not a photograph or ripped film/game mesh.
+Source generator: Tools/Art/build_pennywise.py. Surface mottling is procedurally authored.

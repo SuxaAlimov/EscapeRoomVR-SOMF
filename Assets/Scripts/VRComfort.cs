@@ -36,7 +36,9 @@ public class VRComfort : MonoBehaviour
         lastRoot=transform.position;rootKnown=true;
         // Also cover vertical jumps and the scripted car ride, not physical head movement.
         bool moving=!GameMenu.IsVisible && !input.IsGameOver && ((!input.InputSuspended && input.Move.sqrMagnitude>.03f) || artificialMotion);
-        float target=moving && PlayerPrefs.GetInt("Slendrina.Vignette",1)==1?(input.SprintHeld?.88f:.60f):0;
+        QuestPlayerRig rig=GetComponent<QuestPlayerRig>();
+        bool turning=!GameMenu.IsVisible && !input.InputSuspended && rig!=null && rig.ArtificialTurnSpeed>2;
+        float target=(moving || turning) && PlayerPrefs.GetInt("Slendrina.Vignette",1)==1?(input.SprintHeld?.88f:.60f):0;
         strength=Mathf.MoveTowards(strength,target,Time.unscaledDeltaTime*3);
         float blink=Mathf.Max(blackout,GameMenu.IsVisible?0:Mathf.Clamp01((blinkUntil-Time.unscaledTime)/Mathf.Max(.01f,blinkDuration)));
         mask.enabled=strength>.001f || blink>.001f;owned.SetFloat("_Strength",strength);owned.SetFloat("_Blackout",blink);

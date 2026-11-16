@@ -78,7 +78,7 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
         VRHudLayout hud=rig.GetComponent<VRHudLayout>();VRComfort comfort=rig.GetComponent<VRComfort>();
         if(hud==null || hud.overlayMaterial==null || hud.textOverlayShader==null || comfort==null || comfort.maskMaterial==null)
             Fail("Assign the VR HUD text/graphic overlay and comfort mask materials.");
-        if(rig.moveSpeed<3.5f || rig.sprintSpeed<=rig.moveSpeed || rig.jumpHeight<=0)
+        if(rig.moveSpeed<2.5f || rig.moveSpeed>3.5f || rig.sprintSpeed<=rig.moveSpeed || rig.jumpHeight<=0 || rig.smoothTurnSpeed<20 || rig.smoothTurnSpeed>75)
             Fail("Set the updated Quest walk/sprint/jump settings before building.");
         var tracking=rig.xrOrigin.Camera.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
         if(tracking==null || !tracking.enabled)Fail("The XR camera requires an enabled Tracked Pose Driver.");

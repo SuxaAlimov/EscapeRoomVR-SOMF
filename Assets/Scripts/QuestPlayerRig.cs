@@ -11,11 +11,13 @@ public class QuestPlayerRig : MonoBehaviour
     public XROrigin xrOrigin;
     public Camera desktopCamera;
     public Camera unusedCamera;
-    public float moveSpeed = 4f;
-    public float sprintSpeed = 6f;
+    public float moveSpeed = 3.2f;
+    public float sprintSpeed = 4.5f;
     public float jumpHeight = .55f;
     public float WalkSpeed => moveSpeed*(PlayerPrefs.GetInt("Slendrina.GentleMovement",0)==1?.75f:1f);
     public float snapAngle = 30f;
+    public float smoothTurnSpeed = 45f;
+    public bool SmoothTurning => PlayerPrefs.GetInt("Slendrina.SmoothTurn",1)==1;
     public bool IsVR { get; private set; }
 
     private CharacterController controller;
@@ -23,6 +25,8 @@ public class QuestPlayerRig : MonoBehaviour
     private PlayerInteraction input;
     private float verticalVelocity;
     private bool turnReleased = true;
+    private float turnVelocity;
+    public float ArtificialTurnSpeed => Mathf.Abs(turnVelocity);
     private Vector3 normalOriginPosition;
 
     private void Awake()
@@ -125,7 +129,7 @@ public class QuestPlayerRig : MonoBehaviour
     {
         if (GameMenu.IsVisible || !IsVR || input==null || input.IsGameOver || input.InputSuspended || !Application.isFocused || (hiding != null && (hiding.IsHidden || hiding.IsTransitioning)) || !controller.enabled)
         {
-            verticalVelocity = 0f;
+            verticalVelocity = 0f;turnVelocity=0;
             return;
         }
         Transform view = input.View;
@@ -153,6 +157,17 @@ public class QuestPlayerRig : MonoBehaviour
             Vector3.up * verticalVelocity) * Time.deltaTime);
 
         float turn = input.Turn.x;
+        if(SmoothTurning)
+        {
+            float axis=Mathf.Abs(turn)>.2f?Mathf.Sign(turn)*Mathf.InverseLerp(.2f,1f,Mathf.Abs(turn)):0;
+            float target=axis*Mathf.Clamp(smoothTurnSpeed,20f,75f);
+            // Rotate the player around the eyes; never overwrite the tracked head pose.
+            turnVelocity=axis==0?0:Mathf.MoveTowards(turnVelocity,target,180f*Time.deltaTime);
+            transform.RotateAround(view.position,Vector3.up,turnVelocity*Time.deltaTime);
+            turnReleased=false;
+            return;
+        }
+        turnVelocity=0;
         if (Mathf.Abs(turn) < 0.25f) turnReleased = true;
         if (turnReleased && Mathf.Abs(turn) > 0.7f)
         {

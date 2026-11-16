@@ -4,7 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class FirstPersonController : MonoBehaviour
 {
-    public float moveSpeed = 4f;
+    public float moveSpeed = 3.2f;
     public float mouseSensitivity = 2f;
     [Min(0.1f)] public float jumpHeight = 0.85f;
     public Transform playerCamera;

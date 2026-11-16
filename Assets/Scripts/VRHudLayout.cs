@@ -47,7 +47,7 @@ public class VRHudLayout : MonoBehaviour
                     if(sub!=null){if(sub.spriteAsset==null)sub.sharedMaterial=TextMaterial(sub.sharedMaterial);continue;}
                     if(overlayMaterial!=null)graphic.material=overlayMaterial;
                     Image image=graphic as Image;
-                    if(image!=null && (image.name=="Piano_Unconscious" || image.name=="Forest_Transition" || image.name=="Death_Blackout" || image.name=="Closing_Upper_Eyelid") && !fades.Contains(image))fades.Add(image);
+                    if(image!=null && (image.name=="Piano_Unconscious" || image.name=="Telephone_Blackout" || image.name=="Forest_Transition" || image.name=="Death_Blackout" || image.name=="Closing_Upper_Eyelid") && !fades.Contains(image))fades.Add(image);
                 }
             }
         }

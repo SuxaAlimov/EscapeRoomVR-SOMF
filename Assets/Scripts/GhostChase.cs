@@ -228,7 +228,12 @@ public class GhostChase : MonoBehaviour
             if (state == State.Chase) Plan(lastSeenPosition); else ChooseRoom();
             nextPlan = Time.time + 0.8f;
         }
-        agent.speed = state == State.Chase ? chaseSpeed : patrolSpeed;
+        // Keep a straight-line escape margin, including the optional gentle VR speed.
+        QuestPlayerRig rig=player.GetComponent<QuestPlayerRig>();
+        FirstPersonController desktop=player.GetComponent<FirstPersonController>();
+        float walk=rig!=null && rig.IsVR?rig.WalkSpeed:desktop!=null?desktop.moveSpeed:3.2f;
+        float pursuitSpeed=Mathf.Min(chaseSpeed,walk*.82f);
+        agent.speed=state==State.Chase?pursuitSpeed:Mathf.Min(patrolSpeed,pursuitSpeed*.8f);
         UpdateWarning(state == State.Chase && visible &&
             Vector3.Distance(transform.position, PlayerPosition) <= warningDistance);
     }

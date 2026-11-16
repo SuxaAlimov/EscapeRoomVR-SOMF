@@ -112,9 +112,15 @@ penniwais-golos.mp3, and penniwais-effekt.mp3 respectively.
 These supplied recordings are not represented as CC0 or original project performances.
 Changes: voice trimmed to its first 7 seconds; attack and effect retained in full.
 Natural speed/pitch, mono 22050 Hz PCM, gentle telephone EQ on the voice,
--20 LUFS / -3 dBTP target masters. No repeated concatenation.
+-20 LUFS / -3 dBTP target masters, rebalanced with measured two-pass loudness
+normalization to reduce differences between the telephone and boiler. No repeated concatenation.
 AntiqueTelephoneRing.wav: original procedural mechanical double-bell ringing for this project.
 Pennywise models: adapted from the user's supplied Sketchfab 3D downloads plus
-project-authored rigging/neck and the temporary telephone head. See ModelCredits.txt
+project-authored rigging/neck. Both encounters use the supplied roaring head. See ModelCredits.txt
 for the individual source files, known attribution and detailed modifications.
 TreeBreak.wav: original procedural wood cracks, creak and foliage impact for this project.
+
+GiantFootsteps/GiantFootfall1-3.wav: original procedural low ground impacts,
+wood/soil crunch and resonant rumble authored for the grown forest creature.
+Three distinct noise/resonance takes; no third-party recording or vocal source.
+Mono 22050 Hz PCM, -22 LUFS / -5 dBTP target master. Step timing follows the gait.

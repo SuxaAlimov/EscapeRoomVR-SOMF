@@ -4,6 +4,7 @@ Run from the project root: python Tools/Validation/check_imported_characters.py
 from pathlib import Path
 import io,math,re,struct
 root=Path('Assets')
+assert (root/'Resources/PennywiseGeometry.bytes').read_bytes()==(root/'Resources/PennywiseBoilerGeometry.bytes').read_bytes()
 for name in ['PennywiseGeometry','PennywiseBoilerGeometry']:
  data=(root/'Resources'/(name+'.bytes')).read_bytes();f=io.BytesIO(data)
  def integer():return struct.unpack('<i',f.read(4))[0]
@@ -35,7 +36,8 @@ for name in ['PennywiseGeometry','PennywiseBoilerGeometry']:
  assert f.tell()==len(data)
  assert total_triangles<150000 and total_vertices<150000
  assert -.05<minimum[1]<.08 and 2<maximum[1]<2.5
- assert 9 in materials and len(skin_bones)>=9
+ assert materials=={0,9,10,11} and len(skin_bones)>=9
+ assert count==4
  if name.endswith('BoilerGeometry'):assert 10 in materials and 11 in materials and count==4
  print('PASS',name,':',total_vertices,'vertices,',total_triangles,'triangles;',len(skin_bones),'weighted bones; bounds',minimum,maximum)
 for folder in ['Pennywise','PlayerHands']:

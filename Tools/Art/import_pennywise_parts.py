@@ -1,7 +1,6 @@
 """Combine supplied static GLBs into UV-preserving, skinned native meshes for PC/Quest.
 Usage: PENNYWISE_SOURCE_DIR=/path/to/extracted/parts blender -b --python this_file.
-Expected suit.glb, hair.glb, roar.glb, legacy.bytes (previous authored head fallback).
-The first supplied head archive exceeded the transfer limit; replace fallback when received.
+Expected suit.glb, hair.glb, roar.glb. Both encounters use this supplied head/hair/suit assembly.
 """
 import bpy,struct,math,os,json
 from pathlib import Path
@@ -29,30 +28,11 @@ def load(label,height,center):
  print('OPTIMIZED',label,len(vertices),'vertices',len(indices)//3,'triangles',flush=True)
  return vertices,indices
 suit=load('suit',1.65,(0,0,.825));hair=load('hair',.42,(0,.012,1.94));roar=load('roar',.54,(0,0,1.86))
-def legacy_head():
- f=(source/'legacy.bytes').open('rb')
- def integer():return struct.unpack('<i',f.read(4))[0]
- def text():return f.read(integer()).decode()
- def vec():return struct.unpack('<3f',f.read(12))
- assert integer()==0x48435245 and integer()==1;f.read(4);groups=[]
- for _ in range(integer()):
-  name=text();parent=integer();p=vec();groups.append(tuple(p[j]+(groups[parent][j] if parent>=0 else 0) for j in range(3)))
- parts=[]
- for _ in range(integer()):
-  name=text();group=integer();material=integer();vc=integer();ic=integer();vertices=[list(struct.unpack('<8f',f.read(32))) for _ in range(vc)];indices=[integer() for _ in range(ic)]
-  if group not in [1,2]:continue
-  for v in vertices:
-   for j in range(3):v[j]+=groups[group][j]
-   v[1]+=.14
-  parts.append((name,material,vertices,indices,group))
- return parts
-legacy=legacy_head()
 groups=[('BodyRoot',-1,(0,0,0)),('HeadRoot',0,(0,1.87,0)),('JawRoot',1,(0,1.70,.015)),('LeftArm',0,(-.255,1.38,0)),('RightArm',0,(.255,1.38,0)),('LeftForearm',3,(-.37,1.04,.01)),('RightForearm',4,(.37,1.04,.01)),('LeftLeg',0,(-.14,.78,0)),('RightLeg',0,(.14,.78,0)),('LeftShin',7,(-.14,.39,.01)),('RightShin',8,(.14,.39,.01))]
 def smooth(a,b,x):
  t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t)
-def weights(v,kind,legacygroup=1):
+def weights(v,kind,_group=0):
  x,y,z=v[:3]
- if kind=='legacy':return [(legacygroup,1)]
  if kind=='hair':return [(1,1)]
  if kind=='neck':
   head=smooth(1.54,1.70,y);return [(0,1-head),(1,head)]
@@ -97,9 +77,8 @@ for ring in range(4):
  for i in range(20):
   a=ring*20+i;b=ring*20+(i+1)%20;neckT.extend([a,b,a+20,b,b+20,a+20])
 neck=('Fitted_Neck',0,neckV,neckT,'neck',0)
-phone=[('Uploaded_Costume',9,*suit,'suit',0),neck]+[(name,mat,v,t,'legacy',g) for name,mat,v,t,g in legacy]
 boiler=[('Uploaded_Costume',9,*suit,'suit',0),('Uploaded_Roaring_Head',10,*roar,'roar',1),('Uploaded_Chapter2_Hair',11,*hair,'hair',1),neck]
-export('PennywiseGeometry',phone);export('PennywiseBoilerGeometry',boiler,True)
+export('PennywiseGeometry',boiler,True);export('PennywiseBoilerGeometry',boiler,True)
 # Assembly preview built from the exported materials and true mesh UVs.
 clear()
 materials=[]

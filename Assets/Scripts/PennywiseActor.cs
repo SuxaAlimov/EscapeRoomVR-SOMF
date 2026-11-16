@@ -24,7 +24,7 @@ public class PennywiseActor : MonoBehaviour
         {palette[i]=Resources.Load<Material>("Pennywise/"+SurfaceNames[i]);if(palette[i]==null){Debug.LogError("Pennywise: missing surface "+SurfaceNames[i]);return null;}}
         GameObject go=new GameObject("Pennywise_Articulated_Apparition");go.transform.SetParent(parent,false);
         PennywiseActor actor=go.AddComponent<PennywiseActor>();
-        try {actor.roaring=boiler;actor.Read(data.bytes,palette);}
+        try {actor.roaring=true;actor.Read(data.bytes,palette);}
         catch(Exception error){Debug.LogException(error);Destroy(go);return null;}
         actor.Pose(0,0);return actor;
     }

@@ -6,13 +6,12 @@ using UnityEngine;
 // Physical outdoor hunter. Its body uses a controller, and path planning avoids trees and logs.
 public class ForestSpider : MonoBehaviour
 {
-    private Transform target,forest,body,rig,head,jaw;
-    private Quaternion headRest,jawRest;
-    private Mesh limbMesh;
-    private Material limbMaterial;
+    private Transform target,forest,body,head,jaw;
+    private ImportedChildVisual importedChild;
+    private float deathAt,captureAt;
+    private string captureClip="attack";
+    private Quaternion jawRest;
     private readonly List<Transform> hands=new List<Transform>();
-    private readonly List<Quaternion> handRest=new List<Quaternion>();
-    private readonly List<Material> ownedMaterials=new List<Material>();
     private CharacterController motor;
     private AudioSource voice,footsteps;
     private AudioClip[] footfallClips;
@@ -20,16 +19,13 @@ public class ForestSpider : MonoBehaviour
     private bool stepPhaseKnown;
     private float nextFootfall;
     private AudioClip roar;
-    private readonly List<Transform> upper=new List<Transform>(),lower=new List<Transform>(),joints=new List<Transform>();
     private readonly List<Vector3> path=new List<Vector3>();
     private readonly List<Vector3[]> fallenLogs=new List<Vector3[]>();
-    private readonly List<Mesh> ownedMeshes=new List<Mesh>();
     private float born,nextPlan,nextCry,walkPhase,growth=.5f,growthTime;
     private ForestBreakableTrees breakableTrees;
     private float nextTreeCrush;
     private bool chasing,grown,growing,mirrorPerformance,dying,capturing;
     private float grabAmount;
-    private Transform captureView;
     public bool IsDead => dying;
     public Transform BurningBody => body;
     public float DistanceToTarget => target!=null?Vector3.Distance(transform.position,target.position):100;
@@ -51,75 +47,14 @@ public class ForestSpider : MonoBehaviour
         transform.SetParent(forest,false);transform.localPosition=new Vector3(0,0,2);
         motor=gameObject.AddComponent<CharacterController>();motor.height=.65f;motor.center=Vector3.up*.325f;motor.radius=.22f;motor.stepOffset=.14f;motor.slopeLimit=45;
         body=new GameObject("Animated_Crawler_Body").transform;body.SetParent(transform,false);
-        // Clone and tint all runtime surfaces: imported bright materials must not make a white creature.
-        skin=Tint(skin,new Color(.22f,.28f,.235f));face=Tint(face,new Color(.43f,.38f,.31f));
-        Material mouth=Tint(shell,new Color(.11f,.002f,.008f));
-        Material teeth=new Material(skin);teeth.SetColor("_BaseColor",new Color(.42f,.24f,.13f));ownedMaterials.Add(teeth);
-        Transform model=ForestChildGeometry.Create(new[]{skin,face,eyes,mouth,teeth}).transform;
-        model.SetParent(body,false);rig=Find(model,"BodyRoot");
-        foreach(MeshFilter filter in model.GetComponentsInChildren<MeshFilter>())ownedMeshes.Add(filter.sharedMesh);
-        head=Find(model,"HeadRoot");jaw=Find(model,"JawRoot");
-        if(head!=null)headRest=Quaternion.Inverse(body.rotation)*head.rotation;
-        if(jaw!=null)jawRest=jaw.localRotation;
-        AddBlood(mouth);
-        limbMaterial=skin;limbMesh=BuildLimbMesh();ownedMeshes.Add(limbMesh);
-        for(int i=0;i<4;i++)
-        {
-            upper.Add(StandardLimb("Upper_Link_"+i));
-            lower.Add(StandardLimb("Lower_Link_"+i));
-            joints.Add(Find(model,"Joint"+i));
-            Transform hand=Find(model,"Hand"+i);hands.Add(hand);handRest.Add(hand.localRotation);
-        }
+        importedChild=ImportedChildVisual.Create(body);head=importedChild.Head;jaw=importedChild.Mouth;
+        hands.AddRange(importedChild.Feet);jawRest=jaw.localRotation;
         body.localScale=Vector3.one*growth;
         voice=gameObject.AddComponent<AudioSource>();voice.playOnAwake=false;voice.spatialBlend=.9f;voice.minDistance=4;voice.maxDistance=65;voice.volume=.6f;voice.dopplerLevel=0;
         GameObject feetSound=new GameObject("Giant_Ground_Footfalls");feetSound.transform.SetParent(transform,false);
         footsteps=feetSound.AddComponent<AudioSource>();footsteps.playOnAwake=false;footsteps.spatialBlend=1;footsteps.rolloffMode=AudioRolloffMode.Linear;footsteps.minDistance=6;footsteps.maxDistance=60;footsteps.volume=.65f;footsteps.dopplerLevel=0;
         footfallClips=Resources.LoadAll<AudioClip>("GiantFootsteps");
         Physics.SyncTransforms();RefreshNavigation();Animate(0);
-    }
-    private void AddBlood(Material source)
-    {
-        if(jaw==null)return;
-        Material blood=Tint(source,new Color(.32f,.003f,.008f));blood.SetFloat("_Smoothness",.72f);
-        for(int i=0;i<7;i++)
-        {
-            GameObject drip=GameObject.CreatePrimitive(PrimitiveType.Sphere);drip.name="Wet_Blood_On_Chin";drip.transform.SetParent(jaw,false);
-            float x=(i-3)*.025f;float length=.04f+(i%3)*.018f;
-            drip.transform.localPosition=new Vector3(x,-.045f-length*.25f,.115f-Mathf.Abs(x)*.2f);
-            drip.transform.localScale=new Vector3(.027f,length,.012f);
-            Collider shape=drip.GetComponent<Collider>();shape.enabled=false;Destroy(shape);drip.GetComponent<Renderer>().sharedMaterial=blood;
-        }
-        for(int side=-1;side<=1;side+=2)
-        {
-            GameObject wound=GameObject.CreatePrimitive(PrimitiveType.Sphere);wound.name="Torn_Bloody_Mouth_Corner";wound.transform.SetParent(head,false);
-            wound.transform.localPosition=new Vector3(side*.106f,-.15f,.16f);wound.transform.localScale=new Vector3(.024f,.085f,.018f);
-            Collider shape=wound.GetComponent<Collider>();shape.enabled=false;Destroy(shape);wound.GetComponent<Renderer>().sharedMaterial=blood;
-        }
-    }
-    private Material Tint(Material source,Color color)
-    {
-        Material material=new Material(source);material.SetColor("_BaseColor",color);material.SetColor("_Color",color);material.SetColor("_EmissionColor",Color.black);material.DisableKeyword("_EMISSION");ownedMaterials.Add(material);return material;
-    }
-    private static Transform Find(Transform root,string name)
-    {foreach(Transform child in root.GetComponentsInChildren<Transform>())if(child.name==name)return child;return null;}
-    private Transform StandardLimb(string name)
-    {
-        // Every link and pivot shares the same metre-based rig space.
-        GameObject go=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(rig,false);
-        go.GetComponent<MeshFilter>().sharedMesh=limbMesh;go.GetComponent<Renderer>().sharedMaterial=limbMaterial;return go.transform;
-    }
-    private static Mesh BuildLimbMesh()
-    {
-        const int rings=13,sides=12;List<Vector3> vertices=new List<Vector3>();List<Vector2> uv=new List<Vector2>();List<int> triangles=new List<int>();
-        for(int ring=0;ring<rings;ring++)for(int side=0;side<sides;side++)
-        {
-            float y=-1+2f*ring/(rings-1),a=side*Mathf.PI*2/sides;
-            float radius=.5f*(.60f+.35f*Mathf.Sin(Mathf.PI*ring/(rings-1)))*(1+.045f*Mathf.Sin(side*3+ring*1.7f));
-            vertices.Add(new Vector3(Mathf.Cos(a)*radius,y,Mathf.Sin(a)*radius));uv.Add(new Vector2(side/(float)sides,ring/(float)(rings-1)));
-        }
-        for(int ring=0;ring<rings-1;ring++)for(int side=0;side<sides;side++)
-        {int a=ring*sides+side,b=ring*sides+(side+1)%sides;triangles.AddRange(new[]{a,a+sides,b,b,a+sides,b+sides});}
-        Mesh mesh=new Mesh();mesh.name="Organic_Crawler_Link";mesh.SetVertices(vertices);mesh.SetUVs(0,uv);mesh.SetTriangles(triangles,0);mesh.RecalculateNormals();mesh.RecalculateBounds();return mesh;
     }
     public void Release(){chasing=true;born=Time.time;nextCry=Time.time+12;}
     public void Grow(){if(grown)return;grown=true;growing=true;growthTime=0;if(roar!=null){voice.Stop();voice.PlayOneShot(roar);}}
@@ -243,30 +178,14 @@ public class ForestSpider : MonoBehaviour
     private void Animate(float speed)
     {
         body.localPosition=Vector3.up*(Mathf.Sin(walkPhase*2)*.012f);
-        if(head!=null)
+        if(importedChild!=null)
         {
-            float tilt=mirrorPerformance?-65:growing?-20+Mathf.Sin(Time.time*8)*12:Mathf.Sin(Time.time*2.4f)*5;
-            head.rotation=body.rotation*Quaternion.Euler(tilt,Mathf.Sin(Time.time*1.3f)*9,Mathf.Sin(Time.time*3.1f)*3)*headRest;
+            string clip=dying?"deadelec":capturing?captureClip:(growing || mirrorPerformance)?"attack":speed>.1f?"walk":"idle";
+            bool loop=!dying && !capturing;
+            float phase=clip=="walk"?walkPhase/(Mathf.PI*2):dying?(Time.time-deathAt)/importedChild.Duration(clip):capturing?(Time.time-captureAt)/importedChild.Duration(clip):Time.time/importedChild.Duration(clip);
+            importedChild.Pose(clip,phase,loop,mirrorPerformance?-55:growing?-15:0);
+            GroundFootfall(speed);return;
         }
-        if(jaw!=null)jaw.localRotation=jawRest*Quaternion.Euler((growing || mirrorPerformance?24:voice!=null && voice.isPlaying?17+Mathf.Sin(Time.time*19)*6:2),0,0);
-        for(int i=0;i<4;i++)
-        {
-            float side=i<2?-1:1;bool front=i%2==0;
-            float phase=walkPhase+(front?0:Mathf.PI)+(side<0?0:Mathf.PI);
-            float stride=Mathf.Sin(phase)*(speed>.1f?.17f:.01f),lift=Mathf.Max(0,Mathf.Cos(phase))*(speed>.1f?.13f:0);
-            Vector3 root=new Vector3(side*.23f,.62f,front?.28f:-.29f);
-            Vector3 knee=new Vector3(side*(.65f+Mathf.Sin(phase)*.025f),.95f+lift,front?.36f:-.48f);
-            Vector3 foot=new Vector3(side*.91f,.035f+lift,(front?.86f:-.94f)+stride);
-            if(capturing && captureView!=null && front)
-            {
-                Vector3 grip=rig.InverseTransformPoint(captureView.position+captureView.right*side*.24f-captureView.forward*.1f);
-                knee=Vector3.Lerp(knee,(root+grip)*.5f+Vector3.up*.12f,grabAmount);
-                foot=Vector3.Lerp(foot,grip,grabAmount);
-            }
-            Segment(upper[i],root,knee,.13f);Segment(lower[i],knee,foot,.10f);joints[i].localPosition=knee;
-            hands[i].localPosition=foot;hands[i].localRotation=handRest[i]*Quaternion.Euler(0,Mathf.Sin(phase)*6,0);
-        }
-        GroundFootfall(speed);
     }
     private void GroundFootfall(float speed)
     {
@@ -276,17 +195,15 @@ public class ForestSpider : MonoBehaviour
         if(!stepPhaseKnown){lastStepBucket=bucket;stepPhaseKnown=true;return;}
         if(bucket==lastStepBucket)return;lastStepBucket=bucket;
         if(Time.time<nextFootfall)return;nextFootfall=Time.time+.35f;
-        // Diagonal pairs touch down when the existing cosine foot-lift crosses zero.
+        // Alternate diagonal foot pairs; use their animated world anchors for spatial sound.
         int a=(bucket&1)==0?1:0,b=(bucket&1)==0?2:3;
         footsteps.transform.position=(hands[a].position+hands[b].position)*.5f;
         footsteps.PlayOneShot(footfallClips[stepSample%footfallClips.Length]);stepSample++;
     }
-    private static void Segment(Transform segment,Vector3 a,Vector3 b,float width)
-    {Vector3 delta=b-a;segment.localPosition=(a+b)*.5f;segment.localRotation=Quaternion.FromToRotation(Vector3.up,delta);segment.localScale=new Vector3(width,delta.magnitude*.5f,width);}
     public IEnumerator LightningDeath()
     {
         if(dying)yield break;
-        dying=true;chasing=false;growing=false;mirrorPerformance=false;motor.enabled=false;
+        dying=true;deathAt=Time.time;chasing=false;growing=false;mirrorPerformance=false;motor.enabled=false;
         if(roar!=null){voice.Stop();voice.PlayOneShot(roar,.8f);}
         Quaternion rest=body.localRotation;
         for(float t=0;t<1.1f;t+=Time.deltaTime)
@@ -294,23 +211,21 @@ public class ForestSpider : MonoBehaviour
             Animate(0);body.localRotation=rest*Quaternion.Euler(Mathf.Sin(t*61)*3,0,Mathf.Sin(t*53)*4);
             if(jaw!=null)jaw.localRotation=jawRest*Quaternion.Euler(32,0,0);yield return null;
         }
-        Quaternion fallen=rest*Quaternion.Euler(12,0,88);
         for(float t=0;t<1.5f;t+=Time.deltaTime)
-        {body.localRotation=Quaternion.Slerp(rest,fallen,Mathf.Pow(t/1.5f,2));yield return null;}
-        body.localRotation=fallen;
-        foreach(Material material in ownedMaterials)if(material!=null && material.HasProperty("_BaseColor"))material.SetColor("_BaseColor",new Color(.065f,.035f,.025f));
+        {Animate(0);body.localRotation=rest;yield return null;}
+        body.localRotation=rest;
         HorrorWorldEffects.Impact(.085f,1.8f);
     }
     public IEnumerator Devour(Transform view,bool vr)
     {
         if(view==null || dying)yield break;
-        chasing=false;growing=false;capturing=true;captureView=view;motor.enabled=false;
+        chasing=false;growing=false;capturing=true;captureClip="attack";captureAt=Time.time;motor.enabled=false;
         Vector3 approach=Vector3.ProjectOnPlane(transform.position-view.position,Vector3.up).normalized;
         if(approach.sqrMagnitude<.01f)approach=Vector3.ProjectOnPlane(view.forward,Vector3.up).normalized;
         Vector3 origin=transform.position;
         // Keep the current dog/giant scale; the capture does not trigger another growth event.
         body.localScale=Vector3.one*growth;
-        Vector3 close=view.position+approach*Mathf.Max(.55f,growth*.85f);close.y=origin.y;
+        Vector3 close=view.position+approach*Mathf.Max(.55f,importedChild!=null?Vector3.Dot(head.position-transform.position,transform.forward)+.65f:growth*.85f);close.y=origin.y;
         transform.rotation=Quaternion.LookRotation(-approach,Vector3.up);
         Quaternion look=view.rotation;
         if(roar!=null){voice.spatialBlend=0;voice.volume=.7f;voice.Stop();voice.PlayOneShot(roar);}
@@ -321,6 +236,7 @@ public class ForestSpider : MonoBehaviour
             yield return null;
         }
         HorrorWorldEffects.Impact(.035f,.25f);
+        captureClip="eat";captureAt=Time.time;
         Vector3 start=view.position;Vector3 mouthPoint=jaw!=null?jaw.position:head.position;
         if(!vr)
         {
@@ -346,5 +262,4 @@ public class ForestSpider : MonoBehaviour
         }
         if(jaw!=null)jaw.localRotation=jawRest;HorrorWorldEffects.Impact(.07f,.35f);
     }
-    private void OnDestroy(){foreach(Mesh mesh in ownedMeshes)if(mesh!=null)Destroy(mesh);foreach(Material material in ownedMaterials)if(material!=null)Destroy(material);}
 }

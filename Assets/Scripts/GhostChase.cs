@@ -112,8 +112,8 @@ public class GhostChase : MonoBehaviour
         foreach (Transform candidate in FindObjectsByType<Transform>(FindObjectsSortMode.None))
         {
             int room = 0;
-            for (int i = 1; i <= 9; i++)
-                if (candidate.name.StartsWith("Floor_Room" + i, StringComparison.Ordinal)) room = i;
+            var match=System.Text.RegularExpressions.Regex.Match(candidate.name,@"^Floor_Room(\d+)(?:_|$)");
+            if(match.Success)int.TryParse(match.Groups[1].Value,out room);
             if (candidate.name == "Floor_Junction_Room") room = 9;
             if (room == 0) continue;
             patrol.Add(candidate);

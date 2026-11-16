@@ -81,7 +81,7 @@ public class PennywiseActor : MonoBehaviour
             if(reader.BaseStream.Position!=reader.BaseStream.Length)throw new InvalidDataException("Trailing clown data");
         }
         face=new GameObject("Face_Focus").transform;face.SetParent(head,false);face.localPosition=new Vector3(0,.035f,.225f);
-        Light fill=new GameObject("Apparition_Cold_Bounce").AddComponent<Light>();fill.transform.SetParent(head,false);fill.transform.localPosition=new Vector3(0,.25f,.75f);fill.color=new Color(.62f,.72f,1);fill.type=LightType.Point;fill.intensity=.65f;fill.range=2.2f;fill.shadows=LightShadows.None;
+        Light fill=new GameObject("Apparition_Neutral_Fill").AddComponent<Light>();fill.transform.SetParent(head,false);fill.transform.localPosition=new Vector3(0,.25f,.75f);fill.color=new Color(1,.97f,.93f);fill.type=LightType.Point;fill.intensity=.8f;fill.range=2.2f;fill.shadows=LightShadows.None;
     }
     public void Pose(float reach,float time)
     {

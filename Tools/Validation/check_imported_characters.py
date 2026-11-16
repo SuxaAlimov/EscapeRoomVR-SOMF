@@ -4,7 +4,7 @@ Run from the project root: python Tools/Validation/check_imported_characters.py
 from pathlib import Path
 import io,math,re,struct
 root=Path('Assets')
-assert (root/'Resources/PennywiseGeometry.bytes').read_bytes()==(root/'Resources/PennywiseBoilerGeometry.bytes').read_bytes()
+assert (root/'Resources/PennywiseGeometry.bytes').read_bytes()!=(root/'Resources/PennywiseBoilerGeometry.bytes').read_bytes()
 for name in ['PennywiseGeometry','PennywiseBoilerGeometry']:
  data=(root/'Resources'/(name+'.bytes')).read_bytes();f=io.BytesIO(data)
  def integer():return struct.unpack('<i',f.read(4))[0]
@@ -17,9 +17,9 @@ for name in ['PennywiseGeometry','PennywiseBoilerGeometry']:
   label=string();parent=integer();p=vector();assert -1<=parent<i
   pivots.append(tuple(p[j]+(pivots[parent][j] if parent>=0 else 0) for j in range(3)));bones.append(label)
  for required in ['HeadRoot','JawRoot','LeftArm','RightArm','LeftForearm','RightForearm','LeftLeg','RightLeg']:assert required in bones
- count=integer();total_vertices=0;total_triangles=0;skin_bones=set();minimum=[100]*3;maximum=[-100]*3;materials=set()
+ count=integer();total_vertices=0;total_triangles=0;skin_bones=set();minimum=[100]*3;maximum=[-100]*3;materials=set();part_names=set()
  for _ in range(count):
-  label=string();group=integer();material=integer();vc=integer();ic=integer();assert group==0 and 0<=material<12 and 0<vc<100000 and 0<ic<600000 and ic%3==0
+  label=string();part_names.add(label);group=integer();material=integer();vc=integer();ic=integer();assert group==0 and 0<=material<13 and 0<vc<100000 and 0<ic<600000 and ic%3==0
   materials.add(material);total_vertices+=vc;total_triangles+=ic//3
   positions=[]
   for vertex in range(vc):
@@ -36,9 +36,12 @@ for name in ['PennywiseGeometry','PennywiseBoilerGeometry']:
  assert f.tell()==len(data)
  assert total_triangles<150000 and total_vertices<150000
  assert -.05<minimum[1]<.08 and 2<maximum[1]<2.5
- assert materials=={0,9,10,11} and len(skin_bones)>=9
- assert count==4
- if name.endswith('BoilerGeometry'):assert 10 in materials and 11 in materials and count==4
+ assert len(skin_bones)>=9
+ if name.endswith('BoilerGeometry'):
+  assert materials=={0,9,10,11} and count==4 and 'Uploaded_Roaring_Head' in part_names
+ else:
+  assert materials=={0,9,12} and count==3 and 'Uploaded_Sharp_Teeth_Smile' in part_names
+  assert 'Uploaded_Roaring_Head' not in part_names and 'Uploaded_Chapter2_Hair' not in part_names
  print('PASS',name,':',total_vertices,'vertices,',total_triangles,'triangles;',len(skin_bones),'weighted bones; bounds',minimum,maximum)
 for folder in ['Pennywise','PlayerHands']:
  for p in (root/'Resources'/folder).iterdir():

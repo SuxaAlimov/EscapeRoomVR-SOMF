@@ -10,7 +10,7 @@ public class PennywiseActor : MonoBehaviour
 {
     public const string ResourceName="PennywiseGeometry";
     public const string BoilerResourceName="PennywiseBoilerGeometry";
-    public static readonly string[] SurfaceNames={"Porcelain","Shadow","Rouge","Hair","Amber","Teeth","Suit","Ruff","Crease","ImportedSuit","RoaringFace","ImportedHair"};
+    public static readonly string[] SurfaceNames={"Porcelain","Shadow","Rouge","Hair","Amber","Teeth","Suit","Ruff","Crease","ImportedSuit","RoaringFace","ImportedHair","SmilingFace"};
     private readonly List<Mesh> meshes=new List<Mesh>();
     private Transform head,jaw,leftArm,rightArm,leftForearm,rightForearm,face,leftLeg,rightLeg,leftShin,rightShin;
     private bool roaring;
@@ -24,7 +24,7 @@ public class PennywiseActor : MonoBehaviour
         {palette[i]=Resources.Load<Material>("Pennywise/"+SurfaceNames[i]);if(palette[i]==null){Debug.LogError("Pennywise: missing surface "+SurfaceNames[i]);return null;}}
         GameObject go=new GameObject("Pennywise_Articulated_Apparition");go.transform.SetParent(parent,false);
         PennywiseActor actor=go.AddComponent<PennywiseActor>();
-        try {actor.roaring=true;actor.Read(data.bytes,palette);}
+        try {actor.roaring=boiler;actor.Read(data.bytes,palette);}
         catch(Exception error){Debug.LogException(error);Destroy(go);return null;}
         actor.Pose(0,0);return actor;
     }
@@ -87,7 +87,7 @@ public class PennywiseActor : MonoBehaviour
     {
         reach=Mathf.Clamp01(reach);
         head.localRotation=Quaternion.Euler(-7+reach*5+Mathf.Sin(time*7)*2,Mathf.Sin(time*4)*3,Mathf.Sin(time*5)*4);
-        jaw.localRotation=Quaternion.Euler(roaring?2+reach*6+Mathf.Sin(time*12)*2:8+reach*28+Mathf.Sin(time*17)*3,0,0);
+        jaw.localRotation=Quaternion.Euler(roaring?2+reach*6+Mathf.Sin(time*12)*2:1+reach*5+Mathf.Sin(time*10)*1.2f,0,0);
         leftArm.localRotation=Quaternion.Euler(-105*reach,0,-8-10*reach);
         rightArm.localRotation=Quaternion.Euler(-100*reach,0,8+10*reach);
         leftForearm.localRotation=Quaternion.Euler(-20*reach,6*reach,-9*reach);

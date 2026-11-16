@@ -1,6 +1,6 @@
 """Combine supplied static GLBs into UV-preserving, skinned native meshes for PC/Quest.
 Usage: PENNYWISE_SOURCE_DIR=/path/to/extracted/parts blender -b --python this_file.
-Expected suit.glb, hair.glb, roar.glb. Both encounters use this supplied head/hair/suit assembly.
+Expected suit.glb, hair.glb, roar.glb, smile.glb. Phone: supplied smiling head (hair included); boiler: supplied roaring head and separate hair.
 """
 import bpy,struct,math,os,json
 from pathlib import Path
@@ -27,7 +27,7 @@ def load(label,height,center):
    indices.append(lookup[key])
  print('OPTIMIZED',label,len(vertices),'vertices',len(indices)//3,'triangles',flush=True)
  return vertices,indices
-suit=load('suit',1.65,(0,0,.825));hair=load('hair',.42,(0,.012,1.94));roar=load('roar',.54,(0,0,1.86))
+suit=load('suit',1.65,(0,0,.825));hair=load('hair',.42,(0,.012,1.94));roar=load('roar',.54,(0,0,1.86));smile=load('smile',.57,(0,0,1.87))
 groups=[('BodyRoot',-1,(0,0,0)),('HeadRoot',0,(0,1.87,0)),('JawRoot',1,(0,1.70,.015)),('LeftArm',0,(-.255,1.38,0)),('RightArm',0,(.255,1.38,0)),('LeftForearm',3,(-.37,1.04,.01)),('RightForearm',4,(.37,1.04,.01)),('LeftLeg',0,(-.14,.78,0)),('RightLeg',0,(.14,.78,0)),('LeftShin',7,(-.14,.39,.01)),('RightShin',8,(.14,.39,.01))]
 def smooth(a,b,x):
  t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t)
@@ -36,6 +36,8 @@ def weights(v,kind,_group=0):
  if kind=='hair':return [(1,1)]
  if kind=='neck':
   head=smooth(1.54,1.70,y);return [(0,1-head),(1,head)]
+ if kind=='smile':
+  jaw=1-smooth(1.62,1.71,y);return [(1,1-jaw),(2,jaw)]
  if kind=='roar':
   jaw=1-smooth(1.71,1.87,y);return [(1,1-jaw),(2,jaw)]
  # Skin arms from the original hanging rest pose; smooth transitions preserve continuous sleeves.
@@ -78,13 +80,15 @@ for ring in range(4):
   a=ring*20+i;b=ring*20+(i+1)%20;neckT.extend([a,b,a+20,b,b+20,a+20])
 neck=('Fitted_Neck',0,neckV,neckT,'neck',0)
 boiler=[('Uploaded_Costume',9,*suit,'suit',0),('Uploaded_Roaring_Head',10,*roar,'roar',1),('Uploaded_Chapter2_Hair',11,*hair,'hair',1),neck]
-export('PennywiseGeometry',boiler,True);export('PennywiseBoilerGeometry',boiler,True)
+phone=[('Uploaded_Costume',9,*suit,'suit',0),('Uploaded_Sharp_Teeth_Smile',12,*smile,'smile',1),neck]
+export('PennywiseGeometry',phone,False)
+if os.environ.get('PENNYWISE_PHONE_ONLY')!='1':export('PennywiseBoilerGeometry',boiler,True)
 # Assembly preview built from the exported materials and true mesh UVs.
 clear()
 materials=[]
-for label in ['suit','roar','hair']:
+for label in ['suit','roar','hair','smile']:
  bpy.ops.import_scene.gltf(filepath=str(source/(label+'.glb')));obj=next(o for o in bpy.context.selected_objects if o.type=='MESH');materials.append(obj.data.materials[0]);bpy.data.objects.remove(obj,do_unlink=True)
-for label,mat,vertices,indices,_,_ in boiler:
+for label,mat,vertices,indices,_,_ in phone:
  mesh=bpy.data.meshes.new(label);mesh.from_pydata([(v[0],-v[2],v[1]) for v in vertices],[],[indices[i:i+3] for i in range(0,len(indices),3)]);mesh.update();uv=mesh.uv_layers.new(name='ImportedUV')
  for poly in mesh.polygons:
   poly.use_smooth=True
@@ -94,4 +98,4 @@ scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=20;sce
 for name,p,power in [('Key',(-2,-3,3),180),('Fill',(2,-1,2),70)]:
  d=bpy.data.lights.new(name,'AREA');d.energy=power;d.size=2;o=bpy.data.objects.new(name,d);bpy.context.collection.objects.link(o);o.location=p;o.rotation_euler=(Vector((0,0,1.5))-o.location).to_track_quat('-Z','Y').to_euler()
 d=bpy.data.cameras.new('Camera');o=bpy.data.objects.new('Camera',d);bpy.context.collection.objects.link(o);o.location=(.35,-3.5,1.8);o.rotation_euler=(Vector((0,0,1.15))-o.location).to_track_quat('-Z','Y').to_euler();d.lens=55;scene.camera=o
-scene.render.resolution_x=850;scene.render.resolution_y=1000;scene.render.resolution_percentage=100;scene.render.filepath=str(source/'boiler-assembled.png');bpy.ops.render.render(write_still=True)
+scene.render.resolution_x=850;scene.render.resolution_y=1000;scene.render.resolution_percentage=100;scene.render.filepath=str(source/'phone-smile-assembled.png');bpy.ops.render.render(write_still=True)

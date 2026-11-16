@@ -39,7 +39,7 @@ public class HauntedTelephone : MonoBehaviour
         handset=Source(receiver,.35f,.6f);handset.minDistance=1.2f;handset.maxDistance=7;
         apparitionSound=Source(ambushSpot,1,.6f);apparitionSound.minDistance=4;apparitionSound.maxDistance=20;
         GameObject line=new GameObject("Coiled_Telephone_Cord");line.transform.SetParent(transform,false);cord=line.AddComponent<LineRenderer>();cord.sharedMaterial=cordMaterial;cord.positionCount=cable.Length;cord.useWorldSpace=true;cord.startWidth=cord.endWidth=.006f;cord.numCornerVertices=2;cord.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-        clown=PennywiseActor.Create(null,true);if(clown!=null)clown.gameObject.SetActive(false);
+        clown=PennywiseActor.Create(null,false);if(clown!=null)clown.gameObject.SetActive(false);
         nextRing=Time.time+3;
     }
     private static AudioSource Source(Transform parent,float spatial,float volume)

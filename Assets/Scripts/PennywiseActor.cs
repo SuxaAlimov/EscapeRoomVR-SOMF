@@ -69,7 +69,10 @@ public class PennywiseActor : MonoBehaviour
                 {
                     part.transform.SetParent(transform,false);mesh.boneWeights=weights;
                     Matrix4x4[] bind=new Matrix4x4[count];for(int bone=0;bone<count;bone++)bind[bone]=groups[bone].worldToLocalMatrix*transform.localToWorldMatrix;mesh.bindposes=bind;
-                    SkinnedMeshRenderer skin=part.AddComponent<SkinnedMeshRenderer>();skin.sharedMesh=mesh;skin.bones=groups;skin.rootBone=groups[0];skin.quality=SkinQuality.Bone4;skin.localBounds=new Bounds(new Vector3(0,1,0),new Vector3(3,3,3));renderer=skin;
+                    SkinnedMeshRenderer skin=part.AddComponent<SkinnedMeshRenderer>();skin.sharedMesh=mesh;skin.bones=groups;skin.rootBone=groups[0];skin.quality=SkinQuality.Bone4;
+                    // Apparitions can begin behind the camera and cross into view in a few frames.
+                    // Keep the whole costume skinned during that transition, including the open-arm pose.
+                    skin.updateWhenOffscreen=true;skin.localBounds=new Bounds(new Vector3(0,1.1f,0),new Vector3(4,3.2f,3));renderer=skin;
                 }
                 else
                 {
@@ -81,7 +84,13 @@ public class PennywiseActor : MonoBehaviour
             if(reader.BaseStream.Position!=reader.BaseStream.Length)throw new InvalidDataException("Trailing clown data");
         }
         face=new GameObject("Face_Focus").transform;face.SetParent(head,false);face.localPosition=new Vector3(0,.035f,.225f);
-        Light fill=new GameObject("Apparition_Neutral_Fill").AddComponent<Light>();fill.transform.SetParent(head,false);fill.transform.localPosition=new Vector3(0,.25f,.75f);fill.color=new Color(1,.97f,.93f);fill.type=LightType.Point;fill.intensity=roaring?.8f:.16f;fill.range=roaring?2.2f:1.1f;fill.shadows=LightShadows.None;
+        Light fill=new GameObject("Apparition_Neutral_Fill").AddComponent<Light>();fill.transform.SetParent(head,false);fill.transform.localPosition=new Vector3(0,.25f,.75f);fill.color=new Color(1,.97f,.93f);fill.type=LightType.Point;fill.intensity=roaring?.8f:.10f;fill.range=roaring?2.2f:1.1f;fill.shadows=LightShadows.None;
+        if(!roaring)
+        {
+            Light costume=new GameObject("Telephone_Costume_Fill").AddComponent<Light>();
+            costume.transform.SetParent(transform,false);costume.transform.localPosition=new Vector3(0,1.0f,.55f);
+            costume.type=LightType.Point;costume.color=new Color(.85f,.9f,1);costume.intensity=.06f;costume.range=1.8f;costume.shadows=LightShadows.None;
+        }
     }
     public void Pose(float reach,float time)
     {

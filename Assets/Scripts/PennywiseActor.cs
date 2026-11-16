@@ -81,7 +81,7 @@ public class PennywiseActor : MonoBehaviour
             if(reader.BaseStream.Position!=reader.BaseStream.Length)throw new InvalidDataException("Trailing clown data");
         }
         face=new GameObject("Face_Focus").transform;face.SetParent(head,false);face.localPosition=new Vector3(0,.035f,.225f);
-        Light fill=new GameObject("Apparition_Neutral_Fill").AddComponent<Light>();fill.transform.SetParent(head,false);fill.transform.localPosition=new Vector3(0,.25f,.75f);fill.color=new Color(1,.97f,.93f);fill.type=LightType.Point;fill.intensity=.8f;fill.range=2.2f;fill.shadows=LightShadows.None;
+        Light fill=new GameObject("Apparition_Neutral_Fill").AddComponent<Light>();fill.transform.SetParent(head,false);fill.transform.localPosition=new Vector3(0,.25f,.75f);fill.color=new Color(1,.97f,.93f);fill.type=LightType.Point;fill.intensity=roaring?.8f:.16f;fill.range=roaring?2.2f:1.1f;fill.shadows=LightShadows.None;
     }
     public void Pose(float reach,float time)
     {
@@ -93,6 +93,15 @@ public class PennywiseActor : MonoBehaviour
         leftForearm.localRotation=Quaternion.Euler(-20*reach,6*reach,-9*reach);
         rightForearm.localRotation=Quaternion.Euler(-24*reach,-6*reach,9*reach);
         if(leftLeg!=null){leftLeg.localRotation=Quaternion.Euler(-14*reach,0,-3*reach);rightLeg.localRotation=Quaternion.Euler(18*reach,0,3*reach);leftShin.localRotation=Quaternion.Euler(28*reach,0,0);rightShin.localRotation=Quaternion.Euler(20*reach,0,0);}
+    }
+    public void PoseTelephoneLunge(float time)
+    {
+        Pose(1,time);
+        // Hold both shoulders wide open during the fast telephone attack.
+        leftArm.localRotation=Quaternion.Euler(-28,-12,-76);
+        rightArm.localRotation=Quaternion.Euler(-28,12,76);
+        leftForearm.localRotation=Quaternion.Euler(-8,0,-6);
+        rightForearm.localRotation=Quaternion.Euler(-8,0,6);
     }
     private static int Count(BinaryReader reader,int maximum){int n=reader.ReadInt32();if(n<1 || n>maximum)throw new InvalidDataException("Invalid clown count");return n;}
     private static string Name(BinaryReader reader){int n=Count(reader,128);byte[] bytes=reader.ReadBytes(n);if(bytes.Length!=n)throw new EndOfStreamException();return Encoding.UTF8.GetString(bytes);}

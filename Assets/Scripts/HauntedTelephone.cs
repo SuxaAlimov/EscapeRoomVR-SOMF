@@ -30,6 +30,8 @@ public class HauntedTelephone : MonoBehaviour
     private readonly Dictionary<AudioSource,bool> muted=new Dictionary<AudioSource,bool>();
     private readonly Vector3[] cable=new Vector3[97];
     private float nextRing;
+    private const float LungeDuration=.18f;
+    private const float LookBackDuration=.20f;
     private void Start()
     {
         if(receiver==null || receiverCradle==null || ambushSpot==null){Debug.LogError("Telephone: assign receiver, cradle and apparition marker.",this);enabled=false;return;}
@@ -101,33 +103,37 @@ public class HauntedTelephone : MonoBehaviour
         {
             // Physical head tracking stays untouched. Rear positional sound invites the player to turn.
             float waited=0;
-            while(waited<2.4f && Vector3.Dot(view.forward,(clown.Face.position-view.position).normalized)<.55f)
+            while(waited<1.1f && Vector3.Dot(view.forward,(clown.Face.position-view.position).normalized)<.55f)
             {waited+=Time.deltaTime;clown.Pose(.2f,waited);yield return null;}
             // If the player does not look back, come around their right side, never through their eyes.
             if(Vector3.Dot(view.forward,(clown.Face.position-view.position).normalized)<.55f)
             {
                 Vector3 foot=view.position-Vector3.up*1.75f;Vector3 initial=Vector3.ProjectOnPlane(clown.transform.position-foot,Vector3.up).normalized;
                 float angle=Vector3.SignedAngle(initial,Vector3.ProjectOnPlane(view.forward,Vector3.up),Vector3.up);
-                for(float t=0;t<.75f;t+=Time.deltaTime){float a=Mathf.SmoothStep(0,1,t/.75f);clown.transform.position=foot+Quaternion.AngleAxis(angle*a,Vector3.up)*initial*1.6f;FacePlayer();clown.Pose(a,t);yield return null;}
+                for(float t=0;t<.22f;t+=Time.deltaTime){float a=Mathf.Clamp01(t/.22f);clown.transform.position=foot+Quaternion.AngleAxis(angle*a,Vector3.up)*initial*1.6f;FacePlayer();clown.Pose(a,t);yield return null;}
             }
         }
         else
         {
             Quaternion previous=view.rotation;Quaternion target=Quaternion.LookRotation(clown.Face.position-view.position);
-            for(float t=0;t<.48f;t+=Time.deltaTime){view.rotation=Quaternion.Slerp(previous,target,Mathf.SmoothStep(0,1,t/.48f));clown.Pose(t/.48f,t);yield return null;}
+            for(float t=0;t<LookBackDuration;t+=Time.deltaTime){view.rotation=Quaternion.Slerp(previous,target,Mathf.SmoothStep(0,1,t/LookBackDuration));clown.Pose(t/LookBackDuration,t);yield return null;}
+            view.rotation=target;
         }
         Vector3 leap=clown.transform.position;
-        for(float t=0;t<.85f;t+=Time.deltaTime)
+        for(float t=0;t<LungeDuration;t+=Time.deltaTime)
         {
-            float a=Mathf.Clamp01(t/.85f);clown.Pose(a,t);FacePlayer();
+            float a=Mathf.Clamp01(t/LungeDuration);clown.PoseTelephoneLunge(t);FacePlayer();
             Vector3 offset=clown.Face.position-clown.transform.position;
             Vector3 destination=view.position+view.forward*.65f-offset;
-            clown.transform.position=Vector3.Lerp(leap,destination,Mathf.SmoothStep(0,1,a))+Vector3.up*Mathf.Sin(a*Mathf.PI)*.32f;
+            clown.transform.position=Vector3.Lerp(leap,destination,1-Mathf.Pow(1-a,3))+Vector3.up*Mathf.Sin(a*Mathf.PI)*.10f;
             yield return null;
         }
+        // Reach the final pose even when frame time does not divide the short lunge duration.
+        clown.PoseTelephoneLunge(LungeDuration);FacePlayer();
+        clown.transform.position=view.position+view.forward*.65f-(clown.Face.position-clown.transform.position);
         if(input.IsVR)VRComfort.Pulse(.35f,.16f);
         blackout=MakeBlackout();VRHudLayout hud=input.GetComponent<VRHudLayout>();if(hud!=null)hud.Refresh();
-        for(float t=0;t<.3f;t+=Time.deltaTime){if(blackout!=null)blackout.color=new Color(0,0,0,t/.3f);yield return null;}
+        for(float t=0;t<.12f;t+=Time.deltaTime){if(blackout!=null)blackout.color=new Color(0,0,0,t/.12f);yield return null;}
         if(blackout!=null)blackout.color=Color.black;
         clown.gameObject.SetActive(false);receiver.SetParent(transform,false);receiver.localPosition=restPosition;receiver.localRotation=restRotation;
         yield return new WaitForSeconds(1.5f);

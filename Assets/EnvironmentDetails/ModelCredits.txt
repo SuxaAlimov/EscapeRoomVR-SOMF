@@ -1,0 +1,27 @@
+PENNYWISE MODEL SOURCES AND CHANGES
+
+User-supplied Sketchfab downloads:
+- it-chapter-1-pennywise-suit.zip: "IT: Chapter 1, Pennywise Suit" by WalkemDownGray.
+  The download screenshot identifies CC Attribution and requires crediting the creator.
+- it-chapter-2-pennywise-hair.zip: supplied Chapter 2 hair model.
+- it-welcome-to-derry-pennywise-roaring-face.zip: supplied roaring face/head model.
+The latter archives do not contain author/license metadata. They are retained here as
+user-supplied artwork, not represented as CC0 or as original project sculptures.
+Retain the original download pages / COPY CREDITS text with these asset credits.
+
+Modifications: costume reduced from 779006 triangles to 64000, imported UVs preserved,
+textures resized (2K roaring face color, 1K costume/hair and normal/PBR maps), separate
+pieces fitted in metres, neck fitted, skin weights and head/jaw/arm/leg pivots authored
+for the existing telephone and boiler performances. Static source files had no skeleton
+or animations. Runtime native geometry needs neither Blender nor a GLB importer.
+
+PennywiseBoilerGeometry: supplied costume + supplied roaring head + supplied Chapter 2 hair.
+PennywiseGeometry (telephone): supplied costume + previous authored head temporarily.
+The first supplied head archive exceeded the transfer tool's 32 MiB limit and is not
+included in this revision. Replace that temporary head once its GLB is received.
+Previous authored head and fitted neck: project artwork, Tools/Art/build_pennywise.py.
+Import/adaptation source: Tools/Art/import_pennywise_parts.py.
+
+Player hands: original procedural articulated mesh authored for this project,
+Assets/Scripts/VRHandVisual.cs. No controller model or third-party hand mesh used.
+TreeBreak.wav: original procedural wood cracks, creak and foliage impact for this project.

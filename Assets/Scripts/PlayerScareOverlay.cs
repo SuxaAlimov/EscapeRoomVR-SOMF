@@ -13,7 +13,7 @@ public class PlayerScareOverlay : MonoBehaviour
     private bool showing;
     private GameObject visual;
     private PennywiseActor apparition;
-    private void Start(){apparition=PennywiseActor.Create(null);if(apparition!=null){visual=apparition.gameObject;visual.SetActive(false);}}
+    private void Start(){apparition=PennywiseActor.Create(null,true);if(apparition!=null){visual=apparition.gameObject;visual.SetActive(false);}}
     private AudioSource source;
     private void Awake(){graceUntil=0;}
     public bool Play(Transform origin=null)

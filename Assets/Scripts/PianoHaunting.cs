@@ -23,6 +23,7 @@ public class PianoHaunting : MonoBehaviour
     private float[] pressedUntil;
     private int frame;
     private bool played,running,restored;
+    public bool HasPlayed => played;
     private PlayerInteraction input;
     private Transform view;
     private Vector3 viewPosition,ghostPosition;
@@ -57,6 +58,7 @@ public class PianoHaunting : MonoBehaviour
     }
     private void Start()
     {
+        InteractableHint.Attach(gameObject);
         music=gameObject.AddComponent<AudioSource>();music.playOnAwake=false;music.clip=melody;music.spatialBlend=0;music.volume=.55f;music.dopplerLevel=0;
         sobs=gameObject.AddComponent<AudioSource>();sobs.playOnAwake=false;sobs.clip=crying;sobs.loop=false;sobs.spatialBlend=.65f;sobs.minDistance=3;sobs.maxDistance=16;sobs.volume=.32f;sobs.dopplerLevel=0;
         if(keyScore!=null)score=JsonUtility.FromJson<Score>(keyScore.text);

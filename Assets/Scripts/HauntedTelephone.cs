@@ -14,6 +14,7 @@ public class HauntedTelephone : MonoBehaviour
     private LineRenderer cord;
     private PennywiseActor clown;
     private bool used,running;
+    public bool IsUsed => used;
     private Vector3 restPosition;
     private Quaternion restRotation;
     private PlayerInteraction input;
@@ -32,6 +33,7 @@ public class HauntedTelephone : MonoBehaviour
     private void Start()
     {
         if(receiver==null || receiverCradle==null || ambushSpot==null){Debug.LogError("Telephone: assign receiver, cradle and apparition marker.",this);enabled=false;return;}
+        InteractableHint.Attach(gameObject);
         restPosition=receiver.localPosition;restRotation=receiver.localRotation;
         ring=Source(transform,1,.42f);ring.clip=ringSound;ring.minDistance=1;ring.maxDistance=14;ring.rolloffMode=AudioRolloffMode.Linear;
         handset=Source(receiver,.75f,.58f);handset.minDistance=.4f;handset.maxDistance=5;

@@ -114,6 +114,7 @@ Changes: voice trimmed to its first 7 seconds; attack and effect retained in ful
 Natural speed/pitch, mono 22050 Hz PCM, gentle telephone EQ on the voice,
 -20 LUFS / -3 dBTP target masters. No repeated concatenation.
 AntiqueTelephoneRing.wav: original procedural mechanical double-bell ringing for this project.
-PennywiseGeometry.bytes: original articulated 3D sculpture authored for this project,
-inspired by the user-supplied Pennywise reference; not a photograph or ripped film/game mesh.
-Source generator: Tools/Art/build_pennywise.py. Surface mottling is procedurally authored.
+Pennywise models: adapted from the user's supplied Sketchfab 3D downloads plus
+project-authored rigging/neck and the temporary telephone head. See ModelCredits.txt
+for the individual source files, known attribution and detailed modifications.
+TreeBreak.wav: original procedural wood cracks, creak and foliage impact for this project.

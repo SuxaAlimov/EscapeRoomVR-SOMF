@@ -104,3 +104,9 @@ for index,name in enumerate(['Foliage','Bark','BarkNormal','Ground','GroundNorma
  Image.open(io.BytesIO(raw[start:start+view['byteLength']])).save(out/(name+'.png'),optimize=True)
 report={'title':'a forest (3) with a road at night for game','author':'dasy444','source':'https://sketchfab.com/3d-models/a-forest-3-with-a-road-at-night-for-game-61f8c7817fe6457fb26e4814cfc48a3f','license':'CC-BY-4.0','tileSize':76,'heightmap':129,'staticObjects':len(statics),'breakableTrees':len(trees),'topologyCounts':dict(counts),'sourceObjects':len(objects)}
 Path('Tools/Art/supplied_forest_manifest.json').write_text(json.dumps(report,indent=2));print('FOREST_EXPORTED',report,'bytes',(out/'Geometry.bytes').stat().st_size,flush=True)
+
+# Source terrain has an irregular outline: seal its edges before tiling in the game.
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from repair_forest_terrain import repair_cache
+repair_cache(out/'Geometry.bytes',Path('Tools/Art/supplied_forest_manifest.json'))

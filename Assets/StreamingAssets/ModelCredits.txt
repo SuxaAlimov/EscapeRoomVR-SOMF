@@ -59,3 +59,7 @@ central escape lane and car road; terrain smoothed at seams/route; additional so
 trunks for foliage-only conifers; spatial mesh batches, physical tree colliders and
 breakable tree slices; URP materials from original color/normal/alpha textures.
 Original game darkness, rain, lightning, wind-blown leaves and endings retained.
+
+Terrain repair: original irregular ground outline resampled to a rectangular
+65x65 height-field grid (80x76 m per section), interpolated source UVs, sealed
+section/side edges and an extended doorway apron. Vegetation geometry retained.

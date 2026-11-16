@@ -23,7 +23,7 @@ def mesh():
 assert integer()==0x32545346 and integer()==1
 n=integer();assert n==129;heights=floats(n*n).reshape(n,n);assert np.max(np.abs(heights[:,58:71]))<.02
 assert np.max(np.abs(heights[0,:]))<.002 and np.max(np.abs(heights[-1,:]))<.002
-terrain=mesh();assert terrain[0].shape[0]>=2704 and len(terrain[1])==5202
+terrain=mesh();assert terrain[0].shape[0]==65*65 and len(terrain[1])==8192
 # Ground faces must be upward-facing after the Blender-to-Unity axis conversion.
 v,t=terrain;p=v[:,:3];norm=np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]]);assert (norm[:,1]>0).mean()>.999
 static_count=integer();props=[]
@@ -62,9 +62,9 @@ for name in ['Foliage','Bark','Ground']:
   guid=re.search(r'^guid: (\w+)',(root/(texture+'.png.meta')).read_text(),re.M)[1];assert guid in s
  if name=='Foliage':assert '_ALPHATEST_ON' in s and '_AlphaClip: 1' in s and '_Cull: 0' in s
 ending=Path('Assets/Scripts/ForestEnding.cs').read_text();assert 'AddComponent<ImportedForestVisual>().Build()' in ending and 'tree<960' not in ending
-for text in ['new Color(.035f,.055f,.075f)','fogDensity=.025f','new Color(.09f,.12f,.16f)','BuildRain();','BuildRoadAndCar();','dressing.Build(']:assert text in ending
+for text in ['new Color(.022f,.033f,.050f)','fogDensity=.025f','new Color(.065f,.085f,.115f)','BuildRain();','BuildRoadAndCar();','dressing.Build(']:assert text in ending
 assert 'BuildWindLeaves();' in Path('Assets/Scripts/ForestSetDressing.cs').read_text()
 assert 'tree.trunkIndexCount' in Path('Assets/Scripts/ForestBreakableTrees.cs').read_text()
 print('PASS supplied forest: source UVs and finite normalized geometry; upward terrain; seamless/flat escape lane; 273 tree templates / 942 undergrowth objects')
 print('PASS six sections:',len(physical),'physical breakable trees,',prop_count,'undergrowth instances,',len(groups),'tree batches; clear central route and car road; variable slice ranges')
-print('PASS original darkness/fog, rain/wind/road calls; URP albedo/normal metadata and alpha-cut foliage')
+print('PASS balanced night lighting/fog, rain/wind/road calls; URP albedo/normal metadata and alpha-cut foliage')

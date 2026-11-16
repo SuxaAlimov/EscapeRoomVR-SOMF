@@ -53,9 +53,9 @@ public class ForestEnding : MonoBehaviour
         BuildForest();
         if(forestMoon!=null)forestMoon.enabled=true;
         RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
-        RenderSettings.fogColor=new Color(.035f,.055f,.075f);RenderSettings.fogDensity=.025f;
-        RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=new Color(.09f,.12f,.16f);
-        RenderSettings.skybox=null;RenderSettings.reflectionIntensity=.2f;
+        RenderSettings.fogColor=new Color(.022f,.033f,.050f);RenderSettings.fogDensity=.025f;
+        RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=new Color(.065f,.085f,.115f);
+        RenderSettings.skybox=null;RenderSettings.reflectionIntensity=.1f;
         foreach(Camera camera in GetComponentsInChildren<Camera>(true))
         {camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.018f,.025f,.045f);}
     }
@@ -184,7 +184,7 @@ public class ForestEnding : MonoBehaviour
             Transform boundary=Box("Forest_Edge",position,size,stoneMaterial);boundary.GetComponent<Renderer>().enabled=false;
         }
         GameObject moon=new GameObject("Forest_Moonlight");moon.transform.SetParent(forest,false);moon.transform.localRotation=Quaternion.Euler(38,-25,0);
-        Light light=moon.AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(.45f,.65f,1f);light.intensity=.7f;light.shadows=LightShadows.Hard;forestMoon=light;light.enabled=false;
+        Light light=moon.AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(.45f,.65f,1f);light.intensity=.38f;light.shadows=LightShadows.Hard;forestMoon=light;light.enabled=false;
         BuildRoadAndCar();
         ForestSetDressing dressing=GetComponent<ForestSetDressing>();
         if(dressing!=null)dressing.Build(forest,barkMaterial,stoneMaterial,groundMaterial,pineMaterial,Height);

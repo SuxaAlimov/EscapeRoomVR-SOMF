@@ -14,5 +14,8 @@
     "464": 107,
     "16": 596
   },
-  "sourceObjects": 1480
+  "sourceObjects": 1480,
+  "terrainGrid": 65,
+  "terrainWidth": 80,
+  "terrainRectangular": true
 }

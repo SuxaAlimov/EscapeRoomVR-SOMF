@@ -27,7 +27,10 @@ public class ImportedForestVisual : MonoBehaviour
             int start=v.Count;
             for(int i=0;i<data.v.Length;i++)
             {
-                Vector3 p=data.v[i];p.z+=offset;p.y=terrain?p.y*RoadFade(p.z):p.y+deltaY;
+                Vector3 p=data.v[i];
+                // Extend the first edge under the red-door threshold; later sections meet exactly.
+                if(terrain && offset==0 && p.z<.001f)p.z=-1f;
+                p.z+=offset;p.y=terrain?p.y*RoadFade(p.z):p.y+deltaY;
                 v.Add(p);n.Add(data.n[i]);uv.Add(data.uv[i]);
             }
             foreach(int index in data.triangles)triangles.Add(start+index);
@@ -44,7 +47,7 @@ public class ImportedForestVisual : MonoBehaviour
         {
             if(r.ReadInt32()!=0x32545346 || r.ReadInt32()!=1)throw new InvalidDataException("Invalid forest format");
             read.resolution=Count(r,512);read.heights=new float[read.resolution*read.resolution];for(int i=0;i<read.heights.Length;i++)read.heights[i]=r.ReadSingle();
-            read.ground=ReadGeometry(r);read.props=new Prop[Count(r,10000)];
+            read.ground=ReadGeometry(r);ValidateTerrain(read.ground);read.props=new Prop[Count(r,10000)];
             for(int i=0;i<read.props.Length;i++)read.props[i]=new Prop{position=Vector(r),geometry=ReadGeometry(r)};
             read.trees=new TreeData[Count(r,10000)];
             for(int i=0;i<read.trees.Length;i++)read.trees[i]=new TreeData{position=Vector(r),height=r.ReadSingle(),radius=r.ReadSingle(),trunk=ReadGeometry(r),crown=ReadGeometry(r)};
@@ -61,6 +64,26 @@ public class ImportedForestVisual : MonoBehaviour
         for(int i=0;i<vc;i++){data.v[i]=Vector(r);data.n[i]=Vector(r);data.uv[i]=new Vector2(r.ReadSingle(),r.ReadSingle());}
         for(int i=0;i<ic;i++){int index=r.ReadInt32();if(index<0 || index>=vc)throw new InvalidDataException("Invalid forest index");data.triangles[i]=index;}
         return data;
+    }
+    private static void ValidateTerrain(Geometry data)
+    {
+        const int side=65;
+        if(data.v.Length!=side*side || data.triangles.Length!=64*64*6)
+            throw new InvalidDataException("Forest ground must use the sealed 65x65 terrain grid");
+        for(int row=0;row<side;row++)for(int col=0;col<side;col++)
+        {
+            Vector3 p=data.v[row*side+col];
+            if(Mathf.Abs(p.x-(-40+col*80f/64))>.001f || Mathf.Abs(p.z-row*76f/64)>.001f)
+                throw new InvalidDataException("Forest ground has an unsealed section edge");
+        }
+        int index=0;
+        for(int row=0;row<64;row++)for(int col=0;col<64;col++)
+        {
+            int a=row*side+col;
+            if(data.triangles[index++]!=a || data.triangles[index++]!=a+side || data.triangles[index++]!=a+1 ||
+                data.triangles[index++]!=a+1 || data.triangles[index++]!=a+side || data.triangles[index++]!=a+side+1)
+                throw new InvalidDataException("Forest ground has a missing collision triangle");
+        }
     }
     public static void ValidateSource()
     {

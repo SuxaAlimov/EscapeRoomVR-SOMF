@@ -27,7 +27,17 @@ public class TelephoneBuildValidation : IProcessSceneWithReport
             Fail("Assign the full supplied telephone effect, clown attack and bell ring.");
         if(Resources.Load<TextAsset>(PennywiseActor.ResourceName)==null || Resources.Load<TextAsset>(PennywiseActor.BoilerResourceName)==null)Fail("Missing PennywiseGeometry resource.");
         foreach(string name in PennywiseActor.SurfaceNames)
-        {Material surface=Resources.Load<Material>("Pennywise/"+name);if(surface==null || surface.shader==null || !surface.shader.isSupported)Fail("Missing clown material/shader: "+name);}
+        {
+            Material surface=Resources.Load<Material>("Pennywise/"+name);if(surface==null || surface.shader==null || !surface.shader.isSupported)Fail("Missing clown material/shader: "+name);
+            if(name=="ImportedSuit" || name=="ImportedHair" || name=="RoaringFace" || name=="SmilingFace")
+            {
+                Texture2D color=surface.GetTexture("_BaseMap") as Texture2D;
+                if(color==null)Fail("Missing source color texture for "+name);
+                TextureImporter importer=AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(color)) as TextureImporter;
+                if(importer==null || importer.textureType!=TextureImporterType.Default || !importer.sRGBTexture)
+                    Fail("Use Default/sRGB color import settings for "+name);
+            }
+        }
         foreach(string name in new[]{"Skin","Nails","Sleeve"})
             if(Resources.Load<Material>("PlayerHands/"+name)==null)Fail("Missing tracked-hand surface: "+name);
         PlayerScareOverlay boiler=roots.SelectMany(root=>root.GetComponentsInChildren<PlayerScareOverlay>(true)).FirstOrDefault();

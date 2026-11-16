@@ -58,3 +58,19 @@ for p in (root/'Resources/Pennywise').glob('Imported*.png'):
  with p.open('rb') as image:
   header=image.read(24);assert header[:8]==b'\x89PNG\r\n\x1a\n';w,h=struct.unpack('>II',header[16:24]);assert max(w,h)<=2048
 print('PASS imported texture dimension budget')
+
+# Unity 6 color import must retain independent RGBA channels and correct per-map color space.
+for p in (root/'Resources/Pennywise').glob('*.png'):
+ meta=Path(str(p)+'.meta').read_text()
+ assert '  serializedVersion: 13' in meta and '  swizzle: 50462976' in meta,p
+ assert '  textureShape: 1' in meta and not re.search(r'^  sRGBTexture:',meta,re.M),p
+ linear=p.stem.endswith('_Normal') or p.stem.endswith('_MetallicSmooth') or p.stem=='PorcelainPores'
+ assert ('    sRGBTexture: '+('0' if linear else '1')) in meta,p
+ if p.stem.endswith('_MetallicSmooth'):assert '  alphaUsage: 1' in meta,p
+for name in ['ImportedSuit','ImportedHair','RoaringFace','SmilingFace']:
+ p=root/'Resources/Pennywise'/(name+'.mat');s=p.read_text()
+ expected=re.search(r'^guid: (\w+)',Path(str(root/'Resources/Pennywise'/(name+'_Color.png'))+'.meta').read_text(),re.M)[1]
+ actual=re.search(r'- _BaseMap:\n        m_Texture: \{fileID: 2800000, guid: (\w+)',s)[1]
+ assert expected==actual,(name,expected,actual)
+ assert '_BaseColor: {r: 1, g: 1, b: 1, a: 1}' in s,name
+print('PASS full Unity 6 RGBA import, sRGB/linear maps, preserved PBR alpha, source albedo bindings and white material tint')

@@ -17,18 +17,19 @@ public class InteractableHint : MonoBehaviour
     private float nextCheck;
     private bool visible;
     public static void Attach(GameObject target)
-    {if(target.GetComponent<InteractableHint>()==null)target.AddComponent<InteractableHint>();}
+    {if(target.GetComponentInParent<DoorInteract>()!=null || target.GetComponentInParent<RedEscapeDoor>()!=null)return;if(target.GetComponent<InteractableHint>()==null)target.AddComponent<InteractableHint>();}
     private void Start()
     {
+        if(GetComponentInParent<DoorInteract>()!=null || GetComponentInParent<RedEscapeDoor>()!=null){enabled=false;return;}
         surfaces=GetComponentsInChildren<Renderer>();fragment=GetComponent<PaperFragment>();torch=GetComponent<FlashlightPickup>();key=GetComponent<GoldenKeyPickup>();phone=GetComponent<HauntedTelephone>();piano=GetComponent<PianoHaunting>();
         proximityOnly=fragment==null && torch==null && key==null && phone==null && GetComponent<CarKeyPickup>()==null;
-        GameObject lamp=new GameObject("Interaction_Local_Fill");lamp.transform.SetParent(transform,false);hint=lamp.AddComponent<Light>();hint.type=LightType.Point;hint.range=phone!=null?1.0f:.65f;hint.intensity=phone!=null?.65f:.5f;hint.color=fragment!=null || key!=null?new Color(1,.77f,.35f):new Color(.66f,.80f,1);hint.shadows=LightShadows.None;hint.enabled=false;
-        Material material=Resources.Load<Material>("Pennywise/Amber");
+        GameObject lamp=new GameObject("Interaction_Local_Fill");lamp.transform.SetParent(transform,false);hint=lamp.AddComponent<Light>();hint.type=LightType.Point;hint.range=phone!=null?.85f:.55f;hint.intensity=phone!=null?.40f:.32f;hint.color=fragment!=null || key!=null?new Color(1,.77f,.35f):new Color(.66f,.80f,1);hint.shadows=LightShadows.None;hint.enabled=false;
+        Material material=Resources.Load<Material>("InteractionHint");
         if(material!=null)
         {
             GameObject bead=GameObject.CreatePrimitive(PrimitiveType.Sphere);bead.name="Interaction_Glint";bead.transform.SetParent(transform,false);
             Collider shape=bead.GetComponent<Collider>();shape.enabled=false;Destroy(shape);glint=bead.GetComponent<Renderer>();glint.sharedMaterial=material;glint.shadowCastingMode=ShadowCastingMode.Off;glint.receiveShadows=false;glint.enabled=false;
-            Vector3 scale=transform.lossyScale;float diameter=phone!=null?.018f:.012f;bead.transform.localScale=new Vector3(diameter/Mathf.Max(.001f,Mathf.Abs(scale.x)),diameter/Mathf.Max(.001f,Mathf.Abs(scale.y)),diameter/Mathf.Max(.001f,Mathf.Abs(scale.z)));
+            Vector3 scale=transform.lossyScale;float diameter=phone!=null?.010f:.007f;bead.transform.localScale=new Vector3(diameter/Mathf.Max(.001f,Mathf.Abs(scale.x)),diameter/Mathf.Max(.001f,Mathf.Abs(scale.y)),diameter/Mathf.Max(.001f,Mathf.Abs(scale.z)));
         }
     }
     private void LateUpdate()

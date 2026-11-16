@@ -16,10 +16,11 @@ for the existing telephone and boiler performances. Static source files had no s
 or animations. Runtime native geometry needs neither Blender nor a GLB importer.
 
 PennywiseBoilerGeometry: supplied costume + supplied roaring head + supplied Chapter 2 hair.
-PennywiseGeometry (telephone): supplied costume + previous authored head temporarily.
+PennywiseGeometry (telephone): the same supplied costume + roaring head + Chapter 2 hair.
 The first supplied head archive exceeded the transfer tool's 32 MiB limit and is not
-included in this revision. Replace that temporary head once its GLB is received.
-Previous authored head and fitted neck: project artwork, Tools/Art/build_pennywise.py.
+included in this revision. Both encounters use the available supplied roaring head instead;
+no previous authored head is used at runtime.
+Fitted neck: project artwork. The previous authored head is no longer used.
 Import/adaptation source: Tools/Art/import_pennywise_parts.py.
 
 Player hands: original procedural articulated mesh authored for this project,

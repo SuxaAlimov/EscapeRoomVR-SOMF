@@ -14,7 +14,11 @@ public class ForestSpider : MonoBehaviour
     private readonly List<Quaternion> handRest=new List<Quaternion>();
     private readonly List<Material> ownedMaterials=new List<Material>();
     private CharacterController motor;
-    private AudioSource voice;
+    private AudioSource voice,footsteps;
+    private AudioClip[] footfallClips;
+    private int lastStepBucket,stepSample;
+    private bool stepPhaseKnown;
+    private float nextFootfall;
     private AudioClip roar;
     private readonly List<Transform> upper=new List<Transform>(),lower=new List<Transform>(),joints=new List<Transform>();
     private readonly List<Vector3> path=new List<Vector3>();
@@ -68,6 +72,9 @@ public class ForestSpider : MonoBehaviour
         }
         body.localScale=Vector3.one*growth;
         voice=gameObject.AddComponent<AudioSource>();voice.playOnAwake=false;voice.spatialBlend=.9f;voice.minDistance=4;voice.maxDistance=65;voice.volume=.6f;voice.dopplerLevel=0;
+        GameObject feetSound=new GameObject("Giant_Ground_Footfalls");feetSound.transform.SetParent(transform,false);
+        footsteps=feetSound.AddComponent<AudioSource>();footsteps.playOnAwake=false;footsteps.spatialBlend=1;footsteps.rolloffMode=AudioRolloffMode.Linear;footsteps.minDistance=6;footsteps.maxDistance=60;footsteps.volume=.65f;footsteps.dopplerLevel=0;
+        footfallClips=Resources.LoadAll<AudioClip>("GiantFootsteps");
         Physics.SyncTransforms();RefreshNavigation();Animate(0);
     }
     private void AddBlood(Material source)
@@ -122,7 +129,7 @@ public class ForestSpider : MonoBehaviour
         transform.SetPositionAndRotation(car.TransformPoint(new Vector3(-1.8f,0,-10)),car.rotation);
         if(voice!=null && roar!=null){voice.spatialBlend=1;voice.minDistance=6;voice.maxDistance=85;voice.PlayOneShot(roar);}
     }
-    public void StopHunt(bool keepVoice=false){chasing=false;if(voice!=null && !keepVoice)voice.Stop();}
+    public void StopHunt(bool keepVoice=false){chasing=false;if(footsteps!=null)footsteps.Stop();stepPhaseKnown=false;if(voice!=null && !keepVoice)voice.Stop();}
     public void RefreshNavigation()
     {
         for(int z=0;z<Depth;z++)for(int x=0;x<Width;x++)
@@ -210,7 +217,7 @@ public class ForestSpider : MonoBehaviour
             float playerSpeed=PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR?GetSpeedVR():GetSpeedDesktop();
             float speed=Mathf.Max(1,playerSpeed)*(grown?.98f:.88f);
             if(delta.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(delta),1-Mathf.Exp(-Time.deltaTime*4));
-            Vector3 before=transform.position;motor.Move(delta.normalized*speed*Time.deltaTime+Vector3.down*5*Time.deltaTime);float travelled=Vector3.ProjectOnPlane(transform.position-before,Vector3.up).magnitude;walkPhase+=travelled*2.7f;
+            Vector3 before=transform.position;motor.Move(delta.normalized*speed*Time.deltaTime+Vector3.down*5*Time.deltaTime);float travelled=Vector3.ProjectOnPlane(transform.position-before,Vector3.up).magnitude;walkPhase+=travelled*(grown?1.35f:2.7f);
             if(Time.time>=nextCry){if(roar!=null)voice.PlayOneShot(roar,.7f);nextCry=Time.time+UnityEngine.Random.Range(18,28);}
             if(Vector3.ProjectOnPlane(transform.position-target.position,Vector3.up).magnitude<(grown?1.45f:.65f) && CanCatch())Catch();
             Animate(travelled/Mathf.Max(.001f,Time.deltaTime));
@@ -259,6 +266,20 @@ public class ForestSpider : MonoBehaviour
             Segment(upper[i],root,knee,.13f);Segment(lower[i],knee,foot,.10f);joints[i].localPosition=knee;
             hands[i].localPosition=foot;hands[i].localRotation=handRest[i]*Quaternion.Euler(0,Mathf.Sin(phase)*6,0);
         }
+        GroundFootfall(speed);
+    }
+    private void GroundFootfall(float speed)
+    {
+        bool active=chasing && grown && !growing && !dying && !capturing && speed>.15f && footfallClips!=null && footfallClips.Length>0;
+        int bucket=Mathf.FloorToInt((walkPhase-Mathf.PI*.5f)/Mathf.PI);
+        if(!active){stepPhaseKnown=false;if(!chasing && footsteps!=null)footsteps.Stop();return;}
+        if(!stepPhaseKnown){lastStepBucket=bucket;stepPhaseKnown=true;return;}
+        if(bucket==lastStepBucket)return;lastStepBucket=bucket;
+        if(Time.time<nextFootfall)return;nextFootfall=Time.time+.35f;
+        // Diagonal pairs touch down when the existing cosine foot-lift crosses zero.
+        int a=(bucket&1)==0?1:0,b=(bucket&1)==0?2:3;
+        footsteps.transform.position=(hands[a].position+hands[b].position)*.5f;
+        footsteps.PlayOneShot(footfallClips[stepSample%footfallClips.Length]);stepSample++;
     }
     private static void Segment(Transform segment,Vector3 a,Vector3 b,float width)
     {Vector3 delta=b-a;segment.localPosition=(a+b)*.5f;segment.localRotation=Quaternion.FromToRotation(Vector3.up,delta);segment.localScale=new Vector3(width,delta.magnitude*.5f,width);}

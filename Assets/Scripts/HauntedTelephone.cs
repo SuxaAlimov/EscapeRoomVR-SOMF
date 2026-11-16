@@ -36,10 +36,10 @@ public class HauntedTelephone : MonoBehaviour
         InteractableHint.Attach(gameObject);
         restPosition=receiver.localPosition;restRotation=receiver.localRotation;
         ring=Source(transform,1,.42f);ring.clip=ringSound;ring.minDistance=1;ring.maxDistance=14;ring.rolloffMode=AudioRolloffMode.Linear;
-        handset=Source(receiver,.75f,.58f);handset.minDistance=.4f;handset.maxDistance=5;
-        apparitionSound=Source(ambushSpot,1,.6f);apparitionSound.minDistance=.7f;apparitionSound.maxDistance=12;
+        handset=Source(receiver,.35f,.6f);handset.minDistance=1.2f;handset.maxDistance=7;
+        apparitionSound=Source(ambushSpot,1,.6f);apparitionSound.minDistance=4;apparitionSound.maxDistance=20;
         GameObject line=new GameObject("Coiled_Telephone_Cord");line.transform.SetParent(transform,false);cord=line.AddComponent<LineRenderer>();cord.sharedMaterial=cordMaterial;cord.positionCount=cable.Length;cord.useWorldSpace=true;cord.startWidth=cord.endWidth=.006f;cord.numCornerVertices=2;cord.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-        clown=PennywiseActor.Create(null);if(clown!=null)clown.gameObject.SetActive(false);
+        clown=PennywiseActor.Create(null,true);if(clown!=null)clown.gameObject.SetActive(false);
         nextRing=Time.time+3;
     }
     private static AudioSource Source(Transform parent,float spatial,float volume)
@@ -139,7 +139,7 @@ public class HauntedTelephone : MonoBehaviour
     private Quaternion EarRotation()=>view.rotation*Quaternion.Euler(0,0,85);
     private Vector3 InspectPosition()=>view.TransformPoint(new Vector3(.13f,-.20f,.42f));
     private Quaternion InspectRotation()=>view.rotation*Quaternion.Euler(-20,0,-12);
-    private void FacePlayer(){Vector3 direction=Vector3.ProjectOnPlane(view.position-clown.transform.position,Vector3.up);if(direction.sqrMagnitude>.001f)clown.transform.rotation=Quaternion.LookRotation(direction);}
+    private void FacePlayer(){if(apparitionSound!=null)apparitionSound.transform.position=clown.Face.position;Vector3 direction=Vector3.ProjectOnPlane(view.position-clown.transform.position,Vector3.up);if(direction.sqrMagnitude>.001f)clown.transform.rotation=Quaternion.LookRotation(direction);}
     private Image MakeBlackout()
     {
         if(ghost==null || ghost.deathText==null)return null;

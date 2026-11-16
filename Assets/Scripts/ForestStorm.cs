@@ -106,18 +106,9 @@ public class ForestStorm : MonoBehaviour
     {
         Vector3 p=forest.InverseTransformPoint(player.position);
         float z=Mathf.Clamp(p.z+18,20,390);
-        Transform tree=new GameObject("Lightning_Felled_Tree").transform;tree.SetParent(forest,false);tree.localPosition=new Vector3(side*5.8f,.29f,z);effects.Add(tree.gameObject);
-        Transform trunk=Primitive(tree,PrimitiveType.Cylinder,"Splintered_Trunk",new Vector3(0,3.8f,0),new Vector3(.52f,3.8f,.52f),bark);
-        for(int tier=0;tier<4;tier++)
-        {
-            // Uneven branch fans rather than a single solid cone.
-            for(int branch=0;branch<5;branch++)
-            {
-                float a=branch*Mathf.PI*2/5+tier*.6f;
-                Transform b=Primitive(tree,PrimitiveType.Capsule,"Wet_Pine_Branch",new Vector3(Mathf.Cos(a)*.6f,3+tier*.9f,Mathf.Sin(a)*.6f),new Vector3(.22f,1.0f-tier*.13f,.22f),needles);
-                b.localRotation=Quaternion.Euler(Mathf.Sin(a)*58,0,Mathf.Cos(a)*58);
-            }
-        }
+        Transform tree=new GameObject("Lightning_Felled_Tree").transform;tree.SetParent(forest,false);tree.localPosition=new Vector3(side*5.8f,ImportedForestVisual.SampleHeight(side*5.8f,z)+.29f,z);effects.Add(tree.gameObject);
+        ImportedForestVisual imported=forest.GetComponent<ImportedForestVisual>();
+        if(imported!=null)imported.BuildStormTree(tree);
         CapsuleCollider log=tree.gameObject.AddComponent<CapsuleCollider>();log.height=7.6f;log.radius=.29f;log.center=Vector3.up*3.8f;log.enabled=false;
         // A visible warning leaves time to change sides before the trunk lands.
         if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Watch out! Lightning is striking the trees!",4);
@@ -134,11 +125,6 @@ public class ForestStorm : MonoBehaviour
         {tree.localRotation=Quaternion.Slerp(Quaternion.identity,landed,Mathf.Pow(Mathf.Clamp01(t/2.6f),2));yield return null;}
         tree.localRotation=landed;HorrorWorldEffects.Impact(.035f,.7f);log.enabled=true;Physics.SyncTransforms();
         if(Hunter!=null)Hunter.AddFallenLog(tree.position,tree.TransformPoint(Vector3.up*7.6f));
-    }
-    private static Transform Primitive(Transform owner,PrimitiveType type,string name,Vector3 p,Vector3 size,Material material)
-    {
-        GameObject go=GameObject.CreatePrimitive(type);go.name=name;go.transform.SetParent(owner,false);go.transform.localPosition=p;go.transform.localScale=size;go.GetComponent<Renderer>().sharedMaterial=material;
-        Collider c=go.GetComponent<Collider>();c.enabled=false;Destroy(c);return go.transform;
     }
     private void OnDestroy(){foreach(GameObject go in effects)if(go!=null)Destroy(go);}
 }

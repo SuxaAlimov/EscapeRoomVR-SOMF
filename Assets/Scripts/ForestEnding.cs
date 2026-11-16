@@ -18,7 +18,6 @@ public class ForestEnding : MonoBehaviour
     public bool HasStarted { get; private set; }
     private Transform forest;
     private ParticleSystem rain;
-    private readonly List<Mesh> meshes = new List<Mesh>();
     private Material rainMaterial;
     private readonly Vector3 fallbackOrigin = new Vector3(100f, 0f, 0f);
     private Light forestMoon;
@@ -160,9 +159,7 @@ public class ForestEnding : MonoBehaviour
 
     private float Height(float x,float z)
     {
-        float trail=Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.5f,6f,Mathf.Abs(x)));
-        float road=Mathf.SmoothStep(0,1,Mathf.InverseLerp(6f,9f,Mathf.Abs(z-RoadZ)));
-        return (Mathf.PerlinNoise(x*.09f+11,z*.09f+17)*.35f-.1f)*trail*road;
+        return ImportedForestVisual.SampleHeight(x,z);
     }
     private void BuildForest()
     {
@@ -170,35 +167,7 @@ public class ForestEnding : MonoBehaviour
         GameObject root=new GameObject("Rainy_Forest_Ending");forest=root.transform;
         forest.SetPositionAndRotation(outdoorOrigin!=null?outdoorOrigin.position:fallbackOrigin,
             outdoorOrigin!=null?outdoorOrigin.rotation:Quaternion.identity);
-        List<Vector3> ground=new List<Vector3>();List<int> triangles=new List<int>();List<Vector2> uv=new List<Vector2>();
-        const int nx=50,nz=220;
-        for(int z=0;z<=nz;z++)for(int x=0;x<=nx;x++)
-        {float px=-40+x*1.6f,pz=-.15f+z*(432.15f/nz);ground.Add(new Vector3(px,Height(px,pz),pz));uv.Add(new Vector2(x*.5f,z*.5f));}
-        for(int z=0;z<nz;z++)for(int x=0;x<nx;x++)
-        {int a=z*(nx+1)+x;triangles.AddRange(new[]{a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2});}
-        Mesh floor=MakeMesh("Wet_Forest_Ground",ground,triangles,uv,groundMaterial);
-        forest.Find("Wet_Forest_Ground").gameObject.AddComponent<MeshCollider>().sharedMesh=floor;
-        List<Vector3> trunks=new List<Vector3>(),needles=new List<Vector3>();List<int> ti=new List<int>(),ni=new List<int>();List<Vector2> tu=new List<Vector2>(),nu=new List<Vector2>();
-        List<ForestBreakableTrees.Tree> breakable=new List<ForestBreakableTrees.Tree>();
-        System.Random random=new System.Random(9357);
-        for(int tree=0;tree<960;tree++)
-        {
-            float x,z;do{x=(float)random.NextDouble()*76-38;z=(float)random.NextDouble()*420+2;}while(Mathf.Abs(x)<3.6f || Mathf.Abs(z-RoadZ)<6.5f || (Mathf.Abs(x)<6 && z<6));
-            float height=8+(float)random.NextDouble()*6,radius=.19f+(float)random.NextDouble()*.16f;
-            Vector3 p=new Vector3(x,Height(x,z),z);
-            int trunkVertex=trunks.Count,trunkIndex=ti.Count,crownVertex=needles.Count,crownIndex=ni.Count;
-            Cone(trunks,ti,tu,p,radius,height,radius*.3f);
-            for(int tier=0;tier<5;tier++)
-            {
-                Vector3 lean=new Vector3(Mathf.Sin(tree*1.7f+tier)*.28f,0,Mathf.Cos(tree*.9f+tier)*.22f);
-                Cone(needles,ni,nu,p+lean+Vector3.up*(height*(.24f+tier*.12f)),2.5f-tier*.38f,height*(.34f-tier*.025f),0);
-            }
-            GameObject collider=new GameObject("Pine_Trunk_Collider");collider.transform.SetParent(forest,false);collider.transform.localPosition=p;
-            CapsuleCollider capsule=collider.AddComponent<CapsuleCollider>();capsule.radius=radius;capsule.height=height;capsule.center=Vector3.up*height*.5f;
-            breakable.Add(new ForestBreakableTrees.Tree{position=p,height=height,radius=radius,collider=capsule,trunkVertex=trunkVertex,trunkIndex=trunkIndex,crownVertex=crownVertex,crownIndex=crownIndex});
-        }
-        Mesh treeTrunks=MakeMesh("Pine_Trunks",trunks,ti,tu,barkMaterial),treeCrowns=MakeMesh("Pine_Crowns",needles,ni,nu,pineMaterial);
-        forest.gameObject.AddComponent<ForestBreakableTrees>().Configure(breakable,treeTrunks,treeCrowns,barkMaterial,pineMaterial);
+        forest.gameObject.AddComponent<ImportedForestVisual>().Build();
         // Doorway backdrop remains behind the player throughout the cinematic.
         // Preserve a physical doorway instead of covering the exit with a solid wall.
         Box("Maze_Exit_Wall_Left",new Vector3(-3.1f,2,-.5f),new Vector3(4,4,.7f),stoneMaterial);
@@ -224,22 +193,6 @@ public class ForestEnding : MonoBehaviour
     private Transform Box(string name,Vector3 position,Vector3 size,Material material)
     {
         GameObject go=GameObject.CreatePrimitive(PrimitiveType.Cube);go.name=name;go.transform.SetParent(forest,false);go.transform.localPosition=position;go.transform.localScale=size;go.GetComponent<Renderer>().sharedMaterial=material;return go.transform;
-    }
-    private Mesh MakeMesh(string name,List<Vector3> vertices,List<int> triangles,List<Vector2> uv,Material material)
-    {
-        Mesh mesh=new Mesh();if(vertices.Count>65535)mesh.indexFormat=IndexFormat.UInt32;mesh.name=name;mesh.SetVertices(vertices);mesh.SetTriangles(triangles,0);mesh.SetUVs(0,uv);mesh.RecalculateNormals();mesh.RecalculateBounds();meshes.Add(mesh);
-        GameObject go=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(forest,false);go.GetComponent<MeshFilter>().sharedMesh=mesh;go.GetComponent<MeshRenderer>().sharedMaterial=material;return mesh;
-    }
-    private static void Cone(List<Vector3> v,List<int> indices,List<Vector2> uv,Vector3 center,float radius,float height,float top)
-    {
-        int start=v.Count;
-        for(int j=0;j<12;j++)
-        {
-            float a=j*Mathf.PI*2/12;Vector3 radial=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
-            float irregular=1f+Mathf.Sin(center.x*3+center.z+j*2.3f)*.14f;
-            v.Add(center+radial*radius*irregular);v.Add(center+Vector3.up*height+radial*top);uv.Add(new Vector2(j/12f,0));uv.Add(new Vector2(j/12f,2));
-        }
-        for(int j=0;j<12;j++){int a=start+j*2,b=start+((j+1)%12)*2;indices.AddRange(new[]{a,a+1,b,b,a+1,b+1});}
     }
     private void BuildRain()
     {
@@ -483,7 +436,6 @@ public class ForestEnding : MonoBehaviour
     }
     private void OnDestroy()
     {
-        foreach(Mesh mesh in meshes)if(mesh!=null)Destroy(mesh);
         if(rainMaterial!=null)Destroy(rainMaterial);
         if(endBloodSprite!=null)Destroy(endBloodSprite);
         if(forest!=null)Destroy(forest.gameObject);

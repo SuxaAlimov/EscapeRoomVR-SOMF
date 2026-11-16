@@ -35,7 +35,7 @@ public class RedEscapeDoor : MonoBehaviour
                 opened=DoorOpening.AwayFrom(transform,closed,leafCenter,view.position,100f);
                 StartCoroutine(UnlockDoor(quest));
             }
-            else if(quest!=null)quest.ShowMessage("The red door is locked. Find six pieces and collect the golden key.",5f);
+            else if(quest!=null)quest.ShowMessage("The red door is locked. Find "+QuestKeyFlow.TotalFragments+" pieces and collect the golden key.",5f);
         }
         transform.localRotation=Quaternion.Slerp(transform.localRotation,unlocked?opened:closed,Time.deltaTime*2f);
     }

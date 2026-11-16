@@ -29,7 +29,7 @@ Student ID: 220849
 Main Responsibility:
 
 Developing in-game testing scenarios and overseeing quality assurance and documentation.
-- Puzzle Design: Creating puzzles and placing six key fragments across different rooms.
+- Puzzle Design: Creating puzzles and placing ten key fragments across different rooms.
 - Visual Guidance and Logic: Configuring visual hints and designing the logic and progression of testing scenarios.
 - Gameplay Testing: Testing scenarios involving item collection, object interaction, and escape mechanics.
 - VR Testing: Verifying player controls and gameplay behavior in VR after integration.
@@ -45,7 +45,7 @@ Primary Objective: Develop the core gameplay mechanics and integrate all parts o
 
 - Player Setup & Configuration: Creation and setup of the player (Player, PlayerCamera).
 - First-Person Movement & VR Readiness: First-person movement mechanics and setting up controls for VR controllers.
-- Key Fragment System: System for collecting six key fragments and tracking found items.
+- Key Fragment System: System for collecting ten key fragments and tracking found items.
 - Final Red Door: Final red door mechanism that opens upon fulfilling the escape conditions.
 - System Integration: Integration of scripts and assets created by other team members.
 - Quality Assurance: Verification that all game systems function cohesively.

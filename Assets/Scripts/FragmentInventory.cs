@@ -4,18 +4,19 @@ using UnityEngine;
 
 public class FragmentInventory : MonoBehaviour
 {
-    public int requiredFragments = 6;
+    public int requiredFragments = QuestKeyFlow.TotalFragments;
     public event System.Action Completed;
 
     private HashSet<string> collectedFragments =
         new HashSet<string>();
 
-    // Only the six explicitly spawned quest IDs can advance this objective.
+    // Only the explicitly spawned quest IDs can advance this objective.
     // The optional car key belongs to PlayerInventory and is never a fragment.
     public static bool IsQuestFragment(string id)
     {
-        return id=="GoldenPart0" || id=="GoldenPart1" || id=="GoldenPart2"
-            || id=="GoldenPart3" || id=="GoldenPart4" || id=="GoldenPart5";
+        const string prefix="GoldenPart";
+        return id!=null && id.StartsWith(prefix) && int.TryParse(id.Substring(prefix.Length),out int index)
+            && index>=0 && index<QuestKeyFlow.TotalFragments && id==prefix+index;
     }
     public bool AddFragment(string fragmentID)
     {

@@ -11307,7 +11307,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9ed4b43a9cc18f4fac8d10b036226a6, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::FragmentInventory
-  requiredFragments: 6
+  requiredFragments: 10
 --- !u!114 &981598678
 MonoBehaviour:
   m_ObjectHideFlags: 0

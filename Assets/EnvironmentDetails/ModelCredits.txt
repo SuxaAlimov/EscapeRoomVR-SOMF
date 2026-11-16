@@ -44,3 +44,18 @@ vertex cache with atlas UVs/normals and head/four foot anchors, normalized to a
 1.4 m idle height. Source idle/walk/attack/eat/deadelec clips preserved.
 Runtime scale remains 0.5 (juvenile) / 6.4 (grown). Atlas is not replaced by a
 flat color. Tools/Art/import_slendrina_child.py rebuilds the cache using Blender.
+
+
+SUPPLIED FOREST
+"a forest (3) with a road at night for game" by dasy444
+https://sketchfab.com/dasy444
+https://sketchfab.com/3d-models/a-forest-3-with-a-road-at-night-for-game-61f8c7817fe6457fb26e4814cfc48a3f
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Source: user-supplied Sketchfab GLB, with attribution embedded in glTF asset metadata.
+Changes: source tree/undergrowth/terrain meshes and UVs converted to native Unity
+geometry; isolated authoring samples omitted; adapted to six 76 m forest sections,
+central escape lane and car road; terrain smoothed at seams/route; additional solid
+trunks for foliage-only conifers; spatial mesh batches, physical tree colliders and
+breakable tree slices; URP materials from original color/normal/alpha textures.
+Original game darkness, rain, lightning, wind-blown leaves and endings retained.

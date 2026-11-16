@@ -83,13 +83,11 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
         var tracking=rig.xrOrigin.Camera.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
         if(tracking==null || !tracking.enabled)Fail("The XR camera requires an enabled Tracked Pose Driver.");
         QuestKeyFlow quest=rig.GetComponent<QuestKeyFlow>();
-        if(quest==null || quest.wallPoints==null || quest.hidingPoints==null
-            || quest.wallPoints.Where(point=>point!=null).Distinct().Count()<3
-            || quest.hidingPoints.Where(point=>point!=null).Distinct().Count()<6)
-            Fail("Assign at least three distinct wall anchors and six cache anchors for the key quest.");
-        if(quest.fragmentPaintings==null || quest.fragmentPaintings.Where(picture=>picture!=null).Distinct().Count()<2
-            || quest.fragmentPaintings.Any(picture=>picture==null || picture.name=="Painting_Frame"))
-            Fail("Assign at least two fragment paintings outside Room 1.");
+        if(quest==null)Fail("Missing key flow");
+        if(!quest.ValidateFragmentPools(out string keyProblem))Fail(keyProblem);
+        FragmentInventory fragments=quest.GetComponent<FragmentInventory>();
+        if(fragments==null || fragments.requiredFragments!=QuestKeyFlow.TotalFragments)
+            Fail("The main key requires ten fragments");
         QuestAimPointer pointer=rig.GetComponent<QuestAimPointer>();
         ForestEnding ending=rig.GetComponent<ForestEnding>();
         if(pointer==null || pointer.material==null || ending==null || ending.weatherParticleMaterial==null || ending.outdoorOrigin==null)

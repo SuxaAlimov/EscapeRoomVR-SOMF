@@ -1,0 +1,18 @@
+{
+  "title": "a forest (3) with a road at night for game",
+  "author": "dasy444",
+  "source": "https://sketchfab.com/3d-models/a-forest-3-with-a-road-at-night-for-game-61f8c7817fe6457fb26e4814cfc48a3f",
+  "license": "CC-BY-4.0",
+  "tileSize": 76,
+  "heightmap": 129,
+  "staticObjects": 942,
+  "breakableTrees": 273,
+  "topologyCounts": {
+    "112": 197,
+    "96": 239,
+    "174": 76,
+    "464": 107,
+    "16": 596
+  },
+  "sourceObjects": 1480
+}

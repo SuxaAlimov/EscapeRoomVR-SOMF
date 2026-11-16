@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Intact trees remain two batched draws. Only struck trees become animated actors;
-// landed geometry returns to two batches instead of adding hundreds of renderers on Quest.
+// Intact imported trees are batched by spatial chunk. Only struck trees become actors;
+// landed geometry returns to batches. The shared manager caps all falling trees at six.
 public class ForestBreakableTrees : MonoBehaviour
 {
     public class Tree
@@ -13,9 +13,15 @@ public class ForestBreakableTrees : MonoBehaviour
         public float height,radius;
         public CapsuleCollider collider;
         public int trunkVertex,trunkIndex,crownVertex,crownIndex;
+        public int trunkVertexCount=24,trunkIndexCount=72,crownVertexCount=120,crownIndexCount=360;
         public bool broken;
     }
     private List<Tree> trees;
+    private List<ForestBreakableTrees> groups;
+    private ForestBreakableTrees manager;
+    private int ActiveFalling=>manager!=null?manager.falling:falling;
+    public void ConfigureGroups(List<ForestBreakableTrees> children)
+    {groups=children;foreach(ForestBreakableTrees child in children)child.manager=this;}
     private Mesh trunkMesh,crownMesh;
     private Vector3[] trunkVertices,crownVertices,trunkNormals,crownNormals;
     private Vector2[] trunkUv,crownUv;
@@ -45,7 +51,8 @@ public class ForestBreakableTrees : MonoBehaviour
     }
     public void CrushSweep(Vector3 before,Vector3 after,float radius,CharacterController hunter,ForestSpider owner)
     {
-        if(trees==null || falling>=6)return;
+        if(groups!=null){foreach(ForestBreakableTrees group in groups){if(ActiveFalling>=6)break;group.CrushSweep(before,after,radius,hunter,owner);}return;}
+        if(trees==null || ActiveFalling>=6)return;
         Vector3 a=transform.InverseTransformPoint(before),b=transform.InverseTransformPoint(after);a.y=b.y=0;
         Vector3 segment=b-a;float length=segment.sqrMagnitude;int started=0;
         foreach(Tree tree in trees)
@@ -55,12 +62,12 @@ public class ForestBreakableTrees : MonoBehaviour
             if((p-Vector3.Lerp(a,b,along)).sqrMagnitude>(radius+tree.radius)*(radius+tree.radius))continue;
             tree.broken=true;tree.collider.enabled=false;
             // Degenerate just this tree's triangles. Neighbours keep their original vertices and UVs.
-            for(int i=0;i<72;i++)trunkLive[tree.trunkIndex+i]=tree.trunkVertex;
-            for(int i=0;i<360;i++)crownLive[tree.crownIndex+i]=tree.crownVertex;
+            for(int i=0;i<tree.trunkIndexCount;i++)trunkLive[tree.trunkIndex+i]=tree.trunkVertex;
+            for(int i=0;i<tree.crownIndexCount;i++)crownLive[tree.crownIndex+i]=tree.crownVertex;
             dirty=true;owner.TreeBroken(transform.TransformPoint(tree.position));
             Vector3 direction=p-b;if(direction.sqrMagnitude<.01f)direction=segment.sqrMagnitude>.01f?segment:Vector3.right;
             StartCoroutine(Fall(tree,direction.normalized,hunter));
-            if(++started==2 || falling>=6)break;
+            if(++started==2 || ActiveFalling>=6)break;
         }
     }
     private void LateUpdate()
@@ -79,10 +86,10 @@ public class ForestBreakableTrees : MonoBehaviour
     {GameObject go=new GameObject(mesh.name,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(parent,false);go.GetComponent<MeshFilter>().sharedMesh=mesh;go.GetComponent<MeshRenderer>().sharedMaterial=material;return go.transform;}
     private IEnumerator Fall(Tree tree,Vector3 direction,CharacterController hunter)
     {
-        falling++;AddStump(tree);
+        falling++;if(manager!=null)manager.falling++;AddStump(tree);
         Transform pivot=tree.collider.transform;pivot.name="Monster_Splintered_Pine";pivot.gameObject.layer=2;
-        Mesh trunk=Slice("Breaking_Trunk",trunkVertices,trunkNormals,trunkUv,trunkSource,tree.trunkVertex,24,tree.trunkIndex,72,tree.position);
-        Mesh crown=Slice("Falling_Pine_Crown",crownVertices,crownNormals,crownUv,crownSource,tree.crownVertex,120,tree.crownIndex,360,tree.position);
+        Mesh trunk=Slice("Breaking_Trunk",trunkVertices,trunkNormals,trunkUv,trunkSource,tree.trunkVertex,tree.trunkVertexCount,tree.trunkIndex,tree.trunkIndexCount,tree.position);
+        Mesh crown=Slice("Falling_Pine_Crown",crownVertices,crownNormals,crownUv,crownSource,tree.crownVertex,tree.crownVertexCount,tree.crownIndex,tree.crownIndexCount,tree.position);
         Transform t=Part(pivot,trunk,bark),c=Part(pivot,crown,foliage);
         if(snap!=null){AudioSource sound=pivot.gameObject.AddComponent<AudioSource>();sound.playOnAwake=false;sound.spatialBlend=1;sound.minDistance=3;sound.maxDistance=28;sound.volume=.48f;sound.dopplerLevel=0;sound.PlayOneShot(snap);Destroy(sound,snap.length+.15f);}
         HorrorWorldEffects.GroundDebris(pivot.position,bark);
@@ -96,7 +103,7 @@ public class ForestBreakableTrees : MonoBehaviour
         if(PlayerInteraction.CameraTransform!=null && Vector3.Distance(PlayerInteraction.CameraTransform.position,pivot.position)<12)HorrorWorldEffects.Impact(.015f,.12f);
         Append(trunk,pivot,landedTrunks,landedTrunkUv,landedTrunkIndices);Append(crown,pivot,landedCrowns,landedCrownUv,landedCrownIndices);
         landedDirty=true;
-        Destroy(t.gameObject);Destroy(c.gameObject);Destroy(trunk);Destroy(crown);falling--;
+        Destroy(t.gameObject);Destroy(c.gameObject);Destroy(trunk);Destroy(crown);falling--;if(manager!=null)manager.falling--;
     }
     private void AddStump(Tree tree)
     {

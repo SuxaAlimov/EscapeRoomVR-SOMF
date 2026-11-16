@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class HidingSpot : MonoBehaviour
 {
+    private void Start(){InteractableHint.Attach(gameObject);}
     [Header("Hiding Positions")]
     public Transform hidePoint;
     public Transform exitPoint;

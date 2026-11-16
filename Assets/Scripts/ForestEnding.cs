@@ -179,12 +179,14 @@ public class ForestEnding : MonoBehaviour
         Mesh floor=MakeMesh("Wet_Forest_Ground",ground,triangles,uv,groundMaterial);
         forest.Find("Wet_Forest_Ground").gameObject.AddComponent<MeshCollider>().sharedMesh=floor;
         List<Vector3> trunks=new List<Vector3>(),needles=new List<Vector3>();List<int> ti=new List<int>(),ni=new List<int>();List<Vector2> tu=new List<Vector2>(),nu=new List<Vector2>();
+        List<ForestBreakableTrees.Tree> breakable=new List<ForestBreakableTrees.Tree>();
         System.Random random=new System.Random(9357);
         for(int tree=0;tree<960;tree++)
         {
             float x,z;do{x=(float)random.NextDouble()*76-38;z=(float)random.NextDouble()*420+2;}while(Mathf.Abs(x)<3.6f || Mathf.Abs(z-RoadZ)<6.5f || (Mathf.Abs(x)<6 && z<6));
             float height=8+(float)random.NextDouble()*6,radius=.19f+(float)random.NextDouble()*.16f;
             Vector3 p=new Vector3(x,Height(x,z),z);
+            int trunkVertex=trunks.Count,trunkIndex=ti.Count,crownVertex=needles.Count,crownIndex=ni.Count;
             Cone(trunks,ti,tu,p,radius,height,radius*.3f);
             for(int tier=0;tier<5;tier++)
             {
@@ -193,8 +195,10 @@ public class ForestEnding : MonoBehaviour
             }
             GameObject collider=new GameObject("Pine_Trunk_Collider");collider.transform.SetParent(forest,false);collider.transform.localPosition=p;
             CapsuleCollider capsule=collider.AddComponent<CapsuleCollider>();capsule.radius=radius;capsule.height=height;capsule.center=Vector3.up*height*.5f;
+            breakable.Add(new ForestBreakableTrees.Tree{position=p,height=height,radius=radius,collider=capsule,trunkVertex=trunkVertex,trunkIndex=trunkIndex,crownVertex=crownVertex,crownIndex=crownIndex});
         }
-        MakeMesh("Pine_Trunks",trunks,ti,tu,barkMaterial);MakeMesh("Pine_Crowns",needles,ni,nu,pineMaterial);
+        Mesh treeTrunks=MakeMesh("Pine_Trunks",trunks,ti,tu,barkMaterial),treeCrowns=MakeMesh("Pine_Crowns",needles,ni,nu,pineMaterial);
+        forest.gameObject.AddComponent<ForestBreakableTrees>().Configure(breakable,treeTrunks,treeCrowns,barkMaterial,pineMaterial);
         // Doorway backdrop remains behind the player throughout the cinematic.
         // Preserve a physical doorway instead of covering the exit with a solid wall.
         Box("Maze_Exit_Wall_Left",new Vector3(-3.1f,2,-.5f),new Vector3(4,4,.7f),stoneMaterial);

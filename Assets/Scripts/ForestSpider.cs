@@ -21,6 +21,8 @@ public class ForestSpider : MonoBehaviour
     private readonly List<Vector3[]> fallenLogs=new List<Vector3[]>();
     private readonly List<Mesh> ownedMeshes=new List<Mesh>();
     private float born,nextPlan,nextCry,walkPhase,growth=.5f,growthTime;
+    private ForestBreakableTrees breakableTrees;
+    private float nextTreeCrush;
     private bool chasing,grown,growing,mirrorPerformance,dying,capturing;
     private float grabAmount;
     private Transform captureView;
@@ -41,7 +43,7 @@ public class ForestSpider : MonoBehaviour
 
     public void Build(Transform space,Transform victim,GhostChase source,Material shell,Material skin,Material eyes,Material face,AudioClip sound,Action caught)
     {
-        forest=space;target=victim;roar=sound;onCatch=caught;
+        forest=space;breakableTrees=space.GetComponent<ForestBreakableTrees>();target=victim;roar=sound;onCatch=caught;
         transform.SetParent(forest,false);transform.localPosition=new Vector3(0,0,2);
         motor=gameObject.AddComponent<CharacterController>();motor.height=.65f;motor.center=Vector3.up*.325f;motor.radius=.22f;motor.stepOffset=.14f;motor.slopeLimit=45;
         body=new GameObject("Animated_Crawler_Body").transform;body.SetParent(transform,false);
@@ -139,6 +141,15 @@ public class ForestSpider : MonoBehaviour
     }
     public void AddFallenLog(Vector3 a,Vector3 b)
     {fallenLogs.Add(new[]{a,b});RefreshNavigation();}
+    public void TreeBroken(Vector3 world)
+    {
+        // Only refresh the affected cells, never thousands of physics queries per falling tree.
+        int center=Index(world),cx=center%Width,cz=center/Width;
+        for(int z=Mathf.Max(0,cz-2);z<=Mathf.Min(Depth-1,cz+2);z++)
+        for(int x=Mathf.Max(0,cx-2);x<=Mathf.Min(Width-1,cx+2);x++)
+        {int i=z*Width+x;Vector3 p=forest.TransformPoint(new Vector3(-38+x*Cell,1.4f,2+z*Cell));blocked[i]=Physics.CheckSphere(p,1.05f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);}
+        blocked[Index(transform.position)]=false;blocked[Index(target.position)]=false;nextPlan=0;
+    }
     private int Index(Vector3 world)
     {Vector3 p=forest.InverseTransformPoint(world);return Mathf.Clamp(Mathf.RoundToInt((p.z-2)/Cell),0,Depth-1)*Width+Mathf.Clamp(Mathf.RoundToInt((p.x+38)/Cell),0,Width-1);}
     private Vector3 Point(int cell)=>forest.TransformPoint(new Vector3(-38+(cell%Width)*Cell,.05f,2+(cell/Width)*Cell));
@@ -187,6 +198,8 @@ public class ForestSpider : MonoBehaviour
             if(phase>=1)growing=false;
         }
         body.localScale=Vector3.one*growth;
+        if(chasing && grown && growth>2 && Time.time>=nextTreeCrush && breakableTrees!=null)
+        {nextTreeCrush=Time.time+.20f;breakableTrees.CrushSweep(transform.position-transform.forward*.4f,transform.position,Mathf.Min(5.3f,growth*.82f),motor,this);}
         if(growing){walkPhase+=Time.deltaTime*8;Animate(2);return;}
         if(chasing && target!=null && !(PlayerInteraction.Active!=null && PlayerInteraction.Active.IsGameOver))
         {

@@ -19,6 +19,7 @@ public class DoorInteract : MonoBehaviour
 
     void Start()
     {
+        InteractableHint.Attach(gameObject);
         sound = GetComponent<AudioSource>();
         if (sound == null) sound = gameObject.AddComponent<AudioSource>();
         sound.playOnAwake = false;

@@ -25,9 +25,11 @@ public class TelephoneBuildValidation : IProcessSceneWithReport
         if(phone.voiceLine==null || Mathf.Abs(phone.voiceLine.length-7)>0.06f)Fail("The telephone voice must contain its first seven seconds.");
         if(phone.effect==null || phone.effect.length<20 || phone.attack==null || phone.attack.length<2.8f || phone.ringSound==null)
             Fail("Assign the full supplied telephone effect, clown attack and bell ring.");
-        if(Resources.Load<TextAsset>(PennywiseActor.ResourceName)==null)Fail("Missing PennywiseGeometry resource.");
+        if(Resources.Load<TextAsset>(PennywiseActor.ResourceName)==null || Resources.Load<TextAsset>(PennywiseActor.BoilerResourceName)==null)Fail("Missing PennywiseGeometry resource.");
         foreach(string name in PennywiseActor.SurfaceNames)
         {Material surface=Resources.Load<Material>("Pennywise/"+name);if(surface==null || surface.shader==null || !surface.shader.isSupported)Fail("Missing clown material/shader: "+name);}
+        foreach(string name in new[]{"Skin","Nails","Sleeve"})
+            if(Resources.Load<Material>("PlayerHands/"+name)==null)Fail("Missing tracked-hand surface: "+name);
         PlayerScareOverlay boiler=roots.SelectMany(root=>root.GetComponentsInChildren<PlayerScareOverlay>(true)).FirstOrDefault();
         if(boiler==null || boiler.scream!=phone.attack)Fail("The boiler must use the supplied Pennywise attack recording.");
     }

@@ -112,15 +112,8 @@ public class QuestPlayerRig : MonoBehaviour
     private Transform CreateHand(string label)
     {
         GameObject hand = new GameObject(label);
-        GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        visual.name = "Controller marker";
-        visual.transform.SetParent(hand.transform, false);
-        visual.transform.localScale = Vector3.one * 0.04f;
         hand.transform.SetParent(xrOrigin.CameraFloorOffsetObject.transform, false);
-        Collider shape = visual.GetComponent<Collider>();
-        shape.enabled = false;
-        Destroy(shape);
-        visual.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        VRHandVisual.Create(hand.transform,label.StartsWith("Left"));
         hand.SetActive(false);
         return hand.transform;
     }

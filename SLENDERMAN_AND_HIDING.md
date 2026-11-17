@@ -2,7 +2,7 @@
 
 Open the updated `Assets/Escape ROOM BEGINING SLENDRINA.unity` scene with **Escape Room → Open updated game**. Its Assets/Scenes copy is identical. Rebuild the APK to include these changes on Quest.
 
-All 13 hiding places share a world-space eye target. A barrel places the eyes 26 cm above its lid hinge and keeps the lid open while hidden. Wardrobes face their exit, with doors left about 29° ajar for a narrow view of passing Slendrina. Desktop camera height is restored on exit; Quest moves the rig while preserving tracked head motion. Exit markers place the controller on the correct floor. The nursery wardrobe has moved from the bed to the northeast wall, with a clear exit.
+All 13 hiding places share a world-space eye target. A barrel places the eyes 26 cm above its lid hinge and keeps the lid open while hidden. Wardrobes face their exit, with doors left about 29° ajar for a narrow view of passing Slendrina. Desktop camera height is restored on exit; Quest moves the rig while preserving tracked head motion. Exit markers place the controller on the correct floor. Exit requests first fully open the doors, then check clearance; the peeking panels cannot block repeat exits. Clearance respects the controller skin width so normal floor contact does not reject the saved entry position. A genuinely obstructed exit leaves the player hidden with the doors in their peeking pose. The nursery wardrobe has moved from the bed to the northeast wall, with a clear exit.
 
 `SlendermanScare` is attached to Player in both scenes. It preloads the uploaded real mesh: nine surfaces, five original color textures and the author's hand_idle animation/reaching-hand pose. It has no procedural replacement head or body. `SlendermanVisual` reads native cached geometry, so Windows, Mac and Android need no runtime GLB importer. Attribution and source hashes are recorded in ModelCredits and `Tools/Art/slenderman_source.json`.
 
@@ -13,6 +13,7 @@ The full supplied `rrrr.mp3` plays on appearance; the model is visible for 1.25 
 ## Verification
 
 - `python Tools/Validation/check_hiding_and_slenderman.py`: source mesh topology, real animation, textures/material importers, both scene copies, all hiding sightlines at their open/peek hinge poses, exit floor heights, wardrobe/bed separation and scene attachment.
+- `python Tools/Validation/check_repeat_hiding_exit.py`: reproduces the former peeking-door overlap on the actual scene geometry; verifies open-door capsule clearance for all six wardrobes and the grounded controller skin tolerance.
 - `python Tools/Validation/check_upper_floor.py`: upstairs route and stair clearance.
 - `blender -b --python Tools/Art/render_slenderman_preview.py`: renders the actual exported cache to `Docs/Previews/Slenderman.jpg`.
 

@@ -113,18 +113,20 @@ public class PlayerHiding : MonoBehaviour
     public void Exit()
     {
         if (!IsHidden || IsTransitioning) return;
-        if (!TryExit(out Vector3 position, out Quaternion rotation)) return;
+        // Peeking doors can overlap the exit capsule. Open them before testing
+        // clearance, including when the previous exit is also the saved entry.
         IsTransitioning = true;
-        StartCoroutine(ExitRoutine(position, rotation));
+        StartCoroutine(ExitRoutine());
     }
 
-    private IEnumerator ExitRoutine(Vector3 position, Quaternion rotation)
+    private IEnumerator ExitRoutine()
     {
         HidingSpotPresentation doors = CurrentSpot != null
             ? CurrentSpot.GetComponent<HidingSpotPresentation>() : null;
         if (doors != null) yield return doors.Animate(true);
-        // A moving actor could have entered the exit during the door animation.
-        if (!CanStandAt(position, rotation) && !TryExit(out position, out rotation))
+        // Check the real open-door pose, including any actor that moved here
+        // during the animation. Never teleport through a genuinely blocked exit.
+        if (!TryExit(out Vector3 position, out Quaternion rotation))
         {
             if (doors != null) yield return doors.AnimateHidden();
             IsTransitioning = false;
@@ -189,7 +191,8 @@ public class PlayerHiding : MonoBehaviour
         Vector3 center = position + rotation * Vector3.Scale(localCenter, scale);
         Vector3 axis = rotation * Vector3.up * (height * 0.5f - radius);
         // Leave a small tolerance for ordinary floor contact and controller skin.
-        float queryRadius = Mathf.Max(0.001f, radius - 0.02f);
+        float skin = controller.skinWidth * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+        float queryRadius = Mathf.Max(0.001f, radius - Mathf.Max(0.02f, skin + 0.005f));
         foreach (Collider obstacle in Physics.OverlapCapsule(center + axis, center - axis,
             queryRadius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {

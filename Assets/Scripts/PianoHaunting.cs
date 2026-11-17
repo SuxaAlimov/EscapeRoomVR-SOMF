@@ -152,7 +152,7 @@ public class PianoHaunting : MonoBehaviour
         RestoreGhost();
         if(dream==null)dream=gameObject.AddComponent<PianoMemoryDream>();
         ForestPursuit forest=input.GetComponent<ForestPursuit>();ForestEnding weather=input.GetComponent<ForestEnding>();
-        yield return dream.Play(input,ghost.deathText!=null?ghost.deathText.font:null,melody,forest!=null?forest.fireCrackle:null,forest!=null?forest.thunderSound:null,weather!=null?weather.rainSound:null);
+        yield return dream.Play(input,ghost.deathText!=null?ghost.deathText.font:null,forest!=null?forest.fireCrackle:null,forest!=null?forest.thunderSound:null,weather!=null?weather.rainSound:null);
         yield return new WaitForSeconds(.45f);
         if(!input.IsVR){view.localPosition=viewPosition;view.localRotation=viewRotation;}
         for(float t=0;t<1;t+=Time.deltaTime){if(blackout!=null)blackout.color=new Color(0,0,0,1-t);yield return null;}

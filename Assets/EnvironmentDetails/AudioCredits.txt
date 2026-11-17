@@ -124,3 +124,12 @@ GiantFootsteps/GiantFootfall1-3.wav: original procedural low ground impacts,
 wood/soil crunch and resonant rumble authored for the grown forest creature.
 Three distinct noise/resonance takes; no third-party recording or vocal source.
 Mono 22050 Hz PCM, -22 LUFS / -5 dBTP target master. Step timing follows the gait.
+
+DreamMusic.wav: extracted from the owner's supplied video
+AQMzEEROTVj2V3Li7QxhwAmBevDVrDzp6Tqph2ABtlXHMpNycubfuW2kmym7GwX.mp4.
+Excerpt is exactly source 01:04.000-01:37.000 (33 seconds), natural speed/pitch,
+stereo 44100 Hz PCM, 0.08 s fade-in and 0.4 s fade-out. No looping.
+The visible performance watermark reads @VUSALSULEYMANOV; the recording is
+user-supplied, not claimed as an original project composition or CC0.
+This excerpt replaces only the dream underscore; the full in-room piano song
+is unchanged. The source hash and edit points are in Tools/Art/dream_music_source.json.

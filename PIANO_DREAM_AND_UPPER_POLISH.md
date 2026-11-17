@@ -8,16 +8,20 @@ Open the updated game scene. This update adds a 33-second illustrated memory aft
 
 | Time | Memory |
 | --- | --- |
-| 0–4 s | Young Slendrina experiences clairvoyant visions. |
-| 4–8 s | Villagers fear her and call her a witch. |
-| 8–12 s | She marries the tall, handsome man who will become Slenderman. |
-| 12–16 s | Their child is born. |
-| 16–20 s | The family buys a manor. |
-| 20–24 s | Villagers arrive at night and chain the doors shut. |
-| 24–28 s | The mansion burns; the family is trapped inside. |
-| 28–33 s | Slendrina's grief becomes a curse and a vow of revenge. |
+| 0–3 s | Young Slendrina experiences clairvoyant visions. |
+| 3–6 s | Villagers fear her and call her a witch. |
+| 6–9 s | She marries the tall, handsome man who will become Slenderman. |
+| 9–12 s | Their child is born. |
+| 12–15 s | The family buys a manor. |
+| 15–18 s | Villagers arrive at night and chain the doors shut. |
+| 18–21 s | The mansion burns; the family is trapped inside. |
+| 21–25 s | Slendrina vows revenge. |
+| 25–27 s | Painting: the hollow-eyed woman. |
+| 27–29 s | Painting: the haunted manor. |
+| 29–31 s | Painting: the empty cradle. |
+| 31–33 s | Painting: the faceless family. |
 
-Eight original, consistent-character illustrations are under Resources/Dream. The film uses restrained image pans/zooms, crossfades, film grain/vignette, English captions, piano underscoring, rain, fire and thunder. No synthetic narrator was added. Controls and enemy patrol remain suspended throughout, and ambient horror sources stay muted until waking. On interruption, the dream canvas/audio/materials and the original piano state are cleaned up.
+Eight original, consistent-character story illustrations and four letterboxed painting epilogue shots are under Resources/Dream. The film uses restrained image pans/zooms, crossfades, film grain/vignette, English captions, the newly supplied piano performance from source **01:04 to 01:37**, rain, fire and thunder. The in-room minute-long piano recording is unchanged. No synthetic narrator was added. Controls and enemy patrol remain suspended throughout, and ambient horror sources stay muted until waking. On interruption, the dream canvas/audio/materials and the original piano state are cleaned up.
 
 VR uses a binocular world-space cinema screen 2.2 m from the eyes, with an overlay shader for both eyes. It does not force the tracked head to move or rotate. The existing full blackout stays behind the cinema screen; the general HUD layout skips this dedicated canvas.
 
@@ -36,7 +40,7 @@ The ten-part key quota (six downstairs/four upstairs), prior Pennywise lunge and
 
 ## Verification
 
-Offline checks cover the exact 33-second timeline, 12 distinct image textures, stereo shader declarations, recovery/cleanup order, new scene references, furniture floor/ceiling contacts, camera clipping and all upstairs room connections. The standalone preview is exactly 33.000 seconds.
+Offline checks cover the exact 33-second timeline, 16 distinct image textures, stereo shader declarations, recovery/cleanup order, new scene references, furniture floor/ceiling contacts, camera clipping and all upstairs room connections. The standalone preview is exactly 33.000 seconds.
 
 Unity Editor and a Quest headset were not available in the editing environment. In Play mode/on device, test the complete piano → dream → wake-up, flashlight pickup, audio restoration and enemy resumption; inspect the new furniture/art and lean near walls. Rebuild the APK after pulling.
 

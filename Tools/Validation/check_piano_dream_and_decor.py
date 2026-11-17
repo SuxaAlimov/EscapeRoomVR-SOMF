@@ -35,13 +35,18 @@ for kind,b in blocks.values():
  if kind=='20':assert float(re.search(r'near clip plane: (.*)',b)[1])==.025
 # Every image is a real, distinct illustration with a full Unity color importer, not an empty placeholder.
 hashes=set()
-for folder,stem,count in [('Dream','Memory',8),('HorrorPaintings','Portrait',4)]:
+for folder,stem,count in [('Dream','Memory',12),('HorrorPaintings','Portrait',4)]:
  for index in range(count):
   p=root/'Resources'/folder/(stem+(str(index+1).zfill(2) if folder=='Dream' else str(index+1))+'.png');hashes.add(hashlib.sha256(p.read_bytes()).hexdigest())
   image=Image.open(p);assert image.width>=600 and image.height>=450 and max(ImageStat.Stat(image).stddev)>15
   meta=Path(str(p)+'.meta').read_text();assert 'swizzle: 50462976' in meta and 'sRGBTexture: 1' in meta
-assert len(hashes)==12
-film=(root/'Scripts/PianoMemoryDream.cs').read_text();seconds=[int(n) for n in re.search(r'Seconds=\{([^}]+)',film)[1].split(',')];assert len(seconds)==8 and sum(seconds)==33
+assert len(hashes)==16
+film=(root/'Scripts/PianoMemoryDream.cs').read_text();seconds=[int(n) for n in re.search(r'Seconds=\{([^}]+)',film)[1].split(',')];assert len(seconds)==12 and sum(seconds)==33
+assert sum(seconds[:8])==25 and seconds[8:]==[2,2,2,2]
+import wave
+with wave.open(str(root/'Resources/Dream/DreamMusic.wav')) as music:
+ assert music.getnchannels()==2 and music.getframerate()==44100 and music.getnframes()==33*44100
+assert 'Resources.Load<AudioClip>("Dream/DreamMusic"),.25f,false' in film
 assert 'while(playing && canvas!=null)' in film and 'AudioSettings.dspTime-started' in film and 'foreach(Material material in ownedFonts)' in film
 assert 'worldCamera=player.View.GetComponent<Camera>()' in film and 'RenderMode.WorldSpace' in film and 'new Vector3(0,0,2.2f)' in film
 piano=(root/'Scripts/PianoHaunting.cs').read_text();start=piano.index('music.Stop();sobs.Stop();Extinguish();');end=piano.index('private Image MakeBlackout()')
@@ -50,4 +55,4 @@ assert 'if(dream!=null)dream.StopDream()' in piano
 assert 'canvas.name=="Slendrina_Dream_Memory"' in (root/'Scripts/VRHudLayout.cs').read_text()
 shader=(root/'Shaders/DreamFilm.shader').read_text();assert 'UNITY_VERTEX_OUTPUT_STEREO' in shader and 'UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX' in shader and 'ZTest Always' in shader
 print('PASS:',len(new),'new scene documents/references;',paintings,'framed paintings; bed/cache/cradle/basin/ceiling supports meet floor or ceiling; organ stays inside wall')
-print('PASS: .28m upper walls and .025m camera near plane; 12 distinct imported illustrations; exact 33s timeline, stereo shader, cleanup and piano recovery order')
+print('PASS: .28m upper walls and .025m camera near plane; 16 distinct imported illustrations; exact 33s timeline, stereo shader, cleanup and piano recovery order')

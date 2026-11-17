@@ -9,17 +9,21 @@ using UnityEngine.UI;
 public class PianoMemoryDream : MonoBehaviour
 {
     public const float Duration=33f;
-    public const int ShotCount=8;
-    private static readonly float[] Seconds={4,4,4,4,4,4,4,5};
+    public const int ShotCount=12;
+    private static readonly float[] Seconds={3,3,3,3,3,3,3,4,2,2,2,2};
     private static readonly string[] Captions={
-        "Slendrina was young, beautiful... and gifted with second sight.",
-        "The villagers called her a witch. Fear became hatred.",
-        "She married a gentle, towering man. One day, he would be Slenderman.",
+        "Slendrina was beautiful... and gifted with second sight.",
+        "The villagers called her a witch.",
+        "She married the man who would become Slenderman.",
         "Then came a child... and a reason to hope.",
-        "They bought a manor, far from the village's eyes.",
-        "But the villagers came at night. They locked every door.",
-        "They set the house ablaze. No one came to save them.",
-        "In the flames, grief became a curse.\n\"You took everything. I WILL have my revenge.\""
+        "They bought a manor, far from the village.",
+        "One night, the villagers chained every door.",
+        "They set the house ablaze. No one escaped.",
+        "Grief became a curse.\n\"I WILL have my revenge.\"",
+        "Her grief became a haunting.",
+        "The house remembers.",
+        "She still searches for her child.",
+        "No one who enters is safe."
     };
     private Canvas canvas;
     private RawImage current,next;
@@ -36,13 +40,15 @@ public class PianoMemoryDream : MonoBehaviour
         if(Mathf.Abs(total-Duration)>.001f)throw new InvalidOperationException("The piano dream must last 33 seconds");
         for(int i=0;i<ShotCount;i++)if(Resources.Load<Texture2D>("Dream/Memory"+(i+1).ToString("00"))==null)
             throw new InvalidOperationException("Missing dream illustration "+(i+1));
+        AudioClip music=Resources.Load<AudioClip>("Dream/DreamMusic");
+        if(music==null || Mathf.Abs(music.length-Duration)>.05f)throw new InvalidOperationException("Dream music must be the supplied 33-second excerpt");
         if(Resources.Load<Material>("Dream/DreamFilm")==null)throw new InvalidOperationException("Missing stereo dream film material");
     }
-    public IEnumerator Play(PlayerInteraction player,TMP_FontAsset font,AudioClip piano,AudioClip crackle,AudioClip storm,AudioClip rainClip)
+    public IEnumerator Play(PlayerInteraction player,TMP_FontAsset font,AudioClip crackle,AudioClip storm,AudioClip rainClip)
     {
         if(playing)yield break;
         ValidateAssets();playing=true;Build(player,font);
-        memoryMusic=Sound(piano,.20f,true);if(piano!=null)memoryMusic.Play();
+        memoryMusic=Sound(Resources.Load<AudioClip>("Dream/DreamMusic"),.25f,false);memoryMusic.Play();
         fire=Sound(crackle,0,true);thunder=Sound(storm,.22f,false);rain=Sound(rainClip,0,true);if(rainClip!=null)rain.Play();
         double started=AudioSettings.dspTime;int shot=-1;bool burning=false,thundered=false;
         while(playing && canvas!=null)
@@ -54,7 +60,7 @@ public class PianoMemoryDream : MonoBehaviour
             {
                 shot=index;current.texture=Resources.Load<Texture2D>("Dream/Memory"+(index+1).ToString("00"));
                 next.texture=index+1<ShotCount?Resources.Load<Texture2D>("Dream/Memory"+(index+2).ToString("00")):null;
-                subtitle.text=Captions[index];title.text=index<4?"A LIFE BEFORE THE NIGHT":"A MEMORY BURIED IN ASH";
+                subtitle.text=Captions[index];title.text=index<4?"A LIFE BEFORE THE NIGHT":index<8?"A MEMORY BURIED IN ASH":"THE CURSE LIVES ON";
             }
             current.uvRect=Pan(index,phase);next.uvRect=Pan(index+1,0);
             float dissolve=index<ShotCount-1?Mathf.SmoothStep(0,1,Mathf.InverseLerp(Seconds[index]-.50f,Seconds[index],local)):0;
@@ -62,12 +68,12 @@ public class PianoMemoryDream : MonoBehaviour
             subtitle.alpha=Mathf.Clamp01(Mathf.Min(local/.30f,(Seconds[index]-local)/.25f));
             title.alpha=Mathf.Clamp01(local/.5f)*.65f;
             float black=Mathf.Max(1-Mathf.Clamp01(elapsed/.7f),Mathf.Clamp01((elapsed-(Duration-.65f))/.65f));fade.color=new Color(0,0,0,black);
-            dust.Fire=index>=6;dust.Rain=index<2 || index>=5;dust.Strength=index>=6?.55f:.22f;
+            dust.Fire=index==6 || index==7;dust.Rain=index<2 || index>=5;dust.Strength=(index==6 || index==7)?.55f:.22f;
             rain.volume=(index>=5?.08f:index<2?.04f:0)*(1-black);
-            memoryMusic.volume=Mathf.Lerp(.20f,.10f,Mathf.Clamp01((elapsed-23)/8))*(1-black);
-            if(elapsed>=24 && !burning){burning=true;if(crackle!=null)fire.Play();}
+            memoryMusic.volume=Mathf.Lerp(.25f,.22f,Mathf.Clamp01((elapsed-18)/12))*(1-black);
+            if(elapsed>=18 && !burning){burning=true;if(crackle!=null)fire.Play();}
             fire.volume=burning?.13f*(1-black):0;
-            if(elapsed>=25 && !thundered){thundered=true;if(storm!=null)thunder.Play();}
+            if(elapsed>=19 && !thundered){thundered=true;if(storm!=null)thunder.Play();}
             yield return null;
         }
         playing=false;Cleanup();

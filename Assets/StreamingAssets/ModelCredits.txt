@@ -64,3 +64,17 @@ Original game darkness, rain, lightning, wind-blown leaves and endings retained.
 Terrain repair: original irregular ground outline resampled to a rectangular
 65x65 height-field grid (80x76 m per section), interpolated source UVs, sealed
 section/side edges and an extended doorway apron. Vegetation geometry retained.
+
+
+SLENDERMAN (USER-SUPPLIED MODEL)
+"slenderman" by Zeal (https://sketchfab.com/zeals)
+https://sketchfab.com/3d-models/slenderman-d7e824cab015406f9cba6bf75471c6f1
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Source: both uploaded GLBs identify the same model, author and license in their
+embedded asset metadata. The smaller slenderman (1).glb is used.
+Changes: original nine surfaces, UVs and five color textures converted to native
+Unity cached geometry/materials. Original hand_idle animation and reaching-hand
+pose retained; normalized to 2.6 m and oriented for the in-game apparition.
+Import source: Tools/Art/import_slenderman.py; provenance: slenderman_source.json.
+Appearance sound: rrrr.mp3 supplied by the project owner, copied without editing.

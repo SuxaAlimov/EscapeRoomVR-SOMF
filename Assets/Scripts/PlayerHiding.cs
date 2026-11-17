@@ -10,6 +10,7 @@ public class PlayerHiding : MonoBehaviour
 
     private Vector3 originalPosition;
     private Quaternion originalRotation;
+    private Vector3 originalViewLocalPosition;
     private CharacterController controller;
     private FirstPersonController movement;
     private Transform view;
@@ -72,6 +73,7 @@ public class PlayerHiding : MonoBehaviour
         if (spot == null || IsHidden || IsTransitioning || spot.hidePoint == null) return;
         originalPosition = transform.position;
         originalRotation = transform.rotation;
+        if(view!=null)originalViewLocalPosition=view.localPosition;
         controllerWasEnabled = controller.enabled;
         controller.enabled = false;
         CurrentSpot = spot;
@@ -91,11 +93,20 @@ public class PlayerHiding : MonoBehaviour
             controller.enabled = controllerWasEnabled;
             yield break;
         }
-        transform.SetPositionAndRotation(spot.hidePoint.position, spot.hidePoint.rotation);
-        if (questRig != null) questRig.AlignHiddenView(spot.hidePoint.position + Vector3.up * 0.7f);
+        transform.SetPositionAndRotation(spot.hidePoint.position, spot.HiddenFacing);
+        if (questRig != null && questRig.IsVR)
+        {
+            questRig.AlignHiddenView(spot.HiddenEyePosition);
+            questRig.AlignExitFacing(spot.HiddenFacing*Vector3.forward);
+        }
+        else if(view!=null)
+        {
+            view.position=spot.HiddenEyePosition;
+            if(movement!=null)movement.ResetLookPitch();
+        }
         Physics.SyncTransforms();
         IsHidden = true;
-        if (doors != null) yield return doors.Animate(false);
+        if (doors != null) yield return doors.AnimateHidden();
         IsTransitioning = false;
     }
 
@@ -115,11 +126,12 @@ public class PlayerHiding : MonoBehaviour
         // A moving actor could have entered the exit during the door animation.
         if (!CanStandAt(position, rotation) && !TryExit(out position, out rotation))
         {
-            if (doors != null) yield return doors.Animate(false);
+            if (doors != null) yield return doors.AnimateHidden();
             IsTransitioning = false;
             yield break;
         }
         transform.SetPositionAndRotation(position, rotation);
+        if(view!=null && (questRig==null || !questRig.IsVR))view.localPosition=originalViewLocalPosition;
         if (questRig != null)
         {
             questRig.RestoreStandingView();

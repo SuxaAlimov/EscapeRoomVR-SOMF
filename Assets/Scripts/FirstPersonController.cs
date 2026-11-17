@@ -87,6 +87,12 @@ public class FirstPersonController : MonoBehaviour
         HandleCursor();
     }
 
+    public void ResetLookPitch()
+    {
+        cameraPitch=0f;
+        if(playerCamera!=null)playerCamera.localRotation=Quaternion.identity;
+    }
+
     public void ResetVerticalVelocity()
     {
         verticalVelocity = 0f;

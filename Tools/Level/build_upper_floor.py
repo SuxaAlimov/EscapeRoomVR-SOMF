@@ -235,7 +235,7 @@ for name,p,yaw in [('Painting_UpperGallery',(6,Y+1.75,-53.25),180),('Painting_Up
  component=next(i for i in re.findall(r'component: \{fileID: (\d+)',body(go)) if blocks[i][0]=='114' and script_guid('FallingPicture') in body(i));paintingRefs.append(component)
 append_array(quest,'fragmentPaintings',paintingRefs)
 # Hiding places retain their real opening/closing presentation and exit facing markers.
-for templateGo,name,p in [('1799910651','Wardrobe_UpperNursery',(-7,Y+1.11,-51.5)),('1799910651','Wardrobe_UpperTailor',(23,Y+1.11,-15.3)),('1789617589','Barrel_UpperArchive',(-13,Y+.468,-31.9))]:
+for templateGo,name,p in [('1799910651','Wardrobe_UpperNursery',(-1.2,Y+1.11,-44.65)),('1799910651','Wardrobe_UpperTailor',(23,Y+1.11,-15.3)),('1789617589','Barrel_UpperArchive',(-13,Y+.468,-31.9))]:
  go,t,_=clone(templateGo,name,p);parent(t,props)
 ghost=next(i for i,(k,_,b) in blocks.items() if k=='114' and 'guid: '+script_guid('GhostChase') in b)
 append_array(ghost,'patrolPoints',roomMarkers);append_array(ghost,'spawnPoints',roomMarkers)

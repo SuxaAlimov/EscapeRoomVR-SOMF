@@ -34,17 +34,21 @@ public class PlayerScareOverlay : MonoBehaviour
         if(source==null){source=gameObject.AddComponent<AudioSource>();source.playOnAwake=false;source.spatialBlend=0;source.volume=.6f;source.dopplerLevel=0;}
         if(scream!=null)source.PlayOneShot(scream);
         creature.Pose(1,0);Vector3 faceOffset=creature.Face.position-visual.transform.position;
-        for(float t=0;t<.9f;t+=Time.deltaTime)
+        // A readable half-second leap: sharper than the old 0.9s approach.
+        const float jumpSeconds=.5f;
+        for(float t=0;t<jumpSeconds;t+=Time.deltaTime)
         {
-            float phase=Mathf.Clamp01(t/.9f);Vector3 target=view.position+view.forward*.65f-faceOffset;
+            float phase=Mathf.Clamp01(t/jumpSeconds);Vector3 target=view.position+view.forward*.65f-faceOffset;
             visual.transform.position=Vector3.Lerp(start,target,Mathf.SmoothStep(0,1,phase))+Vector3.up*Mathf.Sin(phase*Mathf.PI)*.9f;
             creature.Pose(phase,t);yield return null;
         }
+        visual.transform.position=view.position+view.forward*.65f-faceOffset;
+        creature.Pose(1,jumpSeconds);
         if(PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR)VRComfort.Pulse(.32f,.12f);
         Vector3 close=visual.transform.position;
-        for(float t=0;t<.3f;t+=Time.deltaTime){creature.Pose(1,t+.9f);yield return null;}
+        for(float t=0;t<.3f;t+=Time.deltaTime){creature.Pose(1,t+jumpSeconds);yield return null;}
         for(float t=0;t<.35f;t+=Time.deltaTime)
-        {float phase=t/.35f;visual.transform.position=close+view.right*phase*1.4f-Vector3.up*phase*.3f;creature.Pose(1-phase,t+1.2f);yield return null;}
+        {float phase=t/.35f;visual.transform.position=close+view.right*phase*1.4f-Vector3.up*phase*.3f;creature.Pose(1-phase,t+jumpSeconds+.3f);yield return null;}
         visual.SetActive(false);showing=false;
     }
     private void OnDisable(){StopAllCoroutines();if(visual!=null)visual.SetActive(false);if(source!=null)source.Stop();showing=false;}

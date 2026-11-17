@@ -1,4 +1,4 @@
-"""Bake the supplied FBX's original animation to a compact cross-platform vertex cache.
+"""Bake the supplied FBX's animation with restrained idle/walk poses to a compact cross-platform vertex cache.
 CHILD_SOURCE_DIR must contain the extracted FBX/PNG files. No Blender or FBX importer needed at runtime.
 The supplied FBX has nested unit scales; evaluating its modifier stack preserves the source animation.
 """
@@ -20,11 +20,30 @@ def influence(v,name):
  return next((g.weight for g in v.groups if g.group==group_indices.get(name,-999)),0)
 weights=[[influence(v,label) for v in body.data.vertices] for label in labels]
 headweights=weights[0]
+rest_pose={}
 def evaluate(action,frame):
- arm.animation_data.action=action;scene.frame_set(int(frame),subframe=frame-int(frame));bpy.context.view_layer.update();dep=bpy.context.evaluated_depsgraph_get();o=body.evaluated_get(dep);mesh=o.to_mesh();matrix=o.matrix_world.copy();normal=matrix.to_3x3().inverted().transposed()
+ arm.animation_data.action=action;scene.frame_set(int(frame),subframe=frame-int(frame));bpy.context.view_layer.update()
+ # The source look-around and crawl have metres of lateral head/limb swing after scaling.
+ # Keep the reference body pose and retain only bounded rotations on the real limb bones.
+ if rest_pose and any('|'+name+'|' in action.name for name in ('idle','walk')):
+  moving='|walk|' in action.name
+  animated={b.name:b.matrix_basis.copy() for b in arm.pose.bones}
+  arm.animation_data.action=None
+  limits={'UpperArm':3,'Forearm':5,'Hand':2,'Thigh':3,'Calf':5,'Foot':2}
+  for bone in arm.pose.bones:
+   baseline=rest_pose[bone.name];bone.matrix_basis=baseline.copy()
+   limit=next((angle for label,angle in limits.items() if bone.name.endswith(' '+label)),0) if moving else 0
+   if limit:
+    initial=baseline.to_quaternion();desired=animated[bone.name].to_quaternion()
+    angle=initial.rotation_difference(desired).angle
+    rotation=initial.slerp(desired,min(1,math.radians(limit)/max(.00001,angle)))
+    bone.rotation_mode='QUATERNION';bone.rotation_quaternion=rotation
+  bpy.context.view_layer.update()
+ dep=bpy.context.evaluated_depsgraph_get();o=body.evaluated_get(dep);mesh=o.to_mesh();matrix=o.matrix_world.copy();normal=matrix.to_3x3().inverted().transposed()
  p=[matrix@v.co for v in mesh.vertices];n=[(normal@v.normal).normalized() for v in mesh.vertices]
  result=(p,n,mesh.copy());o.to_mesh_clear();return result
 idle=next(a for a in bpy.data.actions if '|idle|' in a.name);p,n,mesh=evaluate(idle,idle.frame_range[0]);low=min(v.z for v in p);high=max(v.z for v in p);scale=1.4/(high-low)
+rest_pose={bone.name:bone.matrix_basis.copy() for bone in arm.pose.bones}
 # Stable UV seam split topology. Evaluated mesh indices remain constant across all source clips.
 mesh.calc_loop_triangles();uv=mesh.uv_layers.active;lookup={};mapping=[];tex=[];indices=[]
 for tri in mesh.loop_triangles:

@@ -259,3 +259,7 @@ scene.write_text(s);Path('Assets/Scenes/Escape ROOM BEGINING SLENDRINA.unity').w
 manifest={'floorY':Y,'rooms':[{'number':n,'name':name,'center':p,'size':size,'rect':roomRects[n],'portals':portals[n]} for n,name,p,size in rooms], 'corridors':paths,'corridorRects':rectGroups,'furnitureColliders':collisions,'stair':{'from':(6,0,-61),'to':(18,Y,-61),'width':2.25,'headroom':3.1},'upperRoot':root,'newBlocks':len(blocks)-len(parts)}
 Path('Tools/Level/upper_floor_layout.json').write_text(json.dumps(manifest,indent=2))
 print('UPPER FLOOR:',len(rooms),'rooms,',len(paths),'corridors,',len(blocks)-len(parts),'new serialized documents')
+
+# An inactive old end cap can survive in an editor session; remove it from the authored scene too.
+import subprocess,sys
+subprocess.run([sys.executable,str(Path(__file__).with_name('remove_stair_entry_wall.py'))],check=True)

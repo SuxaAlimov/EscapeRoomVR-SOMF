@@ -41,7 +41,8 @@ Nested source: SlendrinaChildAnimated_Atlas (merge).fbx and its painted atlas,
 normal and glow textures. The separate seasonal Santa hat is omitted.
 Modifications: evaluated original body/skeleton animation baked to a native Unity
 vertex cache with atlas UVs/normals and head/four foot anchors, normalized to a
-1.4 m idle height. Source idle/walk/attack/eat/deadelec clips preserved.
+1.4 m idle height. Idle/walk torso stabilized with bounded source limb rotations; original
+attack/eat/deadelec clips preserved.
 Runtime scale remains 0.5 (juvenile) / 6.4 (grown). Atlas is not replaced by a
 flat color. Tools/Art/import_slendrina_child.py rebuilds the cache using Blender.
 

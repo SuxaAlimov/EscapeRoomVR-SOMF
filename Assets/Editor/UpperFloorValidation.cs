@@ -29,7 +29,7 @@ public class UpperFloorValidation : IProcessSceneWithReport
             upper.Count(t=>Regex.IsMatch(t.name,@"^Upper_Corridor_\d+$"))!=11)
             throw new BuildFailedException("Second floor must contain nine rooms and eleven corridors");
         Transform opening=all.FirstOrDefault(t=>t.name=="Wall_Right_Back_Room6 (1)");
-        if(opening==null || opening.gameObject.activeSelf)throw new BuildFailedException("Library stair opening is blocked");
+        if(opening!=null)throw new BuildFailedException("Remove the obsolete Long_Corridor_2 end cap from the updated scene");
         if(!upper.Any(t=>t.name=="Stair_Smooth_Collision_Ramp" && t.GetComponent<Collider>()!=null))
             throw new BuildFailedException("Second floor stairs have no smooth collision ramp");
         if(upper.Count(t=>t.GetComponent<DoorInteract>()!=null)!=9)

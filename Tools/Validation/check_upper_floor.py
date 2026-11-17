@@ -64,7 +64,7 @@ while queue:
   p=(x+d[0],z+d[1])
   if p in walk and p not in seen:seen.add(p);queue.append(p)
 for room in layout['rooms']:assert cell(room['center']) in seen,('Unreachable room',room['number'],room['name'])
-assert 'm_IsActive: 0\n' in blocks['1581819239'][2]
+assert '1581819239' not in blocks, 'Obsolete stair-entry cap is still serialized'
 # Actual landing opening: no wall at the top of the ramp, and the slope is within both motor/agent limits.
 assert math.degrees(math.atan2(4.2,12))<25
 for a,b,c,d,n in obstacles:assert not (a<18.2<c and b<-61<d and n=='Upper_Corridor_Wall'),'Top stair mouth blocked'

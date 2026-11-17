@@ -20,6 +20,7 @@ public class ForestSpider : MonoBehaviour
     private float nextFootfall;
     private AudioClip roar;
     private readonly List<Vector3> path=new List<Vector3>();
+    private readonly RaycastHit[] routeHits=new RaycastHit[32];
     private readonly List<Vector3[]> fallenLogs=new List<Vector3[]>();
     private float born,nextPlan,nextCry,walkPhase,growth=.5f,growthTime;
     private ForestBreakableTrees breakableTrees;
@@ -146,18 +147,43 @@ public class ForestSpider : MonoBehaviour
         if(chasing && target!=null && !(PlayerInteraction.Active!=null && PlayerInteraction.Active.IsGameOver))
         {
             if(Time.time-born<8){Animate(0);return;}
-            if(Time.time>=nextPlan){Plan();nextPlan=Time.time+.9f;}
-            Vector3 destination=path.Count>0?path[0]:target.position;Vector3 delta=Vector3.ProjectOnPlane(destination-transform.position,Vector3.up);
-            if(delta.magnitude<.55f && path.Count>0){path.RemoveAt(0);destination=path.Count>0?path[0]:target.position;delta=Vector3.ProjectOnPlane(destination-transform.position,Vector3.up);}
+            bool direct=ClearRoute(target.position);
+            if(!direct && Time.time>=nextPlan)
+            {
+                Plan();nextPlan=Time.time+.9f;
+                // Skip visible grid corners instead of swaying between adjacent cells.
+                for(int i=Mathf.Min(path.Count-1,5);i>0;i--)
+                    if(ClearRoute(path[i])){path.RemoveRange(0,i);break;}
+            }
+            Vector3 destination=!direct && path.Count>0?path[0]:target.position;Vector3 delta=Vector3.ProjectOnPlane(destination-transform.position,Vector3.up);
+            if(!direct && delta.magnitude<.55f && path.Count>0){path.RemoveAt(0);destination=path.Count>0?path[0]:target.position;delta=Vector3.ProjectOnPlane(destination-transform.position,Vector3.up);}
             float playerSpeed=PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR?GetSpeedVR():GetSpeedDesktop();
             float speed=Mathf.Max(1,playerSpeed)*(grown?.98f:.88f);
-            if(delta.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(delta),1-Mathf.Exp(-Time.deltaTime*4));
+            if(delta.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(delta),1-Mathf.Exp(-Time.deltaTime*6));
             Vector3 before=transform.position;motor.Move(delta.normalized*speed*Time.deltaTime+Vector3.down*5*Time.deltaTime);float travelled=Vector3.ProjectOnPlane(transform.position-before,Vector3.up).magnitude;walkPhase+=travelled*(grown?1.35f:2.7f);
             if(Time.time>=nextCry){if(roar!=null)voice.PlayOneShot(roar,.7f);nextCry=Time.time+UnityEngine.Random.Range(18,28);}
-            if(Vector3.ProjectOnPlane(transform.position-target.position,Vector3.up).magnitude<(grown?1.45f:.65f) && CanCatch())Catch();
+            // The supplied head extends ahead of the root: stop at contact, before the torso walks over the player.
+            Vector3 contact=head!=null?head.position:transform.position;
+            if(Vector3.ProjectOnPlane(contact-target.position,Vector3.up).magnitude<(grown?1.45f:.65f) && CanCatch())Catch();
             Animate(travelled/Mathf.Max(.001f,Time.deltaTime));
         }
         else Animate(0);
+    }
+    private bool ClearRoute(Vector3 destination)
+    {
+        Vector3 start=transform.position+Vector3.up*motor.center.y;
+        Vector3 delta=Vector3.ProjectOnPlane(destination-transform.position,Vector3.up);
+        if(delta.sqrMagnitude<.01f)return true;
+        int count=Physics.SphereCastNonAlloc(start,motor.radius+.04f,delta.normalized,routeHits,delta.magnitude,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        if(count==routeHits.Length)return false;
+        for(int i=0;i<count;i++)
+        {
+            Collider hit=routeHits[i].collider;Transform actor=hit.transform;
+            if(actor==transform || actor.IsChildOf(transform) || actor==target || actor.IsChildOf(target))continue;
+            if(Physics.GetIgnoreCollision(motor,hit))continue;
+            return false;
+        }
+        return true;
     }
     private bool CanCatch()
     {
@@ -177,7 +203,7 @@ public class ForestSpider : MonoBehaviour
     private void Catch(){if(!chasing)return;chasing=false;if(roar!=null)voice.PlayOneShot(roar);onCatch?.Invoke();}
     private void Animate(float speed)
     {
-        body.localPosition=Vector3.up*(Mathf.Sin(walkPhase*2)*.012f);
+        body.localPosition=Vector3.zero;
         if(importedChild!=null)
         {
             string clip=dying?"deadelec":capturing?captureClip:(growing || mirrorPerformance)?"attack":speed>.1f?"walk":"idle";

@@ -86,7 +86,7 @@ public class QuestPlayerRig : MonoBehaviour
         xrOrigin.transform.localRotation = Quaternion.identity;
         xrOrigin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Floor;
         xrOrigin.CameraYOffset = 1.7f; // Used only when floor tracking is unavailable.
-        xrOrigin.Camera.nearClipPlane=.05f;
+        xrOrigin.Camera.nearClipPlane=.025f;
         xrOrigin.Camera.farClipPlane=100f;
         xrOrigin.Camera.allowHDR=false;
         xrOrigin.Camera.allowMSAA=true;

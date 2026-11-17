@@ -1,0 +1,13 @@
+DREAM AND ANTIQUE PAINTING ARTWORK
+
+Eight cinematic memory illustrations and four fictional antique oil paintings
+were generated for this project from the owner's story on 2026-11-17.
+Character continuity, shot selection, texture preparation, timing, English
+captions, transitions and Unity PC/Quest presentation were adapted for the game.
+
+This is the project owner's requested prehistory of Slendrina and Slenderman,
+shown as a dream after the piano encounter. Character references belong to
+their respective creators. No external photographs were used as wall paintings.
+
+Music: the existing owner-provided piano recording, with the project's existing
+rain/fire/thunder effects; retain the separate AudioCredits.txt information.

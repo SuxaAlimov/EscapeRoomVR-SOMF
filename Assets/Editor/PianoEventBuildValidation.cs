@@ -23,6 +23,7 @@ public class PianoEventBuildValidation : IProcessSceneWithReport
     }
     private static void Check(Scene scene)
     {
+        PianoMemoryDream.ValidateAssets();
         var roots=scene.GetRootGameObjects();
         var pianos=roots.SelectMany(root=>root.GetComponentsInChildren<PianoHaunting>(true)).ToArray();
         if(pianos.Length!=1)Fail("Expected one haunted piano in LivingRoom.");

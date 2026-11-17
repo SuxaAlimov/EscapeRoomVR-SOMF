@@ -24,7 +24,7 @@ public class VRHudLayout : MonoBehaviour
         if(ghost==null)ghost=FindFirstObjectByType<GhostChase>();
         foreach(Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include,FindObjectsSortMode.None))
         {
-            if(canvas.name=="VR_Comfort_Mask")continue;
+            if(canvas.name=="VR_Comfort_Mask" || canvas.name=="Slendrina_Dream_Memory")continue;
             bool menu=canvas.name=="Slendrina_Game_Menu";
             if(!menu && canvas.rootCanvas==canvas)
             {

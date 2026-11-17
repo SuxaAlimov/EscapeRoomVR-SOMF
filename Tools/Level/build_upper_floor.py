@@ -1,5 +1,6 @@
 """Serialize a different 9-room / 11-corridor upper floor and real stair connection.
-Run once from the project root. Existing objects, GUIDs and prefab stripped headers are retained.
+Run once from the project root, then run polish_upper_floor.py for current supports/art/walls.
+Existing objects, GUIDs and prefab stripped headers are retained.
 """
 from pathlib import Path
 import re,math,json

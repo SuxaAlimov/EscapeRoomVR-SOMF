@@ -147,7 +147,7 @@ public class GameMenu : MonoBehaviour
                 Preference("Turn mode",100,"Slendrina.SmoothTurn",1,"TURN MODE","SMOOTH","SNAP");
                 Entry turn=Button("Turn speed",new Vector2(0,25),()=>{turnSpeed=turnSpeed<40?45:turnSpeed<55?60:30;ApplySettings();},true,560);turn.caption=()=>"SMOOTH TURN SPEED  "+Mathf.RoundToInt(turnSpeed)+" DEG/SEC";
                 Preference("Comfort vignette",-50,"Slendrina.Vignette",1,"COMFORT VIGNETTE");
-                Preference("Movement direction",-115,"Slendrina.ControllerMovement",1,"MOVE DIRECTION","CONTROLLER","HEAD");
+                Preference("Movement direction",-115,"Slendrina.ControllerMovement",0,"MOVE DIRECTION","CONTROLLER","HEAD");
                 Preference("Movement speed",-180,"Slendrina.GentleMovement",0,"MOVEMENT SPEED","GENTLE","NORMAL");
                 Preference("Jump",-245,"Slendrina.JumpEnabled",1,"JUMP [B]");
             }

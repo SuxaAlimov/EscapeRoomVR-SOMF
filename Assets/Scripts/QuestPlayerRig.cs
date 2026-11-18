@@ -28,10 +28,19 @@ public class QuestPlayerRig : MonoBehaviour
     private float turnVelocity;
     public float ArtificialTurnSpeed => Mathf.Abs(turnVelocity);
     private Vector3 normalOriginPosition;
+    private Vector3 lastMoveForward;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        lastMoveForward=transform.forward;
+        // Migrate old installations once; afterwards the menu choice is preserved.
+        if(PlayerPrefs.GetInt("Slendrina.MovementHeadingVersion",0)<1)
+        {
+            PlayerPrefs.SetInt("Slendrina.ControllerMovement",0);
+            PlayerPrefs.SetInt("Slendrina.MovementHeadingVersion",1);
+            PlayerPrefs.Save();
+        }
         hiding = GetComponent<PlayerHiding>();
         input = GetComponent<PlayerInteraction>();
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -131,10 +140,11 @@ public class QuestPlayerRig : MonoBehaviour
         controller.height = Mathf.Clamp(head.y - feet, 0.6f, 2.3f);
         controller.center = new Vector3(head.x, feet + controller.height * 0.5f, head.z);
 
-        bool controllerRelative=PlayerPrefs.GetInt("Slendrina.ControllerMovement",1)==1;
-        Transform heading=controllerRelative && input.LeftTracked?input.LeftHand:controllerRelative?transform:view;
-        Vector3 forward = Vector3.ProjectOnPlane(heading.forward, Vector3.up).normalized;
-        if(forward.sqrMagnitude<.01f)forward=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
+        bool controllerRelative=PlayerPrefs.GetInt("Slendrina.ControllerMovement",0)==1;
+        Vector3 headForward=PlanarHeading(view.forward,lastMoveForward,.1f);
+        Vector3 forward=controllerRelative && input.LeftTracked && input.LeftHand!=null
+            ?PlanarHeading(input.LeftHand.forward,headForward,.35f):headForward;
+        lastMoveForward=headForward;
         Vector3 right = Vector3.Cross(Vector3.up, forward);
         Vector2 stick = Vector2.ClampMagnitude(input.Move, 1f);
         if (stick.magnitude < 0.15f) stick = Vector2.zero;
@@ -168,6 +178,14 @@ public class QuestPlayerRig : MonoBehaviour
             transform.RotateAround(view.position, Vector3.up, Mathf.Sign(turn) * snapAngle);
             turnReleased = false;
         }
+    }
+
+    private static Vector3 PlanarHeading(Vector3 desired,Vector3 fallback,float minimumProjection)
+    {
+        Vector3 flat=Vector3.ProjectOnPlane(desired,Vector3.up);
+        if(flat.sqrMagnitude<minimumProjection*minimumProjection)
+            flat=Vector3.ProjectOnPlane(fallback,Vector3.up);
+        return flat.sqrMagnitude>.0001f?flat.normalized:Vector3.forward;
     }
 
     public void AlignHiddenView(Vector3 eyePosition)

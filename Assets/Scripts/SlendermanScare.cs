@@ -12,7 +12,8 @@ public class SlendermanScare : MonoBehaviour
     private PlayerHiding hiding;
     private Light faceFill;
     private bool showing,wasHidden;
-    private float nextAppearance,lastAppearance=-1000,exitAt=-1;
+    private const float FirstAppearanceDelay=60f;
+    private float playSeconds,nextAppearance,lastAppearance=-1000,exitAt=-1;
     private Vector3 previousPlayerPosition;
     private readonly RaycastHit[] hits=new RaycastHit[32];
     private void Start()
@@ -23,7 +24,7 @@ public class SlendermanScare : MonoBehaviour
         sound=gameObject.AddComponent<AudioSource>();sound.playOnAwake=false;sound.spatialBlend=0;sound.volume=.7f;sound.dopplerLevel=0;
         GameObject fill=new GameObject("Slenderman_Subtle_Face_Fill");fill.transform.SetParent(visual.transform,false);
         faceFill=fill.AddComponent<Light>();faceFill.type=LightType.Point;faceFill.color=new Color(.66f,.75f,.82f);faceFill.intensity=.35f;faceFill.range=2.2f;faceFill.shadows=LightShadows.None;
-        nextAppearance=Time.time+Random.Range(40f,65f);previousPlayerPosition=transform.position;
+        nextAppearance=FirstAppearanceDelay+Random.Range(0f,15f);previousPlayerPosition=transform.position;
     }
     private void Update()
     {
@@ -32,15 +33,18 @@ public class SlendermanScare : MonoBehaviour
         if(input==null)return;
         if(input.IsGameOver){Cancel();return;}
         if(GameMenu.IsVisible || input.InputSuspended || !Application.isFocused)return;
+        playSeconds+=Time.deltaTime;
         bool hidden=hiding!=null && hiding.IsHidden;
-        if(wasHidden && !hidden && Time.time-lastAppearance>=minimumInterval && Random.value<.5f)exitAt=Time.time+.25f;
+        // All triggers share this guard, including leaving a wardrobe in the first room.
+        if(playSeconds<FirstAppearanceDelay){wasHidden=hidden;exitAt=-1;return;}
+        if(wasHidden && !hidden && playSeconds-lastAppearance>=minimumInterval && Random.value<.5f)exitAt=playSeconds+.25f;
         wasHidden=hidden;
         if(showing || hidden || (hiding!=null && hiding.IsTransitioning) || PlayerScareOverlay.GraceActive)return;
-        if((exitAt>=0 && Time.time>=exitAt) || (moved && Time.time>=nextAppearance))
+        if((exitAt>=0 && playSeconds>=exitAt) || (moved && playSeconds>=nextAppearance))
         {
             exitAt=-1;
             if(TryPlace(input))StartCoroutine(Appear(input));
-            else nextAppearance=Time.time+5f;
+            else nextAppearance=playSeconds+5f;
         }
     }
     private bool TryPlace(PlayerInteraction input)
@@ -67,7 +71,7 @@ public class SlendermanScare : MonoBehaviour
     }
     private IEnumerator Appear(PlayerInteraction input)
     {
-        showing=true;lastAppearance=Time.time;nextAppearance=Time.time+Random.Range(minimumInterval,Mathf.Max(minimumInterval,maximumInterval));
+        showing=true;lastAppearance=playSeconds;nextAppearance=playSeconds+Random.Range(minimumInterval,Mathf.Max(minimumInterval,maximumInterval));
         PlayerScareOverlay.ExtendGrace(2f);visual.gameObject.SetActive(true);sound.PlayOneShot(appearanceSound);
         if(input.IsVR)VRComfort.Pulse(.18f,.1f);
         for(float t=0;t<1.25f;t+=Time.deltaTime)

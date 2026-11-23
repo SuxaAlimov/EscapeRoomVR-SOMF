@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-// Check imported OBJ/Cubemap sub-assets in Unity, beyond the offline file checks.
+// Verify visible built-in/native floor geometry and prepared cubemap assets.
 public class InteriorFloorValidation : IProcessSceneWithReport
 {
     public int callbackOrder => 20;
@@ -16,13 +16,14 @@ public class InteriorFloorValidation : IProcessSceneWithReport
     [MenuItem("Escape Room/Validate interior floors")]
     public static void ValidateCurrent()
     {
-        Validate(SceneManager.GetActiveScene());
+        Scene scene=SceneManager.GetActiveScene();InteriorFloorMeshRepair.Repair(scene,true);Validate(scene);
         Debug.Log("Interior floors: aligned PBR surface, separate lightmap UVs and static reflection cubemaps validated. Test appearance and frame time on Quest.");
     }
     public void OnProcessScene(Scene scene,BuildReport report)
     {if(scene.name=="Escape ROOM BEGINING SLENDRINA")Validate(scene);}
     private static void Validate(Scene scene)
     {
+        InteriorFloorMeshRepair.Repair(scene,false);
         Material material=AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
         if(material==null || material.shader==null || material.shader.name!="Universal Render Pipeline/Lit")Fail("Missing URP floor material");
         if(material.GetTexture("_BaseMap")==null || material.GetTexture("_BumpMap")==null || material.GetTexture("_SpecGlossMap")==null || material.GetTexture("_ParallaxMap")==null)Fail("Missing aligned floor PBR maps");
@@ -32,11 +33,14 @@ public class InteriorFloorValidation : IProcessSceneWithReport
         {
             if(renderer.sharedMaterial!=material || renderer.name=="Escape_Finish")continue;
             count++;MeshFilter filter=renderer.GetComponent<MeshFilter>();Mesh mesh=filter!=null?filter.sharedMesh:null;
-            if(mesh==null || !mesh.name.Contains("InteriorFloorCube"))Fail("Missing generated floor mesh: "+renderer.name);
+            if(mesh==null)Fail("Missing visible floor mesh: "+renderer.name);
             if((mesh.bounds.size-Vector3.one).sqrMagnitude>.00001f || mesh.triangles.Length!=36)Fail("Changed floor physical shape: "+renderer.name);
-            if(mesh.uv.Length!=mesh.vertexCount || mesh.uv2.Length!=mesh.vertexCount)Fail("Missing floor UV/lightmap channel: "+renderer.name);
+            if(mesh.uv.Length!=mesh.vertexCount)Fail("Missing floor UV channel: "+renderer.name);
+            if(mesh.name=="InteriorFloorCube_Aligned" && mesh.uv2.Length!=mesh.vertexCount)Fail("Missing native floor lightmap UVs: "+renderer.name);
         }
         if(count!=189)Fail("Expected 189 interior floor/tread surfaces, found "+count);
+        InteriorFloorGeometry geometry=roots.SelectMany(root=>root.GetComponentsInChildren<InteriorFloorGeometry>(true)).FirstOrDefault();
+        if(geometry==null || geometry.floors==null || geometry.floors.Length!=count || geometry.floors.Any(floor=>floor==null))Fail("Missing safe floor geometry/UV generator references");
         var probes=roots.SelectMany(root=>root.GetComponentsInChildren<ReflectionProbe>(true)).Where(probe=>probe.name.StartsWith("FloorProbe_")).ToArray();
         if(probes.Length!=58)Fail("Missing room/corridor floor reflection volumes");
         foreach(ReflectionProbe probe in probes)

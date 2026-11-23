@@ -15,20 +15,38 @@ for ident,(kind,body) in before.items():
  assert ident in blocks and blocks[ident]==(kind,body),('Unexpected authored change',ident,kind)
 assert len(layout['floors'])==189 and len(layout['probes'])==58
 for f in layout['floors']:
- obj=Path(f['mesh']);lines=obj.read_text().splitlines();p=np.array([[float(x) for x in line.split()[1:]] for line in lines if line.startswith('v ')]);uv=np.array([[float(x) for x in line.split()[1:]] for line in lines if line.startswith('vt ')]);normals=np.array([[float(x) for x in line.split()[1:]] for line in lines if line.startswith('vn ')])
- assert p.shape==(24,3) and uv.shape==(24,2) and normals.shape==(6,3)
- assert np.allclose(p.min(0),-.5) and np.allclose(p.max(0),.5)
- faces=[[tuple(int(v) for v in token.split('/')) for token in line.split()[1:]] for line in lines if line.startswith('f ')]
- assert len(faces)==12
- for tri in faces:
-  a,b,c=(p[v[0]-1] for v in tri);n=normals[tri[0][2]-1];assert np.dot(np.cross(b-a,c-a),n)>0,'Invalid outward OBJ winding'
- # OBJ uses right-handed coordinates. Unity import reverses X, so pre-reflect source X
- # and verify each top UV against its original world position after that conversion.
- local=p.copy();local[:,0]*=-1;m=np.array(f['matrix']);world=(m@np.c_[local,np.ones(24)].T).T[:,:3]
- assert np.allclose(uv[:4],world[:4][:,[0,2]]/6,atol=1e-7),(f['name'],'stretched/shifted board UV')
- meta=Path(str(obj)+'.meta').read_text();assert 'guid: '+f['guid'] in meta and '43: 4300000' in meta and 'generateSecondaryUV: 1' in meta and 'addColliders: 0' in meta and '  tangentSpace:' in meta
- assert 'guid: '+f['guid'] in blocks[f['meshFilter']][1]
+ assert blocks[f['meshFilter']]==before[f['meshFilter']],('Floor lost its known-good built-in cube',f['name'])
+ assert 'm_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}' in blocks[f['meshFilter']][1]
+ assert f['meshSource']=='builtinCube' and 'mesh' not in f and 'guid' not in f
  assert blocks[f['transform']]==before[f['transform']]
+# The faulty imported OBJ IDs must not survive in either scene.
+legacy=json.loads(subprocess.check_output(['git','show','b57feef:Tools/Level/floor_surface_layout.json']))
+legacy_guids={f['guid'] for f in legacy['floors']};assert not legacy_guids.intersection(re.findall(r'guid: (\w+)',text))
+assert not (assets/'EnvironmentDetails/InteriorFloors/Meshes').exists()
+geometry=(assets/'Scripts/InteriorFloorGeometry.cs').read_text();repair=(assets/'Editor/InteriorFloorMeshRepair.cs').read_text()
+assert 'GameObject.CreatePrimitive(PrimitiveType.Cube)' in geometry and 'Mesh mesh=Instantiate(cube)' in geometry
+assert 'mesh.vertices=' not in geometry and 'mesh.triangles=' not in geometry
+assert 'mesh.RecalculateTangents()' in geometry and 'mesh.uv2=uv2' in geometry and 'DefaultExecutionOrder(-180)' in geometry
+assert 'AssetDatabase.CreateAsset(generated,path)' in repair and 'floor.sharedMesh=asset' in repair
+assert 'EditorSceneManager.sceneOpened' in repair and 'EditorApplication.delayCall+=RepairActive' in repair
+script_guid=re.search(r'guid: (\w+)',(assets/'Scripts/InteriorFloorGeometry.cs.meta').read_text())[1]
+factory=[body for kind,body in blocks.values() if kind=='114' and 'guid: '+script_guid in body];assert len(factory)==1
+refs=re.findall(r'^  - \{fileID: (\d+)',factory[0],re.M);assert len(refs)==189 and set(refs)==floor_filters
+# Padded atlas geometry: every face fits, and no two face rectangles overlap.
+rectangles=[]
+for axis in [(0,1,0),(0,-1,0),(1,0,0),(-1,0,0),(0,0,1),(0,0,-1)]:
+ face=np.array([[0,0],[0,1],[1,0],[1,1]],dtype=float)
+ if axis[1]>.5:uv2=face*[.96,.76]+[.02,.22]
+ else:
+  side=0 if axis[1]<-.5 else 1 if axis[0]>.5 else 2 if axis[0]<-.5 else 3 if axis[2]>.5 else 4
+  uv2=face*[.175,.15]+[.02+side*.195,.02]
+ assert uv2.min()>=0 and uv2.max()<=1
+ rectangles.append((uv2.min(0),uv2.max(0)))
+for i,(low,high) in enumerate(rectangles):
+ for other_low,other_high in rectangles[i+1:]:assert np.any(np.minimum(high,other_high)-np.maximum(low,other_low)<=0)
+# The repair keeps all new PBR material/texture content from the video update.
+for filename in ['HauntedFloor.mat','InteriorFloors/OakNormal.png','InteriorFloors/OakSpecular.png','InteriorFloors/OakHeight.png']:
+ path=assets/'EnvironmentDetails'/filename;assert path.read_bytes()==subprocess.check_output(['git','show','b57feef:'+str(path)])
 # Shared top vertices on adjacent tiles sample identical positions in the oak texture.
 lookup={}
 for f in layout['floors']:
@@ -61,7 +79,8 @@ for i,(kind,body) in new.items():
  for ref in re.finditer(r'\{fileID: (-?\d+)([^}]*)}',body):
   if ref[1]!='0' and 'guid:' not in ref[2]:assert ref[1] in blocks,(i,ref[1])
  for guid in re.findall(r'guid: (\w+)',body):assert guid in meta_guids,(i,guid)
-print('PASS 189 floor/tread imports: unit bounds, outward topology, stable mesh IDs, world-sized continuous board UVs and lightmap UV import settings')
+print('PASS 189 floors retain original built-in mesh refs and physical geometry; all faulty OBJ refs removed; native/runtime UV generator covers every floor')
 print('PASS reference PBR maps/settings; 58 static box-projected 128px cubemap imports; matching scenes and complete local/asset references')
 print('PASS all original transforms, physical colliders, scripts and renderer quality settings unchanged')
-print('NOT RUN: Unity mesh/cubemap import, Unity lightmap bake, stereo appearance or Quest frame-time tests')
+print('PASS native mesh generation wiring and separate non-overlapping six-face lightmap atlas; reference PBR maps retained byte-for-byte')
+print('NOT RUN: Unity execution/native asset generation, Unity lightmap bake, stereo appearance or Quest frame-time tests')

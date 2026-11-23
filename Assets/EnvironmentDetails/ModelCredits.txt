@@ -84,7 +84,8 @@ INTERIOR FLOOR SURFACES (VIDEO REFERENCE UPDATE)
 Existing project WeatheredOak albedo retained unchanged. New normal, height and
 RGB-specular/alpha-gloss maps are analytical derivatives of that same image.
 No new external wood photograph or license is introduced.
-World-sized cube UVs and separate lightmap UV imports: build_floor_surfaces.py.
+World-sized cube UVs and a separate lightmap atlas: InteriorFloorGeometry.cs.
+Built-in cube fallback and native Unity assets replace imported OBJ references.
 Static reflection panoramas: offline Blender captures of the authored house
 primitives/materials, approximate night ambient, without runtime actors/dressing.
 These are prepared environment maps, not a Unity GI or lightmap bake.

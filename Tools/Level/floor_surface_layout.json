@@ -42,8 +42,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_130354986.obj",
-      "guid": "3703241f61bc587ca67d29e2598f9626"
+      "meshSource": "builtinCube"
     },
     {
       "go": "332979310",
@@ -87,8 +86,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_332979310.obj",
-      "guid": "b665f7486f725a52832caad13ee88d92"
+      "meshSource": "builtinCube"
     },
     {
       "go": "377603660",
@@ -132,8 +130,7 @@
         0.2,
         22.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_377603660.obj",
-      "guid": "0ab1187473e156519203c03239461ac0"
+      "meshSource": "builtinCube"
     },
     {
       "go": "391295486",
@@ -177,8 +174,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_391295486.obj",
-      "guid": "71559d02ed395c16851590785eafbfbf"
+      "meshSource": "builtinCube"
     },
     {
       "go": "499700495",
@@ -222,8 +218,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_499700495.obj",
-      "guid": "ef1b0706d52953e2b340300d75d91518"
+      "meshSource": "builtinCube"
     },
     {
       "go": "639510678",
@@ -267,8 +262,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_639510678.obj",
-      "guid": "6b772f2ac7995ba8aabaf2cb1478a55f"
+      "meshSource": "builtinCube"
     },
     {
       "go": "691721660",
@@ -312,8 +306,7 @@
         0.2,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_691721660.obj",
-      "guid": "5e1e3092cc67567faddad213797e79d1"
+      "meshSource": "builtinCube"
     },
     {
       "go": "867065365",
@@ -357,8 +350,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_867065365.obj",
-      "guid": "dabe897456335a8fab7be76d28c47c8a"
+      "meshSource": "builtinCube"
     },
     {
       "go": "873797898",
@@ -402,8 +394,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_873797898.obj",
-      "guid": "bdf9ac0c33c15ab4833955eb51dad5d0"
+      "meshSource": "builtinCube"
     },
     {
       "go": "881826993",
@@ -447,8 +438,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_881826993.obj",
-      "guid": "731231372205536cae1572ba911c4c84"
+      "meshSource": "builtinCube"
     },
     {
       "go": "883135640",
@@ -492,8 +482,7 @@
         0.2,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_883135640.obj",
-      "guid": "2dc111e814e05ebdaa3324d7373471e8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "934159758",
@@ -537,8 +526,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_934159758.obj",
-      "guid": "5d05085441c25a8d87d14ef2e036f228"
+      "meshSource": "builtinCube"
     },
     {
       "go": "1190442524",
@@ -582,8 +570,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_1190442524.obj",
-      "guid": "10c4fc3801c252f2bbf9e06e96fbd8cf"
+      "meshSource": "builtinCube"
     },
     {
       "go": "1209940282",
@@ -627,8 +614,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_1209940282.obj",
-      "guid": "2a620adcb69c51be8248b2d9bbbaa563"
+      "meshSource": "builtinCube"
     },
     {
       "go": "1267323162",
@@ -672,8 +658,7 @@
         0.2,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_1267323162.obj",
-      "guid": "1fa0e3387921593fae992ec50efa43b8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "1404869360",
@@ -717,8 +702,7 @@
         0.2,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_1404869360.obj",
-      "guid": "fed125f0500259678a89bc9eea99f910"
+      "meshSource": "builtinCube"
     },
     {
       "go": "1613793268",
@@ -762,8 +746,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_1613793268.obj",
-      "guid": "dfbce4efea08599baf9716c2e36ebe00"
+      "meshSource": "builtinCube"
     },
     {
       "go": "1698806828",
@@ -807,8 +790,7 @@
         0.2,
         39.075428
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_1698806828.obj",
-      "guid": "98f97d2f625e53019279f540f3291ff5"
+      "meshSource": "builtinCube"
     },
     {
       "go": "1820982368",
@@ -852,8 +834,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_1820982368.obj",
-      "guid": "f2011a6ace7f58988d4d74ad93b0016a"
+      "meshSource": "builtinCube"
     },
     {
       "go": "2090935119",
@@ -897,8 +878,7 @@
         0.2,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_2090935119.obj",
-      "guid": "4a06af9a066d5f6a80982305c6634438"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000011",
@@ -942,8 +922,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000011.obj",
-      "guid": "476e595569b05f57acb98ac79878f632"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000031",
@@ -987,8 +966,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000031.obj",
-      "guid": "d4b06b54557851e7ac2068fc6abc54ad"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000051",
@@ -1032,8 +1010,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000051.obj",
-      "guid": "0102d6f03db8527b8734da9c28cf2c0c"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000071",
@@ -1077,8 +1054,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000071.obj",
-      "guid": "ce4793e542bb595bb9afcf029679da7e"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000091",
@@ -1122,8 +1098,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000091.obj",
-      "guid": "7134c1f6b752541d892b419906591f18"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000111",
@@ -1167,8 +1142,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000111.obj",
-      "guid": "fa177e04d339541dbb917eebcec66467"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000131",
@@ -1212,8 +1186,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000131.obj",
-      "guid": "f6bac88bb842595daf91f63ad8f35e0b"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000151",
@@ -1257,8 +1230,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000151.obj",
-      "guid": "b4224199869c5efdb80c0b51b2f42c88"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000171",
@@ -1302,8 +1274,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000171.obj",
-      "guid": "e8e51116cbd95564a5af9c3bda1d5cc1"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000191",
@@ -1347,8 +1318,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000191.obj",
-      "guid": "b42fff721b6e5d6589a12bb89ac8f661"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000211",
@@ -1392,8 +1362,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000211.obj",
-      "guid": "77f1077800605e4a92d3ee9864b67573"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000231",
@@ -1437,8 +1406,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000231.obj",
-      "guid": "6a6f835380c25055b2752017bb8a1691"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000251",
@@ -1482,8 +1450,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000251.obj",
-      "guid": "899f3554743256e7bdfc052b692ff596"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000271",
@@ -1527,8 +1494,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000271.obj",
-      "guid": "caa21419ddd85b59a7bac88d4f4c337c"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000291",
@@ -1572,8 +1538,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000291.obj",
-      "guid": "b8387d8b8956577b97fa40c85d2b2b49"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000311",
@@ -1617,8 +1582,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000311.obj",
-      "guid": "58a899124a665b05a89b014dc4a2454e"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000331",
@@ -1662,8 +1626,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000331.obj",
-      "guid": "a8072396e182549c8cadcb316563561e"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000351",
@@ -1707,8 +1670,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000351.obj",
-      "guid": "add4da3ab33e5d11a6a5e40d95ca9a6b"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000371",
@@ -1752,8 +1714,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000371.obj",
-      "guid": "aced37e960995b77a2a522ec39a6e555"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000391",
@@ -1797,8 +1758,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000391.obj",
-      "guid": "6ddafddd5d3a59909e36f75094dff9ff"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000411",
@@ -1842,8 +1802,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000411.obj",
-      "guid": "66f5bddce7fa5581b43063571255a56c"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000431",
@@ -1887,8 +1846,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000431.obj",
-      "guid": "953194a2e96354f4b6d21dda9a46e5f0"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000451",
@@ -1932,8 +1890,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000451.obj",
-      "guid": "25faa81f4fab552cad4d0144aa0f8f4b"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000471",
@@ -1977,8 +1934,7 @@
         0.15,
         2.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000471.obj",
-      "guid": "fc76ef9e47f559428b300eb963b874ae"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000491",
@@ -2022,8 +1978,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000491.obj",
-      "guid": "0e9a0d50dba05c3994daf1ac49c096b9"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000501",
@@ -2067,8 +2022,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000501.obj",
-      "guid": "e553d6b72aed52899718b6e5ff8f6687"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000511",
@@ -2112,8 +2066,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000511.obj",
-      "guid": "854afa82214d59d6937011391d1c386d"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000521",
@@ -2157,8 +2110,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000521.obj",
-      "guid": "4c5013ab25ff58368172154ec73127c5"
+      "meshSource": "builtinCube"
     },
     {
       "go": "6500000000621",
@@ -2202,8 +2154,7 @@
         0.2,
         14.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_6500000000621.obj",
-      "guid": "b44203e12ea053bd9cb26ed35fcb8fe1"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000010",
@@ -2247,8 +2198,7 @@
         0.2,
         6.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000010.obj",
-      "guid": "a033d94c349859b7804a2a88a5b0b80c"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000074",
@@ -2292,8 +2242,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000074.obj",
-      "guid": "33ed19e130ec53f9b30d13a6de413341"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000128",
@@ -2337,8 +2286,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000128.obj",
-      "guid": "f755e609cfb15dd4803e3f46fadf9459"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000182",
@@ -2382,8 +2330,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000182.obj",
-      "guid": "d824950121515ce689fbd0ee8b1dcea9"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000266",
@@ -2427,8 +2374,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000266.obj",
-      "guid": "0b77e36de6405dc1bd039eb86d25d0d8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000374",
@@ -2472,8 +2418,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000374.obj",
-      "guid": "fe89c5b58efb5c75becdfc2f416fb905"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000428",
@@ -2517,8 +2462,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000428.obj",
-      "guid": "c6b38bf2f05256bcbb7ba8b7df78cb6e"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000482",
@@ -2562,8 +2506,7 @@
         0.2,
         8.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000482.obj",
-      "guid": "450f911c738d5ee0b9dc6c01cab75485"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000526",
@@ -2607,8 +2550,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000526.obj",
-      "guid": "abace1700b2a53a9b8755f2459d8ffa0"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000546",
@@ -2652,8 +2594,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000546.obj",
-      "guid": "6b8a75866ffe513e95eef15d06fef293"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000561",
@@ -2697,8 +2638,7 @@
         0.2,
         0.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000561.obj",
-      "guid": "a31080f674375cc4b9943cc86cf87f7b"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000576",
@@ -2742,8 +2682,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000576.obj",
-      "guid": "6b0e366cb06f5f04984b4efd7e3b2e03"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000591",
@@ -2787,8 +2726,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000591.obj",
-      "guid": "8c03cf8a8482543599631bdf39564015"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000606",
@@ -2832,8 +2770,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000606.obj",
-      "guid": "e0901a0f4f6a5882bb9f96d7b5944426"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000621",
@@ -2877,8 +2814,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000621.obj",
-      "guid": "b7af7dcc946c55c8b92ca1aa682ee57d"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000636",
@@ -2922,8 +2858,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000636.obj",
-      "guid": "c3ce4d2dfc8f54fea9a5893abb356990"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000651",
@@ -2967,8 +2902,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000651.obj",
-      "guid": "3940b1a153de5df0a67d2560104885a3"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000661",
@@ -3012,8 +2946,7 @@
         0.2,
         0.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000661.obj",
-      "guid": "09de9b8ab30a5d0c99eaf2d3eb0e055e"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000676",
@@ -3057,8 +2990,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000676.obj",
-      "guid": "b02c999b077e56aea8011f7eef822bd8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000691",
@@ -3102,8 +3034,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000691.obj",
-      "guid": "3f490a2616f05369a4e6555d0929bb9d"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000706",
@@ -3147,8 +3078,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000706.obj",
-      "guid": "16d4f14f88f45c6da7904ca87e8c4b7d"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000721",
@@ -3192,8 +3122,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000721.obj",
-      "guid": "5cf32e449f9655129ccee984d9ef43c8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000736",
@@ -3237,8 +3166,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000736.obj",
-      "guid": "ba684a161f7458d0b74dacd91a2ead68"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000751",
@@ -3282,8 +3210,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000751.obj",
-      "guid": "5f3d64a999695624acb1883a9c0fb97f"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000766",
@@ -3327,8 +3254,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000766.obj",
-      "guid": "83a5e27f7c61536796d7efff1d7cf735"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000781",
@@ -3372,8 +3298,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000781.obj",
-      "guid": "c9c07d94b8ca5f8bbb5932ea463e6fde"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000796",
@@ -3417,8 +3342,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000796.obj",
-      "guid": "2d332d3434395eb5b67bb1fba29c27f3"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000816",
@@ -3462,8 +3386,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000816.obj",
-      "guid": "bed05e31a12151acb16823b4495c5daa"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000826",
@@ -3507,8 +3430,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000826.obj",
-      "guid": "5b4301e920f65b17a3be90ca4b7fe89d"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000836",
@@ -3552,8 +3474,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000836.obj",
-      "guid": "0da0042b501d5d2cb105c99f8d2316d1"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000856",
@@ -3597,8 +3518,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000856.obj",
-      "guid": "cb2be932ddbf575d9f692a5ee39f8786"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000871",
@@ -3642,8 +3562,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000871.obj",
-      "guid": "11c15c710fc95199b208950a01a21acd"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000881",
@@ -3687,8 +3606,7 @@
         0.2,
         0.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000881.obj",
-      "guid": "4780c6fcbe265a9b8132f7668795f67f"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000896",
@@ -3732,8 +3650,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000896.obj",
-      "guid": "9e7595a3468051eab102374807d0e57a"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000906",
@@ -3777,8 +3694,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000906.obj",
-      "guid": "69f0c418c9f156ee93a7c9de7851628e"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000916",
@@ -3822,8 +3738,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000916.obj",
-      "guid": "396a5a9457195dd18b490799c0ba5dc9"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000926",
@@ -3867,8 +3782,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000926.obj",
-      "guid": "321155049e795f93a3b9f817e27f06cf"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000941",
@@ -3912,8 +3826,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000941.obj",
-      "guid": "3ef9c486042553a8855f3cc96cbafcc8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000961",
@@ -3957,8 +3870,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000961.obj",
-      "guid": "7534756219685e0cbd0ad411c7e3427d"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000976",
@@ -4002,8 +3914,7 @@
         0.2,
         0.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000976.obj",
-      "guid": "540893055fa3580aa1a1e9c9664b950f"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000000991",
@@ -4047,8 +3958,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000000991.obj",
-      "guid": "b98ede5c361e5bf2954d7b35317710a9"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001001",
@@ -4092,8 +4002,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001001.obj",
-      "guid": "d4317b1d7d345be5a09540c7d668f55a"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001011",
@@ -4137,8 +4046,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001011.obj",
-      "guid": "e0177e0557105e0c9892be06dc2a5651"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001021",
@@ -4182,8 +4090,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001021.obj",
-      "guid": "feb4b60216f357689c42a7881a74ecfc"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001036",
@@ -4227,8 +4134,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001036.obj",
-      "guid": "6c2f325b7ef35ad39941676f17855dce"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001056",
@@ -4272,8 +4178,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001056.obj",
-      "guid": "efcc4b7162e55dacb1a66a29fa222fe3"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001071",
@@ -4317,8 +4222,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001071.obj",
-      "guid": "f1623983ac4055aab1a9bd0f1f0ba0ca"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001086",
@@ -4362,8 +4266,7 @@
         0.2,
         0.9
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001086.obj",
-      "guid": "fd9d4b6c9e6e5bde8ae85ee0175f70c4"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001108",
@@ -4407,8 +4310,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001108.obj",
-      "guid": "c5af58e194e8586cb26c916b0639a2c7"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001128",
@@ -4452,8 +4354,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001128.obj",
-      "guid": "5fbfbd0769f154399a2aacaf84d57d2e"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001143",
@@ -4497,8 +4398,7 @@
         0.2,
         2.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001143.obj",
-      "guid": "c73376226ad95d9c8dd183b93f74a928"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001158",
@@ -4542,8 +4442,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001158.obj",
-      "guid": "22114563553a522d8a0198cf82e040fc"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001173",
@@ -4587,8 +4486,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001173.obj",
-      "guid": "fed1ac76afa853d5b71d46b2e3255070"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001183",
@@ -4632,8 +4530,7 @@
         0.2,
         2.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001183.obj",
-      "guid": "27c5ef25cf3c5576a7272f2dadefa445"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001198",
@@ -4677,8 +4574,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001198.obj",
-      "guid": "638798ed25bf5e3fbab22c4fbcbba5f7"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001213",
@@ -4722,8 +4618,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001213.obj",
-      "guid": "fbd4533f9ef25383b1e4d2ef105cfb1e"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001230",
@@ -4767,8 +4662,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001230.obj",
-      "guid": "4e41d8c5ad77547fa5924a1714686b3f"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001245",
@@ -4812,8 +4706,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001245.obj",
-      "guid": "9034d03c606a5ebeba299f343b6cb986"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001260",
@@ -4857,8 +4750,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001260.obj",
-      "guid": "a4e7424e66f655de9e2bebeb1a94e457"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001275",
@@ -4902,8 +4794,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001275.obj",
-      "guid": "0acdb97e5719505790d71aa69b4e4425"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001285",
@@ -4947,8 +4838,7 @@
         0.2,
         4.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001285.obj",
-      "guid": "eac5d560e54153479f5c425e8de7a404"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001300",
@@ -4992,8 +4882,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001300.obj",
-      "guid": "27ea1de5ba1e58cbbb3f2cf487091243"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001320",
@@ -5037,8 +4926,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001320.obj",
-      "guid": "384b8f341d0f5356b73f768c1bd9321c"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001335",
@@ -5082,8 +4970,7 @@
         0.2,
         4.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001335.obj",
-      "guid": "fc5814bbdef45e319c3510d6af2dc8f8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001352",
@@ -5127,8 +5014,7 @@
         0.2,
         6.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001352.obj",
-      "guid": "b716120eb3f5505592ebe61fbb9387f8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001367",
@@ -5172,8 +5058,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001367.obj",
-      "guid": "b7ce4cc971ce599f86fcff30561c5e6b"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001382",
@@ -5217,8 +5102,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001382.obj",
-      "guid": "ed4a578e277f56c6b8019e7c915b20b1"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001402",
@@ -5262,8 +5146,7 @@
         0.2,
         6.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001402.obj",
-      "guid": "c00762149d0954a49a1508ff9f0d660e"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001417",
@@ -5307,8 +5190,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001417.obj",
-      "guid": "7584d2c3ac075f7ea85c7b7b5ce85833"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001427",
@@ -5352,8 +5234,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001427.obj",
-      "guid": "975062861a9c5c548e589191ac746c6b"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001442",
@@ -5397,8 +5278,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001442.obj",
-      "guid": "239918fb3dc55bd2bfdde00cde2130eb"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001457",
@@ -5442,8 +5322,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001457.obj",
-      "guid": "dea5221a1c105beaaf46f18a1c3f06a4"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001474",
@@ -5487,8 +5366,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001474.obj",
-      "guid": "076fab3b772351b584541984a41955d3"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001489",
@@ -5532,8 +5410,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001489.obj",
-      "guid": "4e12f2ad96c65582af47e3f09145db93"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001504",
@@ -5577,8 +5454,7 @@
         0.2,
         4.3
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001504.obj",
-      "guid": "ee02342cdbad5f9dbf02be9a0099a1d0"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001519",
@@ -5622,8 +5498,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001519.obj",
-      "guid": "e93cf039363b5ca181d156f041687f84"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001529",
@@ -5667,8 +5542,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001529.obj",
-      "guid": "5f0a1cb6d1db55068a5e2587fefcabcd"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001544",
@@ -5712,8 +5586,7 @@
         0.2,
         4.3
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001544.obj",
-      "guid": "643b9cf1894b5de0867d55af50ca1635"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001559",
@@ -5757,8 +5630,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001559.obj",
-      "guid": "249976c3e2ca5fc28f09296c60308c09"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001574",
@@ -5802,8 +5674,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001574.obj",
-      "guid": "a864810ba92159349d9b47f34de76959"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001596",
@@ -5847,8 +5718,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001596.obj",
-      "guid": "6cd83634eed455e1bff7e0409d9092ac"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001611",
@@ -5892,8 +5762,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001611.obj",
-      "guid": "29b29020b6cf540784899e4e92f28a90"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001626",
@@ -5937,8 +5806,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001626.obj",
-      "guid": "7cf1bf39259e55708915e1604a84e22b"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001646",
@@ -5982,8 +5850,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001646.obj",
-      "guid": "ae09840555f7540f874b641c7c85dd82"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001661",
@@ -6027,8 +5894,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001661.obj",
-      "guid": "8cd58c4277df58e088e8aafca7170a84"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001676",
@@ -6072,8 +5938,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001676.obj",
-      "guid": "c1f36225a3c45cb386626ee0b6638e56"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001686",
@@ -6117,8 +5982,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001686.obj",
-      "guid": "9823d34b1dec50abaf0d7f3e9fb31905"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001701",
@@ -6162,8 +6026,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001701.obj",
-      "guid": "ec7ac60e6d0653dcbc03333a20ea9cb9"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001716",
@@ -6207,8 +6070,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001716.obj",
-      "guid": "e8654b2b12e85b5abc6cf5992387e57c"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001726",
@@ -6252,8 +6114,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001726.obj",
-      "guid": "fd3e3eb87dba596eb39c5555b30ab6ea"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001741",
@@ -6297,8 +6158,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001741.obj",
-      "guid": "4f726c6f23a455ac800ddab6657c6ca4"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001756",
@@ -6342,8 +6202,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001756.obj",
-      "guid": "3c096178265b549383569250e401b642"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001776",
@@ -6387,8 +6246,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001776.obj",
-      "guid": "8aa6a5fcee6951eaa7604cb5c3768fd2"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001791",
@@ -6432,8 +6290,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001791.obj",
-      "guid": "13e44050a79d5276979bc5af80b78def"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001808",
@@ -6477,8 +6334,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001808.obj",
-      "guid": "9404f4d783b95ad89a0c120434c44580"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001823",
@@ -6522,8 +6378,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001823.obj",
-      "guid": "58a2bf4646335adca5e9501be45e9552"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001838",
@@ -6567,8 +6422,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001838.obj",
-      "guid": "1dce31d753bd503a8dbaa60b60b2ba8a"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001853",
@@ -6612,8 +6466,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001853.obj",
-      "guid": "4f1630d50b97595cbd93a701c62d074b"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001863",
@@ -6657,8 +6510,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001863.obj",
-      "guid": "d3e6770c54f4586dab20c1d985941d84"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001878",
@@ -6702,8 +6554,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001878.obj",
-      "guid": "7b681fa7647b5d8c89d56ef5ac5756e8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001893",
@@ -6747,8 +6598,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001893.obj",
-      "guid": "efe349f5b0ef5102819bfcd96e9b245d"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001913",
@@ -6792,8 +6642,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001913.obj",
-      "guid": "077ce6a29f39570cb6d4774979ed97b1"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001933",
@@ -6837,8 +6686,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001933.obj",
-      "guid": "d0a8836d750e529fbd5232e758f9daa2"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001948",
@@ -6882,8 +6730,7 @@
         0.2,
         1.1
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001948.obj",
-      "guid": "0471e751a1545119a9aa581701750bcf"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001963",
@@ -6927,8 +6774,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001963.obj",
-      "guid": "8614089258f9503794142b8c1c47272c"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001973",
@@ -6972,8 +6818,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001973.obj",
-      "guid": "17f879abdb7e558598e3ba9aa24ab63c"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000001988",
@@ -7017,8 +6862,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000001988.obj",
-      "guid": "ed5fc4f0d2ab5906807efd70fde8f455"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002003",
@@ -7062,8 +6906,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002003.obj",
-      "guid": "c89a096175925fccb1930cafea435f95"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002020",
@@ -7107,8 +6950,7 @@
         0.2,
         9.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002020.obj",
-      "guid": "58565133b2045effbdd048912c451c5a"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002042",
@@ -7152,8 +6994,7 @@
         0.2,
         2.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002042.obj",
-      "guid": "c62bf7da61835cf6bcc6572fcabd9888"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002057",
@@ -7197,8 +7038,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002057.obj",
-      "guid": "ddb84a8e93235930b22864462c214827"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002072",
@@ -7242,8 +7082,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002072.obj",
-      "guid": "bf27fcc430bd5b08a9d0281c5a9a6e60"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002092",
@@ -7287,8 +7126,7 @@
         0.2,
         2.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002092.obj",
-      "guid": "ec34bf44598957f689894a3df1927974"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002102",
@@ -7332,8 +7170,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002102.obj",
-      "guid": "ade911b9c22952db9f192f910b6ee616"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002112",
@@ -7377,8 +7214,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002112.obj",
-      "guid": "95175855a2635bb09ad9cd1bb063bc36"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002127",
@@ -7422,8 +7258,7 @@
         0.2,
         2.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002127.obj",
-      "guid": "216ee8221b4c571a9ac4b5b3b9f11b40"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002142",
@@ -7467,8 +7302,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002142.obj",
-      "guid": "c7beb996b2cf5ca4b68b2410cb772274"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002152",
@@ -7512,8 +7346,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002152.obj",
-      "guid": "94b08379db5054628626edfb42eb5f04"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002162",
@@ -7557,8 +7390,7 @@
         0.2,
         1.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002162.obj",
-      "guid": "a54a189a0583528492b9f2ad7aa22ef5"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002177",
@@ -7602,8 +7434,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002177.obj",
-      "guid": "57582502f0575f05bef17bfd57df5466"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002192",
@@ -7647,8 +7478,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002192.obj",
-      "guid": "96033a79b1355772b4f3c4b5b687f9e6"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002202",
@@ -7692,8 +7522,7 @@
         0.2,
         1.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002202.obj",
-      "guid": "e3bbba32b6db5bd999d509b1736854ae"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002212",
@@ -7737,8 +7566,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002212.obj",
-      "guid": "a7bd663215bf56e7a56d18aff861408b"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002232",
@@ -7782,8 +7610,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002232.obj",
-      "guid": "04ae97fe636753e7b557a4e81a97e44a"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002247",
@@ -7827,8 +7654,7 @@
         0.2,
         1.8
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002247.obj",
-      "guid": "5e51bbdb6fce56da96596580569ea688"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002264",
@@ -7872,8 +7698,7 @@
         0.2,
         9.0
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002264.obj",
-      "guid": "decd5d7e59275c75bb4933164dbcf835"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002286",
@@ -7917,8 +7742,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002286.obj",
-      "guid": "dee852f07a4f50d8b64a7b71214cfc57"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002301",
@@ -7962,8 +7786,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002301.obj",
-      "guid": "1e97046bb96750a3a37d1535358db3b8"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002316",
@@ -8007,8 +7830,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002316.obj",
-      "guid": "ca74f0e640d05362baa9acb726472e35"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002336",
@@ -8052,8 +7874,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002336.obj",
-      "guid": "fae8e9f2688b5200bfdbb7a15d081e31"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002351",
@@ -8097,8 +7918,7 @@
         0.2,
         1.6
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002351.obj",
-      "guid": "a93b00e2eb48518ebcb4f5fe0b5b3252"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002366",
@@ -8142,8 +7962,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002366.obj",
-      "guid": "fee545b3f69c59a182314cea1e01949c"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002376",
@@ -8187,8 +8006,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002376.obj",
-      "guid": "a1cf320317605bb288bf286b9ea85435"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002391",
@@ -8232,8 +8050,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002391.obj",
-      "guid": "dc4399d39ac8549591c8840e76df67f7"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002406",
@@ -8277,8 +8094,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002406.obj",
-      "guid": "b18d528bfee356439aecae6f85560e25"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002416",
@@ -8322,8 +8138,7 @@
         0.2,
         1.6
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002416.obj",
-      "guid": "286b384c44f35d0f855e9b1c90d1bb0a"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002431",
@@ -8367,8 +8182,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002431.obj",
-      "guid": "e6b45d8a81205819bbfa9e53daf1c470"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002446",
@@ -8412,8 +8226,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002446.obj",
-      "guid": "8dd5850af8c95f06a55cbfa63973cfd3"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002466",
@@ -8457,8 +8270,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002466.obj",
-      "guid": "08fb6d87cf485c598f989e53a9ee9a82"
+      "meshSource": "builtinCube"
     },
     {
       "go": "9000000002481",
@@ -8502,8 +8314,7 @@
         0.2,
         1.2
       ],
-      "mesh": "Assets/EnvironmentDetails/InteriorFloors/Meshes/Floor_9000000002481.obj",
-      "guid": "a879da0a4a725604a90ce7c192528456"
+      "meshSource": "builtinCube"
     }
   ],
   "probes": [
@@ -9269,5 +9080,6 @@
     5,
     3
   ],
-  "source": "Uploaded video part 2, 02:00 (full recording 12:00)"
+  "source": "Uploaded video part 2, 02:00 (full recording 12:00)",
+  "geometryStrategy": "builtin-cube-with-native-Unity-UVs-v2"
 }

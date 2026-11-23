@@ -27,6 +27,39 @@ public class ForestSpider : MonoBehaviour
     private float nextTreeCrush;
     private bool chasing,grown,growing,mirrorPerformance,dying,capturing;
     private float grabAmount;
+    private ForestDriveRoute driveRoute;
+    private EscapeCarVehicle driveCar;
+    private float driveProgress,driveGrace;
+    public bool VehicleCaught {get;private set;}
+    public void BeginDrivingChase(ForestDriveRoute route,EscapeCarVehicle car)
+    {
+        if(dying)return;
+        driveRoute=route;driveCar=car;chasing=true;mirrorPerformance=false;growing=false;grown=true;growth=6.4f;body.localScale=Vector3.one*growth;
+        motor.enabled=false;driveProgress=route.Progress(car.transform.position)-44;driveGrace=6;VehicleCaught=false;
+        transform.SetPositionAndRotation(route.Point(driveProgress),route.transform.rotation);Animate(0);
+        if(voice!=null)voice.Stop();
+    }
+    private void TickDriving()
+    {
+        if(!chasing || driveCar==null || driveRoute==null)return;
+        if(GameMenu.IsVisible || !Application.isFocused || (PlayerInteraction.Active!=null && PlayerInteraction.Active.InputSuspended))return;
+        if(driveGrace>0){driveGrace-=Time.deltaTime;Animate(0);return;}
+        float carProgress=driveRoute.Progress(driveCar.transform.position),gap=carProgress-driveProgress;
+        float speed=Mathf.Clamp(7.8f+(gap-28)*.13f,7.8f,14);
+        driveProgress=Mathf.Min(carProgress-8.5f,driveProgress+speed*Time.deltaTime);
+        Vector3 before=transform.position,next=driveRoute.Point(driveProgress);
+        Vector3 carLocal=driveRoute.transform.InverseTransformPoint(driveCar.transform.position);
+        float lateral=carLocal.x-ForestDriveRoute.Center(carProgress);
+        next+=driveRoute.transform.right*lateral*Mathf.Clamp01(1-gap/65);
+        Vector3 direction=Vector3.ProjectOnPlane(driveCar.transform.position-next,Vector3.up);
+        if(direction.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-Time.deltaTime*4));
+        transform.position=next;walkPhase+=speed*Time.deltaTime*1.35f;Animate(speed);
+        if(Time.time>=nextTreeCrush){nextTreeCrush=Time.time+.25f;driveRoute.Crush(before,next,this);}
+        // Giant head reaches the rear of the car before the root walks through it.
+        if(gap<=10 && Vector3.ProjectOnPlane(head.position-driveCar.transform.position,Vector3.up).magnitude<8)
+        {VehicleCaught=true;StopHunt();}
+    }
+
     public bool IsDead => dying;
     public Transform BurningBody => body;
     public float DistanceToTarget => target!=null?Vector3.Distance(transform.position,target.position):100;
@@ -86,6 +119,7 @@ public class ForestSpider : MonoBehaviour
     {fallenLogs.Add(new[]{a,b});RefreshNavigation();}
     public void TreeBroken(Vector3 world)
     {
+        if(driveRoute!=null)return;
         // Only refresh the affected cells, never thousands of physics queries per falling tree.
         int center=Index(world),cx=center%Width,cz=center/Width;
         for(int z=Mathf.Max(0,cz-2);z<=Mathf.Min(Depth-1,cz+2);z++)
@@ -131,6 +165,7 @@ public class ForestSpider : MonoBehaviour
     private void Update()
     {
         if(body==null || dying || capturing)return;
+        if(driveRoute!=null){TickDriving();return;}
         if(chasing && (!Application.isFocused || (PlayerInteraction.Active!=null && PlayerInteraction.Active.InputSuspended)))
         {born+=Time.deltaTime;return;}
         if(growing)

@@ -167,6 +167,57 @@ public class ImportedForestVisual : MonoBehaviour
         gameObject.AddComponent<ForestBreakableTrees>().ConfigureGroups(groups);
         Cull();
     }
+    // Driving reuses the uploaded forest's terrain, all 273 tree prototypes and undergrowth.
+    // Each 76 m section has continuous collision; only the central vehicle lane is graded.
+    public void BuildDrivingSection(int section,ForestDriveRoute route)
+    {
+        Load();bark=Resources.Load<Material>("SuppliedForest/Bark");foliage=Resources.Load<Material>("SuppliedForest/Foliage");ground=Resources.Load<Material>("SuppliedForest/Ground");
+        float offset=section*Tile;
+        Batch terrain=new Batch();terrain.Append(source.ground,offset);
+        for(int i=0;i<terrain.v.Count;i++)
+        {
+            Vector3 p=terrain.v[i];p.x+=ForestDriveRoute.Center(p.z);
+            p.y*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(5.5f,11,Mathf.Abs(source.ground.v[i].x)))*.4f;terrain.v[i]=p;
+        }
+        Mesh floor=Draw("Imported_Driving_Terrain_"+section,terrain,ground,true);
+        visible[visible.Count-1].gameObject.AddComponent<MeshCollider>().sharedMesh=floor;
+        Dictionary<Vector2Int,CellBatch> cells=new Dictionary<Vector2Int,CellBatch>();
+        foreach(TreeData data in source.trees)
+        {
+            // Keep a continuous 9 m trunk-free corridor; added edge obstacles still leave 4.6 m.
+            if(Mathf.Abs(data.position.x)<4.5f+data.radius)continue;
+            Vector3 pos=data.position+Vector3.forward*offset;pos.x+=ForestDriveRoute.Center(pos.z);pos.y*=DriveGrade(data.position.x);
+            Vector2Int key=Cell(pos);if(!cells.TryGetValue(key,out CellBatch cell)){cell=new CellBatch();cells.Add(key,cell);}
+            ForestBreakableTrees.Tree record=new ForestBreakableTrees.Tree{position=pos,height=data.height,radius=data.radius,
+                trunkVertex=cell.trunk.v.Count,trunkIndex=cell.trunk.triangles.Count,crownVertex=cell.crown.v.Count,crownIndex=cell.crown.triangles.Count,
+                trunkVertexCount=data.trunk.v.Length,trunkIndexCount=data.trunk.triangles.Length,crownVertexCount=data.crown.v.Length,crownIndexCount=data.crown.triangles.Length};
+            AppendDriveTree(cell.trunk,data.trunk,data.position,pos);AppendDriveTree(cell.crown,data.crown,data.position,pos);
+            GameObject tree=new GameObject("Imported_Drive_Tree_Collider");tree.transform.SetParent(transform,false);tree.transform.localPosition=pos;
+            CapsuleCollider collider=tree.AddComponent<CapsuleCollider>();collider.radius=data.radius;collider.height=data.height;collider.center=Vector3.up*data.height*.5f;
+            record.collider=collider;cell.trees.Add(record);
+        }
+        List<ForestBreakableTrees> groups=new List<ForestBreakableTrees>();
+        foreach(KeyValuePair<Vector2Int,CellBatch> pair in cells)
+        {
+            CellBatch cell=pair.Value;Mesh trunk=Draw("Imported_Drive_Trunks",cell.trunk,bark),crown=Draw("Imported_Drive_Crowns",cell.crown,foliage);
+            GameObject go=new GameObject("Imported_Drive_Breakables");go.transform.SetParent(transform,false);
+            ForestBreakableTrees group=go.AddComponent<ForestBreakableTrees>();group.Configure(cell.trees,trunk,crown,bark,foliage);groups.Add(group);
+        }
+        gameObject.AddComponent<ForestBreakableTrees>().ConfigureGroups(groups);route.RegisterTrees(GetComponent<ForestBreakableTrees>());
+        Batch shrubs=new Batch();foreach(Prop prop in source.props)
+        {
+            if(Mathf.Abs(prop.position.x)<5)continue;
+            Vector3 pos=prop.position+Vector3.forward*offset;pos.x+=ForestDriveRoute.Center(pos.z);pos.y*=DriveGrade(prop.position.x);
+            AppendDriveTree(shrubs,prop.geometry,prop.position,pos);
+        }
+        Draw("Imported_Drive_Undergrowth",shrubs,foliage);Cull();
+    }
+    private static float DriveGrade(float x)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(5.5f,11,Mathf.Abs(x)))*.4f;
+    private static void AppendDriveTree(Batch batch,Geometry data,Vector3 origin,Vector3 destination)
+    {
+        int first=batch.v.Count;for(int i=0;i<data.v.Length;i++){batch.v.Add(data.v[i]-origin+destination);batch.n.Add(data.n[i]);batch.uv.Add(data.uv[i]);}
+        foreach(int index in data.triangles)batch.triangles.Add(first+index);
+    }
     private static Vector2Int Cell(Vector3 p)=>new Vector2Int(Mathf.FloorToInt((p.x+Half)/19),Mathf.FloorToInt(p.z/19));
     private Mesh Draw(string name,Batch batch,Material material,bool terrain=false)
     {

@@ -23,6 +23,11 @@ public class ForestEnding : MonoBehaviour
     private Light forestMoon;
     private CharacterController controller;
     private EscapeCarVehicle vehicle;
+    private ForestDriveRoute driveRoute;
+    private JeepDrivingController driving;
+    private bool followDriver;
+    private Vector3 seatedBody;
+    private Quaternion seatedRotation;
     private GhostChase actor;
     private Canvas endingCanvas;
     private TMP_FontAsset endingFont;
@@ -233,7 +238,7 @@ public class ForestEnding : MonoBehaviour
             Transform line=Box("Faded_Centre_Line",new Vector3(i*6,.039f,RoadZ),new Vector3(2.8f,.005f,.10f),carMetalMaterial);
             line.GetComponent<Collider>().enabled=false;
         }
-        GameObject car=new GameObject("Old_Escape_Sedan");car.transform.SetParent(forest,false);
+        GameObject car=new GameObject("Jeep_Grand_Wagoneer_1991");car.transform.SetParent(forest,false);
         car.transform.localPosition=new Vector3(5,.04f,RoadZ-1.6f);car.transform.localRotation=Quaternion.Euler(0,90,0);
         vehicle=car.AddComponent<EscapeCarVehicle>();
         vehicle.Build(carPaintMaterial,carMetalMaterial,carRubberMaterial,carSeatMaterial,carMetalMaterial);
@@ -360,6 +365,12 @@ public class ForestEnding : MonoBehaviour
         Image fade=CreateFade();
         for(float t=0;t<.25f;t+=Time.deltaTime){if(fade!=null)fade.color=new Color(0,0,0,t/.25f);yield return null;}
         if(fade!=null)fade.color=Color.black;
+        // Prepare a long extension using exactly the current uploaded 3D forest.
+        GameObject routeObject=new GameObject("Extended_Supplied_Forest_Driving");
+        routeObject.transform.SetPositionAndRotation(forest.TransformPoint(new Vector3(1500,0,RoadZ)),forest.rotation*Quaternion.Euler(0,90,0));
+        driveRoute=routeObject.AddComponent<ForestDriveRoute>();driveRoute.Build(vehicle,asphaltMaterial,stoneMaterial);
+        vehicle.transform.SetParent(driveRoute.transform,false);vehicle.transform.localPosition=new Vector3(0,.04f,60);vehicle.transform.localRotation=Quaternion.identity;
+        Physics.SyncTransforms();
         SeatDriver(view);
         if(vr)
         {
@@ -368,27 +379,57 @@ public class ForestEnding : MonoBehaviour
             SeatDriver(view);
         }
         // Keep a seat-relative BODY offset, so physical VR leaning remains tracked.
-        Vector3 seatedBody=vehicle.transform.InverseTransformPoint(transform.position);
-        Quaternion seatedRotation=Quaternion.Inverse(vehicle.transform.rotation)*transform.rotation;
-        if(view!=null && !vr)view.localRotation=Quaternion.Euler(0,-42,0);
+        seatedBody=vehicle.transform.InverseTransformPoint(transform.position);
+        seatedRotation=Quaternion.Inverse(vehicle.transform.rotation)*transform.rotation;
+        followDriver=true;
+        if(view!=null && !vr)view.localRotation=Quaternion.Euler(0,0,0);
         vehicle.DriverDoor.localRotation=Quaternion.identity;
         if(carDoorClose!=null)doorSound.PlayOneShot(carDoorClose);
         if(actor!=null)actor.gameObject.SetActive(false);
+        foreach(FlashlightPickup torch in GetComponentsInChildren<FlashlightPickup>(true))if(torch.IsHeld)torch.gameObject.SetActive(false);
         vehicle.StartEngine();
         if(vehicle.DriverMirror!=null)vehicle.DriverMirror.SetLive(true);
-        if(rainAudio!=null)rainAudio.volume=.11f;
+        SetDrivingRain();
         for(float t=0;t<.4f;t+=Time.deltaTime){if(fade!=null)fade.color=new Color(0,0,0,1-t/.4f);yield return null;}
         if(fade!=null)Destroy(fade.gameObject);
-        if(pursuit!=null)pursuit.BeginMirrorMoment(vehicle.transform);
-        float yaw=-42,pitch=0,elapsed=0,lookTime=0;
+        if(PlayerInteraction.Active!=null){PlayerInteraction.Active.InVehicle=true;PlayerInteraction.Active.InputSuspended=false;}
+        driving=vehicle.gameObject.AddComponent<JeepDrivingController>();driving.Begin(vehicle);
+        if(pursuit!=null)pursuit.BeginVehiclePursuit(driveRoute);
+        bool vrDriving=PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR;
+        if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage(vrDriving?
+            "Hold the wheel with GRIP and turn your hands.\nRIGHT TRIGGER: gas • LEFT TRIGGER: brake / reverse":
+            "W / S: accelerate / brake / reverse • A / D: steer\nKeep driving until lightning stops the child!",12);
+        float driveTime=0,driveYaw=0,drivePitch=0;bool trail=false;
+        float strikeTime=Random.Range(60f,90f);
+        while(driveTime<strikeTime)
+        {
+            if(GameMenu.IsVisible || !Application.isFocused || (PlayerInteraction.Active!=null && PlayerInteraction.Active.InputSuspended)){yield return null;continue;}
+            driveTime+=Time.deltaTime;
+            if(!vr && view!=null)
+            {
+                driveYaw=Mathf.Clamp(driveYaw+DesktopInput.LookDelta.x*2,-165,165);drivePitch=Mathf.Clamp(drivePitch-DesktopInput.LookDelta.y*2,-48,48);view.localRotation=Quaternion.Euler(drivePitch,driveYaw,0);
+            }
+            if(!trail && driveTime>=30){trail=true;driveRoute.EnterTrail();if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("The road ends! Steer between the trees. Reverse if you get stuck!",7);}
+            if(pursuit!=null)
+            {
+                pursuit.ShowDrivingCountdown(strikeTime-driveTime);
+                if(pursuit.VehicleCaught){yield return VehicleCapture(view,vr);yield break;}
+            }
+            yield return null;
+        }
+        // Lightning stops the child. The established back-seat Slendrina ending still follows.
+        if(pursuit!=null)yield return pursuit.DefeatVehicleHunter();
+        driving.BrakeToStop();
+        for(float t=0;t<4.5f && Mathf.Abs(driving.Speed)>.08f;t+=Time.deltaTime)yield return null;
+        driving.Stop();
+        if(pursuit!=null)pursuit.HideDrivingCountdown();
+        if(PlayerInteraction.Active!=null)PlayerInteraction.Active.InputSuspended=true;
+        if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("It's dead... Something is behind you.",7);
+        float yaw=driveYaw,pitch=drivePitch,elapsed=0,lookTime=0;
         bool revealed=false;
         while(true)
         {
             elapsed+=Time.deltaTime;
-            // Stop acceleration at the end of a short ride; the player can take time to look back.
-            float distance=elapsed<9f?Mathf.Min(elapsed,2f)*2.5f*Time.deltaTime:0;
-            vehicle.transform.position+=vehicle.transform.forward*distance;vehicle.AnimateWheels(distance);
-            transform.SetPositionAndRotation(vehicle.transform.TransformPoint(seatedBody),vehicle.transform.rotation*seatedRotation);
             if(!vr && view!=null)
             {
                 yaw=Mathf.Clamp(yaw+DesktopInput.LookDelta.x*2f,-175,175);
@@ -429,14 +470,49 @@ public class ForestEnding : MonoBehaviour
         yield return new WaitForSeconds(.8f);
         ShowEndCard(fade,"The END",true);
     }
+    private void SetDrivingRain()
+    {
+        if(rainAudio!=null){rainAudio.spatialBlend=0;rainAudio.volume=.34f;}
+        if(rain==null)return;
+        bool mobile=Application.isMobilePlatform || (PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR);
+        var main=rain.main;main.maxParticles=mobile?2200:5000;main.startSpeed=30;main.startLifetime=1.05f;main.startColor=new Color(.65f,.76f,.88f,.55f);
+        var emission=rain.emission;emission.rateOverTime=mobile?1350:3100;
+    }
+    private IEnumerator VehicleCapture(Transform view,bool vr)
+    {
+        driving.Stop();followDriver=false;FreezePlayer();
+        if(PlayerInteraction.Active!=null)PlayerInteraction.Active.IsGameOver=true;
+        if(pursuit!=null)pursuit.HideDrivingCountdown();
+        Vector3 origin=vehicle.transform.position;Quaternion rest=vehicle.transform.rotation;
+        if(vr)
+        {
+            // Throw the visible vehicle around a stable tracked headset, never rotate the headset.
+            for(float t=0;t<.65f;t+=Time.deltaTime)
+            {vehicle.transform.position=origin+Vector3.up*(t*t*8);vehicle.transform.rotation=rest*Quaternion.Euler(t*65,0,t*22);yield return null;}
+        }
+        else
+        {
+            for(float t=0;t<1.0f;t+=Time.deltaTime)
+            {
+                vehicle.transform.position=origin+Vector3.up*(8*t-2*t*t);vehicle.transform.rotation=rest*Quaternion.Euler(-t*32,0,t*18);
+                transform.SetPositionAndRotation(vehicle.transform.TransformPoint(seatedBody),vehicle.transform.rotation*seatedRotation);yield return null;
+            }
+        }
+        HorrorWorldEffects.Impact(.035f,.3f);
+        if(pursuit!=null)yield return pursuit.PlayCreatureCapture(view);
+        Image fade=CreateFade();if(fade!=null)fade.color=Color.black;
+        yield return new WaitForSeconds(.7f);ShowEndCard(fade,"YOU'RE DEAD!",true);
+    }
     private void LateUpdate()
     {
+        if(followDriver && vehicle!=null)transform.SetPositionAndRotation(vehicle.transform.TransformPoint(seatedBody),vehicle.transform.rotation*seatedRotation);
         if(rain!=null)rain.transform.position=HasStarted
             ? transform.position+Vector3.up*11+forest.forward*4
             : ForestPoint(new Vector3(0,11,14));
     }
     private void OnDestroy()
     {
+        if(driveRoute!=null)Destroy(driveRoute.gameObject);
         if(rainMaterial!=null)Destroy(rainMaterial);
         if(endBloodSprite!=null)Destroy(endBloodSprite);
         if(forest!=null)Destroy(forest.gameObject);

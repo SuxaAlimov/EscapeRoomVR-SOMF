@@ -104,3 +104,8 @@ Changes: redundant coplanar subdivisions resampled to a compact native grid;
 original periodic UV mapping and embedded color/normal/ORM images retained.
 Two ground-fitted remnants with irregular mud/ground blending; no new colliders.
 Import: Tools/Art/import_paving_stones.py. Provenance: paving_stones_source.json.
+
+Jeep Grand Wagoneer (1991), by geyges.
+https://sketchfab.com/3d-models/jeep-grand-wagoneer-1991-8efea05e4eec410c97ee17a02786af92
+License in supplied file: Sketchfab Standard. Uploaded by project owner.
+Native meshes retain the supplied body, interior, rig-part geometry, UVs and vertex colors; PBR metallic/roughness channels repacked for Unity.

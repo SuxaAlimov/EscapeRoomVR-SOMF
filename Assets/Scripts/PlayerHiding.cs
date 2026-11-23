@@ -35,7 +35,7 @@ public class PlayerHiding : MonoBehaviour
 
     private void Update()
     {
-        if (IsTransitioning) return;
+        if (IsTransitioning || (PlayerInteraction.Active!=null && PlayerInteraction.Active.InVehicle)) return;
         // A single owner handles input, so entering and exiting cannot happen
         // in the same frame when several hiding spots are nearby.
         if (IsHidden)

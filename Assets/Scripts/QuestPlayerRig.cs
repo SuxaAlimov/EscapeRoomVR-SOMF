@@ -129,7 +129,7 @@ public class QuestPlayerRig : MonoBehaviour
 
     private void Update()
     {
-        if (GameMenu.IsVisible || !IsVR || input==null || input.IsGameOver || input.InputSuspended || !Application.isFocused || (hiding != null && (hiding.IsHidden || hiding.IsTransitioning)) || !controller.enabled)
+        if (GameMenu.IsVisible || !IsVR || input==null || input.IsGameOver || input.InputSuspended || input.InVehicle || !Application.isFocused || (hiding != null && (hiding.IsHidden || hiding.IsTransitioning)) || !controller.enabled)
         {
             verticalVelocity = 0f;turnVelocity=0;
             return;

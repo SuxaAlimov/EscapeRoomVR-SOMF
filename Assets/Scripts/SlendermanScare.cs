@@ -32,6 +32,7 @@ public class SlendermanScare : MonoBehaviour
         bool moved=(transform.position-previousPlayerPosition).sqrMagnitude>.00004f;previousPlayerPosition=transform.position;
         if(input==null)return;
         if(input.IsGameOver){Cancel();return;}
+        if(input.InVehicle){if(showing)Cancel();return;}
         if(GameMenu.IsVisible || input.InputSuspended || !Application.isFocused)return;
         playSeconds+=Time.deltaTime;
         bool hidden=hiding!=null && hiding.IsHidden;
@@ -76,7 +77,7 @@ public class SlendermanScare : MonoBehaviour
         if(input.IsVR)VRComfort.Pulse(.18f,.1f);
         for(float t=0;t<1.25f;t+=Time.deltaTime)
         {
-            if(input.IsGameOver || input.InputSuspended){Cancel();yield break;}
+            if(input.IsGameOver || input.InputSuspended || input.InVehicle){Cancel();yield break;}
             // Remain in world space: the player can turn away, move past or run away.
             visual.Pose(t);yield return null;
         }

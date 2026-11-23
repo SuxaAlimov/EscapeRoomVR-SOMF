@@ -12,6 +12,7 @@ public class PlayerInteraction : MonoBehaviour
     public bool IsVR { get; set; }
     public bool IsGameOver { get; set; }
     public bool InputSuspended { get; set; }
+    public bool InVehicle {get;set;}
     public Transform View { get; set; }
     public Transform RightHand { get; set; }
     public Transform LeftHand { get; set; }
@@ -117,14 +118,14 @@ public class PlayerInteraction : MonoBehaviour
     public static bool Pressed(KeyCode key)
     {
         if(GameMenu.IsVisible)return false;
-        if (Active != null && (Active.IsGameOver || Active.InputSuspended)) return false;
+        if (Active != null && (Active.IsGameOver || Active.InputSuspended || Active.InVehicle)) return false;
         return Active != null && Active.IsVR ? Active.interactPressed : DesktopInput.Pressed(key);
     }
 
     public static bool TogglePressed(KeyCode key)
     {
         if(GameMenu.IsVisible)return false;
-        if (Active != null && (Active.IsGameOver || Active.InputSuspended)) return false;
+        if (Active != null && (Active.IsGameOver || Active.InputSuspended || Active.InVehicle)) return false;
         return Active != null && Active.IsVR ? Active.togglePressed : DesktopInput.Pressed(key);
     }
 

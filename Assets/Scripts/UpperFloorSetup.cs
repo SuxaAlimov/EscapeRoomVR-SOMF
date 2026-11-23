@@ -9,6 +9,7 @@ public class UpperFloorSetup : MonoBehaviour
     public Transform structure;
     private void Awake()
     {
+        HauntedPortrait.Install(structure);
         // Also clean an older scene retained in an editor session after pulling this fix.
         GameObject corridor=GameObject.Find("Long_Corridor_2");
         Transform cap=corridor!=null?corridor.transform.Find("Wall_Right_Back_Room6 (1)"):null;

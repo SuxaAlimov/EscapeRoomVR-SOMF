@@ -109,3 +109,6 @@ Jeep Grand Wagoneer (1991), by geyges.
 https://sketchfab.com/3d-models/jeep-grand-wagoneer-1991-8efea05e4eec410c97ee17a02786af92
 License in supplied file: Sketchfab Standard. Uploaded by project owner.
 Native meshes retain the supplied body, interior, rig-part geometry, UVs and vertex colors; PBR metallic/roughness channels repacked for Unity.
+
+Haunted canvas effects: registered generated variations of the existing Slendrina and family oil portraits; original artwork retained for idle states and the dream sequence.
+User-provided audio: muzyka-iz-filma-uzhasov-1.mp3 (intro, +9 dB gain), penniwais-padaet-effekt.mp3 (painted mouth), floraphonic-bone-break-6-218517.mp3 (family head turn). Original source filenames and SHA256 provenance are recorded in Tools/Art/haunted_portraits_manifest.json.

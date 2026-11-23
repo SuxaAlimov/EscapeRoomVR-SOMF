@@ -14,15 +14,20 @@ public class EscapeCarVehicle : MonoBehaviour
     private float wheelRoll;
     private AudioClip motorClip;
     private AudioSource motor;
-    private readonly List<Light> alarmLights=new List<Light>();
+    private readonly List<Light> headlights=new List<Light>();
+    private Light cabinLight;
+    private bool engineRunning;
+    private bool lampStateKnown,lastLampFlash,lastLampEngine,lastLampAlarm;
+    public const float HeadlightIntensity=900f;
     private Material mirrorHousing;
     private bool alarmFlashing;
     public CarWingMirror DriverMirror {get;private set;}
+    public CarWingMirror InteriorMirror {get;private set;}
     public Transform DriverDoor {get;private set;}
 
     public void Build(Material paint,Material metal,Material rubber,Material upholstery,Material window)
     {
-        mirrorHousing=metal;imported=ImportedJeepVisual.Create(transform);DriverDoor=imported.Parts[1];
+        mirrorHousing=rubber;imported=ImportedJeepVisual.Create(transform);DriverDoor=imported.Parts[1];
         for(int i=3;i<=6;i++)wheels.Add(imported.Parts[i]);
         BoxCollider collision=gameObject.AddComponent<BoxCollider>();collision.center=new Vector3(0,1.03f,-.15f);collision.size=new Vector3(1.96f,1.78f,4.56f);
         Body=gameObject.AddComponent<Rigidbody>();Body.mass=1900;Body.isKinematic=true;
@@ -31,9 +36,20 @@ public class EscapeCarVehicle : MonoBehaviour
         Body.useGravity=false;Body.centerOfMass=new Vector3(0,.42f,0);
         for(int side=-1;side<=1;side+=2)
         {
-            GameObject lamp=new GameObject("Jeep_Headlight");lamp.transform.SetParent(transform,false);lamp.transform.localPosition=new Vector3(side*.70f,.85f,2.21f);
-            Light light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.89f,.70f);light.range=42;light.spotAngle=64;light.innerSpotAngle=33;light.intensity=3.4f;alarmLights.Add(light);
+            GameObject lamp=new GameObject("Jeep_Headlight");lamp.transform.SetParent(transform,false);
+            // In front of the actual source lenses/bumper; aim at the road, not the horizon.
+            lamp.transform.localPosition=new Vector3(side*.68f,.91f,2.24f);lamp.transform.localRotation=Quaternion.Euler(5,side*3,0);
+            Light light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.90f,.76f);
+            light.range=60;light.spotAngle=62;light.innerSpotAngle=32;light.intensity=HeadlightIntensity;
+            light.renderMode=LightRenderMode.ForcePixel;light.shadows=LightShadows.None;headlights.Add(light);
         }
+        GameObject dome=new GameObject("Jeep_Wheel_And_Hands_Light");dome.transform.SetParent(transform,false);
+        dome.transform.localPosition=new Vector3(-.20f,1.78f,-.08f);
+        dome.transform.localRotation=Quaternion.LookRotation(SteeringWheel.localPosition-dome.transform.localPosition);
+        cabinLight=dome.AddComponent<Light>();cabinLight.type=LightType.Spot;cabinLight.color=new Color(1,.78f,.51f);
+        cabinLight.range=2.2f;cabinLight.spotAngle=112;cabinLight.innerSpotAngle=72;cabinLight.intensity=0;
+        cabinLight.renderMode=LightRenderMode.ForcePixel;cabinLight.shadows=LightShadows.None;
+        UpdateLamps(false);
     }
     public void SetDriving(bool enabled)
     {
@@ -56,17 +72,42 @@ public class EscapeCarVehicle : MonoBehaviour
     {if(motor!=null){motor.pitch=.75f+Mathf.Abs(speed)/16+Mathf.Abs(throttle)*.12f;motor.volume=.13f+Mathf.Abs(throttle)*.10f;}}
     public void AddDriverMirror(Material material)
     {
-        Transform glass=Box("Driver_Wing_Mirror",new Vector3(-1.015f,1.37f,.80f),new Vector3(.20f,.16f,.018f),carMirrorBody());
-        glass.localRotation=Quaternion.Euler(0,157.5f,0);
-        Collider c=glass.GetComponent<Collider>();c.enabled=false;Destroy(c);
-        DriverMirror=glass.gameObject.AddComponent<CarWingMirror>();DriverMirror.Configure(material);
+        if(DriverMirror!=null)return;
+        DriverMirror=CreateMirror("Driver_Wing_Mirror",new Vector3(-1.015f,1.37f,.80f),new Vector2(.20f,.16f),material);
+        InteriorMirror=CreateMirror("Interior_Rear_View_Mirror",new Vector3(.02f,1.64f,.31f),new Vector2(.30f,.095f),material);
+        InteriorMirror.transform.localRotation=Quaternion.Euler(0,161,0);
     }
-    private Material carMirrorBody()=>mirrorHousing;
+    private CarWingMirror CreateMirror(string name,Vector3 position,Vector2 size,Material material)
+    {
+        Transform glass=Box(name,position,new Vector3(size.x,size.y,.012f),mirrorHousing);
+        glass.localRotation=Quaternion.Euler(0,157.5f,0);
+        Collider collider=glass.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
+        // A dark rim behind the reflecting face, with no collision inside the cabin.
+        GameObject rim=new GameObject("Mirror_Rim",typeof(MeshFilter),typeof(MeshRenderer));rim.transform.SetParent(glass,false);
+        rim.transform.localPosition=new Vector3(0,0,-.65f);rim.transform.localScale=new Vector3(1.09f,1.20f,.50f);
+        rim.GetComponent<MeshFilter>().sharedMesh=glass.GetComponent<MeshFilter>().sharedMesh;rim.GetComponent<MeshRenderer>().sharedMaterial=mirrorHousing;
+        CarWingMirror mirror=glass.gameObject.AddComponent<CarWingMirror>();mirror.Configure(material);return mirror;
+    }
+    public void FocusMirrors(Transform focus,Transform rearWindowFocus=null)
+    {
+        if(DriverMirror!=null)DriverMirror.SetFocus(focus);
+        // A giant's head is above the roof: aim the inside mirror through the rear glass.
+        if(InteriorMirror!=null)InteriorMirror.SetFocus(rearWindowFocus!=null?rearWindowFocus:focus);
+    }
+    public void SetMirrorsLive(bool live)
+    {if(DriverMirror!=null)DriverMirror.SetLive(live);if(InteriorMirror!=null)InteriorMirror.SetLive(live);}
     public void SetAlarmFlashing(bool value){alarmFlashing=value;UpdateLamps(false);}
-    private void Update(){if(alarmFlashing)UpdateLamps(Mathf.Repeat(Time.time,1.0f)<.45f);}
+    private void Update()
+    {
+        UpdateLamps(alarmFlashing && Mathf.Repeat(Time.time,1.0f)<.45f);
+    }
     private void UpdateLamps(bool flash)
     {
-        foreach(Light lamp in alarmLights)lamp.intensity=alarmFlashing?(flash?3.4f:.05f):3.4f;
+        if(lampStateKnown && lastLampFlash==flash && lastLampEngine==engineRunning && lastLampAlarm==alarmFlashing)return;
+        lampStateKnown=true;lastLampFlash=flash;lastLampEngine=engineRunning;lastLampAlarm=alarmFlashing;
+        foreach(Light lamp in headlights)lamp.intensity=engineRunning?HeadlightIntensity:alarmFlashing?(flash?HeadlightIntensity:0):0;
+        if(imported!=null)imported.SetLampEmission(engineRunning || (alarmFlashing && flash),alarmFlashing && flash,engineRunning);
+        if(cabinLight!=null)cabinLight.intensity=engineRunning?1.2f:0;
     }
     private Transform Box(string name,Vector3 position,Vector3 scale,Material material)=>Shape(PrimitiveType.Cube,name,position,scale,material);
     private Transform Shape(PrimitiveType shape,string name,Vector3 position,Vector3 scale,Material material)
@@ -76,6 +117,7 @@ public class EscapeCarVehicle : MonoBehaviour
     }
     public void StartEngine()
     {
+        engineRunning=true;UpdateLamps(false);
         const int rate=22050;float[] samples=new float[rate*2];System.Random random=new System.Random(87);
         for(int i=0;i<samples.Length;i++)
         {
@@ -89,6 +131,6 @@ public class EscapeCarVehicle : MonoBehaviour
     {
         wheelRoll+=distance/.343f*Mathf.Rad2Deg;
     }
-    public void StopEngine(){if(motor!=null)motor.Stop();}
+    public void StopEngine(){engineRunning=false;UpdateLamps(false);if(motor!=null)motor.Stop();}
     private void OnDestroy(){if(motorClip!=null)Destroy(motorClip);}
 }

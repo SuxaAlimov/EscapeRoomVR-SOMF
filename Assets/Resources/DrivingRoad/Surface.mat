@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Fixed_Broken_Asphalt_Road
+  m_Shader: {fileID: 4800000, guid: 1860115de3b45ef1b3413c2b800a02ed, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _PavingBaseMap:
+        m_Texture: {fileID: 2800000, guid: 3b8b1df6caf344e193864281f3d5d319, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PavingNormalMap:
+        m_Texture: {fileID: 2800000, guid: 507706ff9f57449bbb8504401a62fde8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PavingORMMap:
+        m_Texture: {fileID: 2800000, guid: 87acca3df99859f0aa4239bcbae9e675, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _GroundMap:
+        m_Texture: {fileID: 2800000, guid: 72c30f483a6847f3a2eeb6fe709a756f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _GroundNormalMap:
+        m_Texture: {fileID: 2800000, guid: 507706ff9f57449bbb8504401a62fde8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _PavingNormalScale: 0.15
+    - _GroundNormalScale: 0.65
+    - _GroundSmoothness: 0.16
+    - _GroundMetallic: 0
+    - _Cutoff: 0.5
+    - _Cull: 2
+    m_Colors:
+    - _GroundColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []

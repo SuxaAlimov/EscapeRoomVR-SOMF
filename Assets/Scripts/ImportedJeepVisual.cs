@@ -7,6 +7,20 @@ using UnityEngine.Rendering;
 public class ImportedJeepVisual : MonoBehaviour
 {
     public Transform[] Parts {get;private set;}
+    [System.Serializable] private class Lamps{public int[] headlights,indicators,tails;}
+    private readonly List<Renderer> headlampSurfaces=new List<Renderer>(),indicatorSurfaces=new List<Renderer>(),tailSurfaces=new List<Renderer>();
+    private MaterialPropertyBlock lampProperties;
+    public void SetLampEmission(bool headlights,bool hazard,bool tails)
+    {
+        SetEmission(headlampSurfaces,headlights?new Color(5,4.5f,3.7f):Color.black);
+        SetEmission(indicatorSurfaces,hazard?new Color(6,1.6f,.08f):Color.black);
+        SetEmission(tailSurfaces,tails?new Color(1.2f,.025f,.005f):Color.black);
+    }
+    private void SetEmission(List<Renderer> surfaces,Color color)
+    {
+        if(lampProperties==null)lampProperties=new MaterialPropertyBlock();
+        foreach(Renderer renderer in surfaces){renderer.GetPropertyBlock(lampProperties);lampProperties.SetColor("_LampEmissionColor",color);renderer.SetPropertyBlock(lampProperties);}
+    }
     private readonly List<Mesh> meshes=new List<Mesh>();
     public static ImportedJeepVisual Create(Transform parent)
     {
@@ -19,6 +33,9 @@ public class ImportedJeepVisual : MonoBehaviour
     private void Build()
     {
         TextAsset data=Resources.Load<TextAsset>("SuppliedJeep/Geometry");if(data==null)throw new InvalidDataException("Missing supplied Jeep geometry");
+        TextAsset lampFile=Resources.Load<TextAsset>("SuppliedJeep/LampSurfaces");
+        if(lampFile==null)throw new InvalidDataException("Missing supplied Jeep lamp mapping");
+        Lamps lamps=JsonUtility.FromJson<Lamps>(lampFile.text);
         using(BinaryReader r=new BinaryReader(new MemoryStream(data.bytes)))
         {
             if(r.ReadInt32()!=0x4A454550 || r.ReadInt32()!=1)throw new InvalidDataException("Invalid Jeep geometry");
@@ -37,6 +54,13 @@ public class ImportedJeepVisual : MonoBehaviour
                 Mesh mesh=new Mesh{name="Supplied_Jeep_Part_"+part,indexFormat=vc>65535?IndexFormat.UInt32:IndexFormat.UInt16};mesh.vertices=v;mesh.normals=n;mesh.uv=uv;mesh.uv2=nu;mesh.uv3=mu;mesh.colors=colors;mesh.triangles=indices;mesh.RecalculateTangents();mesh.RecalculateBounds();meshes.Add(mesh);
                 Material mat=Resources.Load<Material>("SuppliedJeep/Material_"+material.ToString("000"));if(mat==null)throw new InvalidDataException("Missing supplied Jeep material "+material);
                 GameObject go=new GameObject("Jeep_Surface_"+part,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(Parts[group],false);go.GetComponent<MeshFilter>().sharedMesh=mesh;go.GetComponent<MeshRenderer>().sharedMaterial=mat;
+                if(group==0)
+                {
+                    Renderer renderer=go.GetComponent<Renderer>();
+                    if(System.Array.IndexOf(lamps.headlights,material)>=0)headlampSurfaces.Add(renderer);
+                    if(System.Array.IndexOf(lamps.indicators,material)>=0)indicatorSurfaces.Add(renderer);
+                    if(System.Array.IndexOf(lamps.tails,material)>=0)tailSurfaces.Add(renderer);
+                }
             }
             if(r.BaseStream.Position!=r.BaseStream.Length)throw new InvalidDataException("Trailing Jeep data");
         }

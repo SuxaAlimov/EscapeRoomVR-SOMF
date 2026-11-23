@@ -388,7 +388,7 @@ public class ForestEnding : MonoBehaviour
         if(actor!=null)actor.gameObject.SetActive(false);
         foreach(FlashlightPickup torch in GetComponentsInChildren<FlashlightPickup>(true))if(torch.IsHeld)torch.gameObject.SetActive(false);
         vehicle.StartEngine();
-        if(vehicle.DriverMirror!=null)vehicle.DriverMirror.SetLive(true);
+        vehicle.SetMirrorsLive(true);
         SetDrivingRain();
         for(float t=0;t<.4f;t+=Time.deltaTime){if(fade!=null)fade.color=new Color(0,0,0,1-t/.4f);yield return null;}
         if(fade!=null)Destroy(fade.gameObject);
@@ -409,7 +409,7 @@ public class ForestEnding : MonoBehaviour
             {
                 driveYaw=Mathf.Clamp(driveYaw+DesktopInput.LookDelta.x*2,-165,165);drivePitch=Mathf.Clamp(drivePitch-DesktopInput.LookDelta.y*2,-48,48);view.localRotation=Quaternion.Euler(drivePitch,driveYaw,0);
             }
-            if(!trail && driveTime>=30){trail=true;driveRoute.EnterTrail();if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("The road ends! Steer between the trees. Reverse if you get stuck!",7);}
+            if(!trail && driveTime>=30 && driveRoute.OnTrail){trail=true;driveRoute.EnterTrail();if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("The road ends! Steer between the trees. Reverse if you get stuck!",7);}
             if(pursuit!=null)
             {
                 pursuit.ShowDrivingCountdown(strikeTime-driveTime);

@@ -61,6 +61,8 @@ Material:
  p=root/('Material_%03d.mat'%i);p.write_text(s);meta(p,'NativeFormatImporter')
 for p in root.glob('Texture_*.png'):
  if p.stem not in used:p.unlink();Path(str(p)+'.meta').unlink(missing_ok=True)
+from configure_jeep_details import configure_lamps,configure_road
+configure_lamps(doc);configure_road()
 for path in ['ImportedJeepVisual','ForestDriveRoute','JeepDrivingController']:meta(Path('Assets/Scripts/'+path+'.cs'),'MonoImporter')
 for p in [Path('Assets/EnvironmentDetails/ModelCredits.txt'),Path('Assets/StreamingAssets/ModelCredits.txt')]:
  s=p.read_text();s+=('' if 'Jeep Grand Wagoneer (1991), by geyges.' in s else '\nJeep Grand Wagoneer (1991), by geyges.\nhttps://sketchfab.com/3d-models/jeep-grand-wagoneer-1991-8efea05e4eec410c97ee17a02786af92\nLicense in supplied file: Sketchfab Standard. Uploaded by project owner.\nNative meshes retain the supplied body, interior, rig-part geometry, UVs and vertex colors; PBR metallic/roughness channels repacked for Unity.\n');p.write_text(s)

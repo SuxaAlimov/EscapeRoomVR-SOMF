@@ -117,7 +117,7 @@ public class ForestPursuit : MonoBehaviour
     public void BeginVehiclePursuit(ForestDriveRoute route)
     {
         if(hunter!=null)hunter.BeginDrivingChase(route,vehicle);
-        if(vehicle!=null && vehicle.DriverMirror!=null && hunter!=null){vehicle.DriverMirror.SetFocus(hunter.MirrorFocus);vehicle.DriverMirror.SetLive(true);}
+        if(vehicle!=null && hunter!=null){vehicle.FocusMirrors(hunter.MirrorFocus,hunter.RearWindowFocus);vehicle.SetMirrorsLive(true);}
         if(music!=null){music.volume=.30f;if(!music.isPlaying)music.Play();}
     }
     public IEnumerator DefeatVehicleHunter()
@@ -126,7 +126,7 @@ public class ForestPursuit : MonoBehaviour
         {hunter.StopHunt();if(storm!=null)yield return storm.DefeatHunter();else yield return hunter.LightningDeath();}
     }
     public void EndWeather()
-    {carSequence=false;if(storm!=null)storm.StopStorm();if(music!=null)music.Stop();if(vehicle!=null && vehicle.DriverMirror!=null)vehicle.DriverMirror.SetLive(false);}
+    {carSequence=false;if(storm!=null)storm.StopStorm();if(music!=null)music.Stop();if(vehicle!=null)vehicle.SetMirrorsLive(false);}
     private void Caught()
     {
         if(finished || survivalComplete)return;StopHunt(true);if(ending!=null)ending.CaughtByForestCreature();

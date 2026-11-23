@@ -29,13 +29,16 @@ public class ForestSpider : MonoBehaviour
     private float grabAmount;
     private ForestDriveRoute driveRoute;
     private EscapeCarVehicle driveCar;
-    private float driveProgress,driveGrace;
+    private float driveProgress,driveSpeed;
+    private Transform rearWindowFocus;
+    public Transform RearWindowFocus=>rearWindowFocus!=null?rearWindowFocus:MirrorFocus;
     public bool VehicleCaught {get;private set;}
     public void BeginDrivingChase(ForestDriveRoute route,EscapeCarVehicle car)
     {
         if(dying)return;
         driveRoute=route;driveCar=car;chasing=true;mirrorPerformance=false;growing=false;grown=true;growth=6.4f;body.localScale=Vector3.one*growth;
-        motor.enabled=false;driveProgress=route.Progress(car.transform.position)-44;driveGrace=6;VehicleCaught=false;
+        if(rearWindowFocus==null){rearWindowFocus=new GameObject("Child_Rear_Window_Focus").transform;rearWindowFocus.SetParent(transform,false);rearWindowFocus.localPosition=new Vector3(0,1.4f,0);}
+        motor.enabled=false;driveProgress=route.Progress(car.transform.position)-32;driveSpeed=0;VehicleCaught=false;
         transform.SetPositionAndRotation(route.Point(driveProgress),route.transform.rotation);Animate(0);
         if(voice!=null)voice.Stop();
     }
@@ -43,9 +46,10 @@ public class ForestSpider : MonoBehaviour
     {
         if(!chasing || driveCar==null || driveRoute==null)return;
         if(GameMenu.IsVisible || !Application.isFocused || (PlayerInteraction.Active!=null && PlayerInteraction.Active.InputSuspended))return;
-        if(driveGrace>0){driveGrace-=Time.deltaTime;Animate(0);return;}
         float carProgress=driveRoute.Progress(driveCar.transform.position),gap=carProgress-driveProgress;
-        float speed=Mathf.Clamp(7.8f+(gap-28)*.13f,7.8f,14);
+        // Start moving on the first driving frame; acceleration gives time to press the gas.
+        driveSpeed=Mathf.MoveTowards(driveSpeed,Mathf.Clamp(8.5f+(gap-24)*.18f,8.5f,13.5f),3.5f*Time.deltaTime);
+        float speed=driveSpeed;
         driveProgress=Mathf.Min(carProgress-8.5f,driveProgress+speed*Time.deltaTime);
         Vector3 before=transform.position,next=driveRoute.Point(driveProgress);
         Vector3 carLocal=driveRoute.transform.InverseTransformPoint(driveCar.transform.position);

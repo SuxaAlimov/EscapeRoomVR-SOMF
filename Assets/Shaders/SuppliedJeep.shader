@@ -5,6 +5,7 @@ Shader "Escape Room/Supplied Jeep"
  [Normal]_BumpMap("Authored normal",2D)="bump"{}
  _MetallicGlossMap("Metallic/smoothness",2D)="white"{}
  _BaseColor("Tint",Color)=(1,1,1,1)
+ _LampEmissionColor("Lamp emission",Color)=(0,0,0,0)
  _Metallic("Metallic",Range(0,1))=1
  _Smoothness("Smoothness",Range(0,1))=1
  _BumpScale("Relief",Float)=1
@@ -36,7 +37,7 @@ Shader "Escape Room/Supplied Jeep"
 
  TEXTURE2D(_MetallicGlossMap);SAMPLER(sampler_MetallicGlossMap);
  CBUFFER_START(UnityPerMaterial)
- half4 _BaseColor;half _Metallic,_Smoothness,_BumpScale,_Cutoff;
+ half4 _BaseColor,_LampEmissionColor;half _Metallic,_Smoothness,_BumpScale,_Cutoff;
  CBUFFER_END
  struct Attributes {
  float4 positionOS:POSITION;float3 normalOS:NORMAL;float2 uv:TEXCOORD0;float2 normalUV:TEXCOORD1;float2 metalUV:TEXCOORD2;half4 color:COLOR;
@@ -66,10 +67,10 @@ Shader "Escape Room/Supplied Jeep"
  half4 albedo=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,input.uv.xy)*_BaseColor*input.color;clip(albedo.a-_Cutoff);
  half4 ms=SAMPLE_TEXTURE2D(_MetallicGlossMap,sampler_MetallicGlossMap,input.metalUV);
  half3 normal=MappedNormal(input.positionWS,input.uv.zw,UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap,sampler_BumpMap,input.uv.zw),_BumpScale),NormalizeNormalPerPixel(input.normalWS));
- SurfaceData surface=(SurfaceData)0;surface.albedo=albedo.rgb;surface.alpha=albedo.a;surface.metallic=ms.r*_Metallic;surface.specular=half3(.04,.04,.04);surface.smoothness=ms.a*_Smoothness;surface.occlusion=1;surface.normalTS=half3(0,0,1);
+ SurfaceData surface=(SurfaceData)0;surface.albedo=albedo.rgb;surface.alpha=albedo.a;surface.metallic=ms.r*_Metallic;surface.specular=half3(.04,.04,.04);surface.smoothness=ms.a*_Smoothness;surface.occlusion=1;surface.emission=_LampEmissionColor.rgb;surface.alpha=max(surface.alpha,saturate(max(_LampEmissionColor.r,max(_LampEmissionColor.g,_LampEmissionColor.b))));surface.normalTS=half3(0,0,1);
  InputData lighting=(InputData)0;lighting.positionWS=input.positionWS;lighting.positionCS=input.positionCS;lighting.normalWS=normal;lighting.viewDirectionWS=GetWorldSpaceNormalizeViewDir(input.positionWS);
  lighting.shadowCoord=TransformWorldToShadowCoord(input.positionWS);lighting.fogCoord=input.fog;lighting.vertexLighting=VertexLighting(input.positionWS,normal);lighting.bakedGI=SampleSH(normal);lighting.normalizedScreenSpaceUV=GetNormalizedScreenSpaceUV(input.positionCS);lighting.shadowMask=half4(1,1,1,1);
- half4 color=UniversalFragmentPBR(lighting,surface);color.rgb=MixFog(color.rgb,input.fog);color.a=albedo.a;return color;
+ half4 color=UniversalFragmentPBR(lighting,surface);color.rgb=MixFog(color.rgb,input.fog);color.a=surface.alpha;return color;
  }
  ENDHLSL
  }

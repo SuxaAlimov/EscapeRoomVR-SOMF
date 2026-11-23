@@ -5,7 +5,8 @@ using UnityEngine.Rendering;
 // Extended, streamed sections of the CURRENT uploaded forest, never the old primitive forest.
 public class ForestDriveRoute : MonoBehaviour
 {
-    public const float SectionLength=76,Length=1520;
+    public const float SectionLength=76,Length=1520,PavedEnd=420;
+    public bool OnTrail=>vehicle!=null && Progress(vehicle.transform.position)>=PavedEnd;
     private readonly Dictionary<int,GameObject> sections=new Dictionary<int,GameObject>();
     private readonly List<ForestBreakableTrees> trees=new List<ForestBreakableTrees>();
     private readonly List<GameObject> road=new List<GameObject>();
@@ -13,7 +14,8 @@ public class ForestDriveRoute : MonoBehaviour
     private EscapeCarVehicle vehicle;
     private Material asphalt,rock;
     private int nextObstacle;
-    private float nextStream,trailStart=float.PositiveInfinity;
+    private float nextStream;
+    private bool trailEntered;
     public static float Center(float z)
     {
         float t=Mathf.Max(0,z-160);return Mathf.Sin(t/62)*8*Mathf.SmoothStep(0,1,t/90);
@@ -27,7 +29,12 @@ public class ForestDriveRoute : MonoBehaviour
     }
     public void Build(EscapeCarVehicle car,Material roadMaterial,Material stone)
     {
-        vehicle=car;asphalt=roadMaterial;rock=stone;
+        vehicle=car;rock=stone;
+        Material source=Resources.Load<Material>("DrivingRoad/Surface");
+        if(source==null)throw new System.IO.InvalidDataException("Missing driving road blend material");
+        asphalt=new Material(source);
+        if(roadMaterial!=null && roadMaterial.HasProperty("_BaseMap"))asphalt.SetTexture("_PavingBaseMap",roadMaterial.GetTexture("_BaseMap"));
+        nextObstacle=Mathf.CeilToInt((PavedEnd+24)/27);
         Stream(8,true);BuildRoad();
         // A physical start boundary behind the player; no open edge to fall through.
         Boundary("Drive_Start_Bank",new Vector3(0,2,-6),new Vector3(80,5,2));
@@ -36,41 +43,53 @@ public class ForestDriveRoute : MonoBehaviour
     {
         GameObject go=new GameObject(name);go.transform.SetParent(transform,false);go.transform.localPosition=position;go.AddComponent<BoxCollider>().size=size;
     }
+    // The asphalt ends at a fixed place, authored before the player gets in.
+    // Feathered, broken shoulders and a muddy 22 m end blend use the exact ground UVs.
+    public static float AsphaltWeight(float across,float z)
+    {
+        float broken=1.3f*Mathf.Sin(across*2.7f)+.8f*Mathf.Sin(across*6.1f);
+        float shoulder=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.35f,4.3f+.12f*Mathf.Sin(z*.71f),Mathf.Abs(across)));
+        float end=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(PavedEnd-22+broken,PavedEnd-2+broken,z));
+        return shoulder*end;
+    }
     private void BuildRoad()
     {
-        for(int section=0;section<20;section++)
+        const int acrossCount=12;
+        for(int section=0;section<Mathf.CeilToInt(PavedEnd/SectionLength);section++)
         {
-            int count=20;Vector3[] p=new Vector3[(count+1)*2];Vector2[] uv=new Vector2[p.Length];int[] indices=new int[count*6];
-            for(int i=0;i<=count;i++)
+            float from=section*SectionLength,to=Mathf.Min(PavedEnd,(section+1)*SectionLength);
+            int count=Mathf.CeilToInt((to-from)/2);int width=acrossCount+1;
+            Vector3[] p=new Vector3[(count+1)*width];Vector2[] uv=new Vector2[p.Length],groundUV=new Vector2[p.Length];Color[] colors=new Color[p.Length];int[] indices=new int[count*acrossCount*6];
+            for(int row=0;row<=count;row++)
             {
-                float z=(section+i/(float)count)*SectionLength;
-                for(int side=0;side<2;side++){int v=i*2+side;p[v]=new Vector3(Center(z)+(side==0?-4:4),.018f,z);uv[v]=new Vector2(side*2,z/8);}
-                if(i<count){int a=i*2,k=i*6;indices[k]=a;indices[k+1]=a+2;indices[k+2]=a+1;indices[k+3]=a+1;indices[k+4]=a+2;indices[k+5]=a+3;}
+                float z=Mathf.Lerp(from,to,row/(float)count);
+                for(int col=0;col<=acrossCount;col++)
+                {
+                    float across=Mathf.Lerp(-4.5f,4.5f,col/(float)acrossCount),weight=AsphaltWeight(across,z);int index=row*width+col;
+                    p[index]=new Vector3(Center(z)+across,.004f+.014f*weight,z);uv[index]=new Vector2((across+4)/4,z/8);
+                    ImportedForestVisual.SampleGroundSurface(across,z,out float unused,out Vector2 surfaceUV);groundUV[index]=surfaceUV;colors[index]=new Color(weight,weight,weight,1);
+                    if(row<count && col<acrossCount)
+                    {
+                        int k=(row*acrossCount+col)*6,a=index;
+                        indices[k]=a;indices[k+1]=a+width;indices[k+2]=a+1;indices[k+3]=a+1;indices[k+4]=a+width;indices[k+5]=a+width+1;
+                    }
+                }
             }
-            Mesh mesh=new Mesh{name="Wet_Driving_Asphalt"};mesh.vertices=p;mesh.uv=uv;mesh.triangles=indices;mesh.RecalculateNormals();mesh.RecalculateTangents();owned.Add(mesh);
+            Mesh mesh=new Mesh{name="Wet_Driving_Asphalt"};mesh.vertices=p;mesh.uv=uv;mesh.uv2=groundUV;mesh.colors=colors;mesh.triangles=indices;mesh.RecalculateNormals();mesh.RecalculateTangents();owned.Add(mesh);
             GameObject go=new GameObject("Paved_Road_"+section,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(transform,false);go.GetComponent<MeshFilter>().sharedMesh=mesh;go.GetComponent<Renderer>().sharedMaterial=asphalt;road.Add(go);
         }
     }
     public void EnterTrail()
     {
-        if(!float.IsPositiveInfinity(trailStart))return;
-        // The asphalt ends ahead, so the road changes without removing collision under the car.
-        float z=Progress(vehicle.transform.position);trailStart=z+14;
-        for(int section=0;section<road.Count;section++)
-        {
-            Mesh mesh=road[section].GetComponent<MeshFilter>().sharedMesh;Vector3[] points=mesh.vertices;
-            for(int i=0;i<points.Length;i++)if(points[i].z>trailStart)points[i].y=-.035f;
-            mesh.vertices=points;mesh.RecalculateBounds();mesh.RecalculateNormals();
-        }
-        nextObstacle=Mathf.CeilToInt((trailStart+30)/27);
+        if(trailEntered)return;
+        trailEntered=true; // Notification only. Geometry never changes during the drive.
     }
     private void Update()
     {
         if(vehicle==null || Time.time<nextStream)return;nextStream=Time.time+.25f;
         float z=Progress(vehicle.transform.position);Stream(z,false);
         foreach(GameObject go in road)go.GetComponent<Renderer>().enabled=go.GetComponent<Renderer>().bounds.SqrDistance(vehicle.transform.position)<110*110;
-        if(!float.IsPositiveInfinity(trailStart))
-            while(nextObstacle*27<Mathf.Min(Length-30,z+170)){BuildObstacle(nextObstacle);nextObstacle++;}
+        while(nextObstacle*27<Mathf.Min(Length-30,z+170)){BuildObstacle(nextObstacle);nextObstacle++;}
     }
     private void Stream(float progress,bool initial)
     {
@@ -94,5 +113,5 @@ public class ForestDriveRoute : MonoBehaviour
         go.transform.localRotation=Quaternion.Euler(index*13,index*37,19);go.GetComponent<Renderer>().sharedMaterial=rock;
         go.GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
     }
-    private void OnDestroy(){foreach(Mesh mesh in owned)if(mesh!=null)Destroy(mesh);}
+    private void OnDestroy(){foreach(Mesh mesh in owned)if(mesh!=null)Destroy(mesh);if(asphalt!=null)Destroy(asphalt);}
 }

@@ -50,13 +50,13 @@ for side in [-1,1]:
 print('PASS 1.52 km route: all imported terrain seams meet, flat collision lane, curves bounded and passable obstacle gaps')
 # A reduced forward-speed/catch model checks fairness: steady driving survives; stopping is fatal.
 def simulate(stop_at=None):
- car=60.;hunter=16.;speed=0.;caught=False;dt=.02
+ car=60.;hunter=28.;speed=0.;hunter_speed=0.;caught=False;dt=.02
  for step in range(int(75/dt)):
   t=step*dt;target=12 if stop_at is None or t<stop_at else 0
   speed+=np.clip(target-speed,-2.8*dt,4.2*dt);car+=speed*dt
-  if t>=6:
-   gap=car-hunter;hs=np.clip(7.8+(gap-28)*.13,7.8,14);hunter=min(car-8.5,hunter+hs*dt)
-   if car-hunter<=10:caught=True;break
+  gap=car-hunter;desired=np.clip(8.5+(gap-24)*.18,8.5,13.5)
+  hunter_speed+=np.clip(desired-hunter_speed,-3.5*dt,3.5*dt);hunter=min(car-8.5,hunter+hunter_speed*dt)
+  if car-hunter<=10:caught=True;break
  return caught
 assert not simulate() and simulate(35)
 # Braking then holding reverse can recover from an obstacle; reverse never instantly flips velocity.
@@ -74,5 +74,5 @@ assert 'body.linearVelocity=car.transform.forward*speed' in drive and 'FreezeRot
 # Player's floor/room/model assets are preserved exactly from the fetched user commit.
 for path in ['Assets/Escape ROOM BEGINING SLENDRINA.unity','Assets/Scenes/Escape ROOM BEGINING SLENDRINA.unity','Assets/Resources/SuppliedForest/Geometry.bytes','Assets/EnvironmentDetails/HauntedFloor.mat']:
  assert Path(path).read_bytes()==subprocess.check_output(['git','show','bf0fc2f:'+path]),path
-print('PASS catch/survival/reverse scenarios, 30 s road transition, 60–90 s strike, retained back-seat death, original user scenes/floors/forest unchanged')
+print('PASS catch/survival/reverse scenarios, fixed road end reached around 30 s, 60–90 s strike, retained back-seat death, original user scenes/floors/forest unchanged')
 print('NOT RUN: Unity/shader compilation, live Touch input/physics, GPU frame time or APK/headset playtest')

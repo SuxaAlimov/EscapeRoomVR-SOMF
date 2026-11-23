@@ -48,10 +48,10 @@ Shader "Escape Room/Haunted Portrait"
     float down=eye.y-uv.y;
     float x=eye.x+sin(down*58+seed)*.0015+down*.009*(seed-1);
     float width=.0035+.0012*sin(down*39+seed);
-    float line=(1-smoothstep(width,width+.002,abs(uv.x-x)))*smoothstep(0,.01,down)*smoothstep(-.004,.012,growth-down);
+    float bloodTrail=(1-smoothstep(width,width+.002,abs(uv.x-x)))*smoothstep(0,.01,down)*smoothstep(-.004,.012,growth-down);
     float pulse=.001*sin(_BloodAge*4+seed);
     float drop=Oval(uv,float2(eye.x+sin(growth*58+seed)*.0015+growth*.009*(seed-1),eye.y-growth+pulse),float2(.0048,.010));
-    return saturate(max(line,drop)*smoothstep(0,.08,_Blood));
+    return saturate(max(bloodTrail,drop)*smoothstep(0,.08,_Blood));
    }
    void Head(int id,out float2 center,out float2 radius,out float angle,out float delay) {
     center=float2(.595,.925);radius=float2(.145,.14);angle=.72;delay=0;

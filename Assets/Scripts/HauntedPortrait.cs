@@ -7,6 +7,7 @@ public class HauntedPortrait : MonoBehaviour
     private static float nextScare;
     private static HauntedPortrait chosenSlendrina,chosenFamily;
     private Renderer canvas;
+    private Material effectMaterial;
     private MaterialPropertyBlock properties;
     private AudioSource sound;
     private AudioClip effect;
@@ -27,8 +28,7 @@ public class HauntedPortrait : MonoBehaviour
             if(renderer.GetComponentInParent<FallingPicture>()!=null || renderer.GetComponent<HauntedPortrait>()!=null)continue;
             Material material=Resources.Load<Material>("HauntedPortraits/"+(family?"Family":"Slendrina"));
             if(material==null){Debug.LogError("Missing haunted portrait material",renderer);continue;}
-            renderer.sharedMaterial=material;
-            HauntedPortrait painting=renderer.gameObject.AddComponent<HauntedPortrait>();painting.family=family;painting.Initialize(renderer);
+            HauntedPortrait painting=renderer.gameObject.AddComponent<HauntedPortrait>();painting.family=family;painting.effectMaterial=material;painting.Initialize(renderer);
         }
         nextScare=0;
     }
@@ -39,7 +39,19 @@ public class HauntedPortrait : MonoBehaviour
         sound.minDistance=1.3f;sound.maxDistance=9;sound.rolloffMode=AudioRolloffMode.Linear;sound.volume=family?.66f:.74f;
         effect=Resources.Load<AudioClip>("HauntedPortraits/"+(family?"FamilyTurn":"PortraitMouth"));
         torches=FindObjectsByType<FlashlightPickup>(FindObjectsInactive.Include,FindObjectsSortMode.None);
-        PushSurface();
+    }
+    private bool ActivateSurface()
+    {
+        bool supported=effectMaterial!=null && effectMaterial.shader!=null && effectMaterial.shader.isSupported;
+#if UNITY_EDITOR
+        if(supported && UnityEditor.ShaderUtil.ShaderHasError(effectMaterial.shader))supported=false;
+#endif
+        if(!supported)
+        {
+            Debug.LogError("Haunted portrait shader is unavailable; the original painting has been retained.",this);
+            enabled=false;return false;
+        }
+        canvas.sharedMaterial=effectMaterial;PushSurface();return true;
     }
     private bool CanPlay(PlayerInteraction input)
     {
@@ -63,6 +75,7 @@ public class HauntedPortrait : MonoBehaviour
         bool looking=Vector3.Angle(input.View.forward,-toEye)<65 && Clear(input.View.position,center,input);
         if(!selected && ((distance<=ApproachDistance && looking) || FlashlightHits(input)))
         {
+            if(!ActivateSurface())return;
             // Claim by actual encounter order, never by hierarchy order or for every copy.
             selected=true;if(family)chosenFamily=this;else {chosenSlendrina=this;bloodStarted=true;bloodAge=0;}
         }

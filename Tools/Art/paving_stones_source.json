@@ -1,0 +1,44 @@
+{
+  "source": "paving_stones_liquid__leaves_-_pbr_seamless (1).glb",
+  "sha256": "82c1a8c098ac2db0cc6074d9f196e504cc7d2b530b6c25536ea89063cd6e2c47",
+  "asset": {
+    "author": "-Arthur- (https://sketchfab.com/.arthur)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "source": "https://sketchfab.com/3d-models/paving-stones-liquid-leaves-pbr-seamless-87ae9aea9b55407089bb05668c94ba95",
+    "title": "Paving Stones (Liquid & Leaves) - PBR Seamless"
+  },
+  "sourceVertices": 337010,
+  "sourceTriangles": 663552,
+  "optimizedVertices": 1089,
+  "optimizedTriangles": 2048,
+  "coplanarHeightError": 4.887621042713095e-07,
+  "periodicUVError": 3.5809350462656653e-07,
+  "note": "Original coplanar source resampled without losing its surface; source UVs are exactly equivalent modulo seamless repeats; all three embedded PBR images copied unchanged.",
+  "patches": [
+    {
+      "name": "Old_House_Path_Remnant",
+      "center": [
+        -0.15,
+        24
+      ],
+      "size": 5.2,
+      "yaw": -7,
+      "seed": 0.7
+    },
+    {
+      "name": "Overgrown_Forest_Path_Remnant",
+      "center": [
+        0.25,
+        214
+      ],
+      "size": 5.6,
+      "yaw": 11,
+      "seed": 2.3
+    }
+  ],
+  "textureSHA256": {
+    "Albedo": "081f4d73b604162fcb28bff09cafa18d35ed2b4061afdc8c5e168aa07262b5b7",
+    "Normal": "18482e81d258b338c946e5c1b5fb8ec8fe3b10970171b46ac39a4c14895edd4b",
+    "ORM": "9e655244964c8ddac364efaefcafc634b997bb59f1afc64307bc01980ecf4446"
+  }
+}

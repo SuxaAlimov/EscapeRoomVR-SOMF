@@ -5,7 +5,7 @@ exec(Path(__file__).with_name('scene_utils.py').read_text())
 next_id=9400000000000;layout=json.loads(Path('Tools/Level/floor_surface_layout.json').read_text());assets=Path('Assets/EnvironmentDetails/InteriorFloors')
 def stable_guid(path):return uuid.uuid5(uuid.NAMESPACE_URL,'somf/interior-floor/v1/'+str(path)).hex
 for floor in layout['floors']:
- field(floor['meshFilter'],'m_Mesh',f'{{fileID: 4300000, guid: {floor["guid"]}, type: 3}}')
+ field(floor['meshFilter'],'m_Mesh','{fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}')
  go=floor['go'];flags=int(re.search(r'm_StaticEditorFlags: (\d+)',body(go))[1]);field(go,'m_StaticEditorFlags',str(flags|1))
  field(floor['renderer'],'m_ReflectionProbeUsage','1')
 # Cubemap importers use LDR, specular-prefiltered mipmaps, 128px faces (as in the reference).
@@ -52,7 +52,8 @@ def empty(name,p,parent='0'):
   else:b=b.replace('  m_Father:',f'  - {{fileID: {t}}}\n  m_Father:')
   setbody(parent,b)
  return go,t
-_,root=empty('Interior_Floor_Reflections',(0,0,0))
+root_go,root=empty('Interior_Floor_Reflections',(0,0,0))
+add_script(root_go,'InteriorFloorGeometry','  floors:\n'+''.join('  - {fileID: '+f['meshFilter']+'}\n' for f in layout['floors']))
 for probe in layout['probes']:
  go,t=empty(probe['name'],probe['position'],root);ident=alloc();b=body(go).replace('  m_Layer:',f'  - component: {{fileID: {ident}}}\n  m_Layer:');setbody(go,b)
  path=assets/'Reflections'/(probe['name']+'.png');blocks[ident]=['215','',f'''ReflectionProbe:

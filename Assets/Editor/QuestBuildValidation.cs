@@ -36,9 +36,9 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
             Fail("Use the configured Vulkan graphics API for Quest.");
         var perTarget=AssetDatabase.LoadAssetAtPath<XRGeneralSettingsPerBuildTarget>("Assets/XR/XRGeneralSettingsPerBuildTarget.asset");
         XRGeneralSettings general=perTarget!=null?perTarget.SettingsForBuildTarget(BuildTargetGroup.Android):null;
-        if(general==null || general.Manager==null || !general.InitManagerOnStart || !general.Manager.automaticLoading || !general.Manager.automaticRunning
+        if(general==null || general.Manager==null || !general.InitManagerOnStart || general.Manager.automaticLoading || general.Manager.automaticRunning
             || !general.Manager.activeLoaders.Any(loader=>loader!=null && loader.GetType().Name=="OpenXRLoader"))
-            Fail("Android OpenXR initialization is missing. Run Configure Android.");
+            Fail("Android OpenXR must initialize through XRGeneralSettings without duplicate manager callbacks. Run Configure Android.");
         OpenXRSettings settings=OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
         if(settings==null || settings.renderMode!=OpenXRSettings.RenderMode.SinglePassInstanced)
             Fail("Android OpenXR must use Single Pass Instanced rendering.");

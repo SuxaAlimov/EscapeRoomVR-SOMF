@@ -63,8 +63,10 @@ public static class QuestBuildSetup
         }
         generalData.FindProperty("m_InitManagerOnStart").boolValue = true;
         generalData.ApplyModifiedPropertiesWithoutUndo();
-        manager.automaticLoading = true;
-        manager.automaticRunning = true;
+        // XRGeneralSettings.InitManagerOnStart owns initialization/start/stop.
+        // Inactive target managers must not also run OnDisable/OnDestroy teardown.
+        manager.automaticLoading = false;
+        manager.automaticRunning = false;
         if (!XRPackageMetadataStore.AssignLoader(manager,
             "UnityEngine.XR.OpenXR.OpenXRLoader", BuildTargetGroup.Android))
             throw new InvalidOperationException("Could not assign the Android OpenXR loader.");

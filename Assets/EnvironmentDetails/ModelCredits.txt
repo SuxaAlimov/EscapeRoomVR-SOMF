@@ -78,3 +78,14 @@ Unity cached geometry/materials. Original hand_idle animation and reaching-hand
 pose retained; normalized to 2.6 m and oriented for the in-game apparition.
 Import source: Tools/Art/import_slenderman.py; provenance: slenderman_source.json.
 Appearance sound: rrrr.mp3 supplied by the project owner, copied without editing.
+
+
+INTERIOR FLOOR SURFACES (VIDEO REFERENCE UPDATE)
+Existing project WeatheredOak albedo retained unchanged. New normal, height and
+RGB-specular/alpha-gloss maps are analytical derivatives of that same image.
+No new external wood photograph or license is introduced.
+World-sized cube UVs and separate lightmap UV imports: build_floor_surfaces.py.
+Static reflection panoramas: offline Blender captures of the authored house
+primitives/materials, approximate night ambient, without runtime actors/dressing.
+These are prepared environment maps, not a Unity GI or lightmap bake.
+Source tools: Tools/Art/export_floor_capture_scene.py and bake_floor_reflections.py.

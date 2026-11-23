@@ -90,3 +90,17 @@ Static reflection panoramas: offline Blender captures of the authored house
 primitives/materials, approximate night ambient, without runtime actors/dressing.
 These are prepared environment maps, not a Unity GI or lightmap bake.
 Source tools: Tools/Art/export_floor_capture_scene.py and bake_floor_reflections.py.
+
+
+OUTDOOR PAVING REMNANTS (USER-SUPPLIED MODEL)
+"Paving Stones (Liquid & Leaves) - PBR Seamless" by -Arthur-
+https://sketchfab.com/.arthur
+https://sketchfab.com/3d-models/paving-stones-liquid-leaves-pbr-seamless-87ae9aea9b55407089bb05668c94ba95
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Attribution/license verified from the supplied GLB's embedded asset metadata.
+Source: paving_stones_liquid__leaves_-_pbr_seamless (1).glb (1K textures).
+Changes: redundant coplanar subdivisions resampled to a compact native grid;
+original periodic UV mapping and embedded color/normal/ORM images retained.
+Two ground-fitted remnants with irregular mud/ground blending; no new colliders.
+Import: Tools/Art/import_paving_stones.py. Provenance: paving_stones_source.json.

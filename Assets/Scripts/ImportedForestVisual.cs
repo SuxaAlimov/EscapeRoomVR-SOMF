@@ -98,6 +98,33 @@ public class ImportedForestVisual : MonoBehaviour
         int a=Mathf.FloorToInt(u),b=Mathf.FloorToInt(v),c=Mathf.Min(a+1,source.resolution-1),d=Mathf.Min(b+1,source.resolution-1),n=source.resolution;
         return Mathf.Lerp(Mathf.Lerp(source.heights[b*n+a],source.heights[b*n+c],u-a),Mathf.Lerp(source.heights[d*n+a],source.heights[d*n+c],u-a),v-b)*RoadFade(z);
     }
+    // Exact rendered-triangle sample for terrain-fitted decorative surfaces.
+    // Existing terrain, collision and the gameplay height sampler are unchanged.
+    public static void SampleGroundSurface(float x,float z,out float height,out Vector2 uv)
+    {
+        Load();const int side=65;const float stepX=80f/64,stepZ=Tile/64;
+        int tile=Mathf.Clamp(Mathf.FloorToInt(z/Tile),0,5);float offset=tile*Tile,localZ=z-offset;
+        float column=Mathf.Clamp((x+40)/stepX,0,64);
+        float row=tile==0 && localZ<stepZ?Mathf.Clamp01((localZ+1)/(stepZ+1)):Mathf.Clamp(localZ/stepZ,0,64);
+        int left=Mathf.Min(63,Mathf.FloorToInt(column)),back=Mathf.Min(63,Mathf.FloorToInt(row));
+        float u=column-left,v=row-back;int a=back*side+left,b=a+side,c=a+1,d=b+1;
+        if(u+v<=1)
+        {
+            height=SurfaceVertexHeight(a,offset)*(1-u-v)+SurfaceVertexHeight(c,offset)*u+SurfaceVertexHeight(b,offset)*v;
+            uv=source.ground.uv[a]*(1-u-v)+source.ground.uv[c]*u+source.ground.uv[b]*v;
+        }
+        else
+        {
+            height=SurfaceVertexHeight(d,offset)*(u+v-1)+SurfaceVertexHeight(b,offset)*(1-u)+SurfaceVertexHeight(c,offset)*(1-v);
+            uv=source.ground.uv[d]*(u+v-1)+source.ground.uv[b]*(1-u)+source.ground.uv[c]*(1-v);
+        }
+    }
+    private static float SurfaceVertexHeight(int index,float offset)
+    {
+        Vector3 p=source.ground.v[index];float z=p.z+offset;
+        if(offset==0 && p.z<.001f)z=-1;
+        return p.y*RoadFade(z);
+    }
     public void Build()
     {
         Load();bark=Resources.Load<Material>("SuppliedForest/Bark");foliage=Resources.Load<Material>("SuppliedForest/Foliage");ground=Resources.Load<Material>("SuppliedForest/Ground");

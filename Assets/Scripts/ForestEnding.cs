@@ -188,6 +188,7 @@ public class ForestEnding : MonoBehaviour
         BuildRoadAndCar();
         ForestSetDressing dressing=GetComponent<ForestSetDressing>();
         if(dressing!=null)dressing.Build(forest,barkMaterial,stoneMaterial,groundMaterial,pineMaterial,Height);
+        forest.gameObject.AddComponent<ForestPavingPatches>().Build();
         BuildRain();
     }
     private Transform Box(string name,Vector3 position,Vector3 size,Material material)

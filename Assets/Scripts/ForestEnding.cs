@@ -400,7 +400,7 @@ public class ForestEnding : MonoBehaviour
             "Hold the wheel with GRIP and turn your hands.\nRIGHT TRIGGER: gas • LEFT TRIGGER: brake / reverse":
             "W / S: accelerate / brake / reverse • A / D: steer\nKeep driving until lightning stops the child!",12);
         float driveTime=0,driveYaw=0,drivePitch=0;bool trail=false;
-        float strikeTime=Random.Range(60f,90f);
+        float strikeTime=UnityEngine.Random.Range(60f,90f);
         while(driveTime<strikeTime)
         {
             if(GameMenu.IsVisible || !Application.isFocused || (PlayerInteraction.Active!=null && PlayerInteraction.Active.InputSuspended)){yield return null;continue;}

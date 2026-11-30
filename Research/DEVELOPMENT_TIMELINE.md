@@ -13,13 +13,19 @@ Dates below describe actual work on this research phase. Calendar date: **2026-1
 | 2026-11-30 | Compiled new C# classes/editor helpers against explicit Unity API facades; exercised inventory/opt-in/known-feature guards and row conversion. | Compile/logic checks only. The facades are outside `Assets`; they are not Unity assemblies or proof of Unity compatibility. |
 | 2026-11-30 | Added session validator, synthetic schema tests, integration audit and this documentation. | Eight synthetic schema-validator tests and the integration audit passed. Offline checks are separate from required editor/device testing. |
 
-## Not performed / no results claimed
+## Follow-up evidence reviewed on 2026-11-30
+
+After implementation, the developer ran Unity on Windows and supplied an Explorer screenshot, `events.jsonl` and `session_metadata.json`. The export contains 110 parseable events and 39 `frame_saved` records over 39.071008 seconds, with matching metadata counters, consistent IDs/times/frame references and no reported writer errors, failed frames or rejected writes. Mean capture interval is 1.006831 seconds. It ends with `player_death` and `state: closed`. This is a developer desktop acquisition smoke test, not a participant study or model evaluation. JPEG bytes were not supplied for inspection; no full image-integrity or visual-calibration check is claimed. Quest remains untested. A hiding transition completes about 4 ms after death in this export; this lifecycle edge case remains open.
+
+Prepared a dated progress addendum, editable Word report, combined nine-page proposal and bilingual demonstration notes in `Research/Progress_2026-11-30/` for the 1 December checkpoint. The original six proposal pages are preserved; future deadlines are explicitly proposed targets. Historical game-development dates are supported by Git commits and are distinct from research instrumentation completed on 30 November. No raw session exports are included in Git.
+
+## Not performed at the initial cloud implementation / no research results claimed
 
 - No real participant sessions or experimental trials.
 - No accuracy, hint-benefit, task-time or statistical evaluation.
 - No model training, rule-conditioned proactive hints or online assistance implementation in Phase 1.
 - No Unity Editor compilation/player build in the cloud workspace: Unity is unavailable here.
-- No real desktop GPU capture, native Unity JPEG encoding, live OpenXR input or Meta Quest playtest.
+- No real desktop GPU capture or native Unity JPEG encoding in the cloud workspace; the later user-supplied desktop smoke test is described above. No live OpenXR input or Meta Quest playtest was verified.
 - No measured headset frame time, temperature, battery cost or storage rate.
 
 ## Next work (planned, not dated as completed)

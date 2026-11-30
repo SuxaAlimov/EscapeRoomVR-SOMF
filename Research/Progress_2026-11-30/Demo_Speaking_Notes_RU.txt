@@ -1,0 +1,73 @@
+Демонстрация профессору — 1 декабря 2026
+
+Перед встречей
+1. Открой PDF VR_Escape_Room_Proposal_with_Progress_2026-11-30.pdf.
+   Первые 6 страниц — исходный proposal. Страницы 7–9 — обновление прогресса.
+2. Открой Unity на ветке research/phase1-data-collection. Дождись компиляции.
+3. В Escape Room → Research → Select recording settings включи Recording Enabled.
+4. Подготовь уже проверенную папку записи: frames/, events.jsonl, session_metadata.json.
+   Не удаляй её. Если живая демонстрация не получится, покажи сохранённую запись.
+5. В JSONL найди frame_saved, key_fragment_collection и inventory_changed.
+   У frame_saved путь frame.relative_path соответствует файлу из frames/.
+
+Что сказать по-русски
+
+«Моя исследовательская задача — помощник для VR escape room. Он должен
+понимать прогресс игрока и выбирать, когда подсказать и сколько раскрыть.
+Я хочу проверить, улучшает ли граф правил выбор подсказки по сравнению
+с моделью, которая анализирует только изображения.
+
+С октября я разрабатывал игровую среду: комнаты, двери, ключи, укрытия,
+персонажей и VR-взаимодействия. История коммитов подтверждает эти этапы.
+Это экспериментальная среда, но сама по себе она ещё не является AI-агентом.
+
+30 ноября я добавил исследовательскую запись. Она сохраняет примерно
+один кадр в секунду и действия игрока с общей шкалой времени. Запись
+необязательная и сохраняется локально в отдельную папку каждой сессии.
+
+Вот первый desktop-тест: 39 кадров и 110 событий за 39 секунд. Можно
+увидеть подбор фонарика, часть ключа, изменение инвентаря, двери,
+укрытия и смерть. Файлы журнала согласованы; ошибок записи не заявлено.
+Это проверка сбора данных, а не результат оценки AI.
+
+Следующие части — граф загадок, запуск визуальной модели, оценка прогресса,
+определение затруднений и подсказки трёх уровней. Сначала агент будет
+анализировать записи офлайн. Сроки каждого этапа вынесены в таблицу.
+
+Для оценки я сравню vision-only модель, таймер бездействия и вариант
+с графом. Проверю точность определения затруднений, время подсказки
+и количество спойлеров. Если данных мало, покажу пилот и прямо укажу
+ограничения, не буду заявлять обобщение на новые комнаты без тестов».
+
+Short English version
+
+“My project studies when a VR escape-room assistant should intervene and
+how much information it should reveal. The research question is whether
+conditioning on a puzzle-rule graph improves assistance over vision alone.
+
+The existing Unity game is the experimental environment. The Git history
+documents development since October. On 30 November I implemented optional
+egocentric scene-frame capture and synchronized gameplay logging on a
+separate research branch.
+
+The first desktop smoke test contains 39 frames and 110 events over about
+39 seconds. It records interactions, inventory changes, hiding and death.
+The exported logs have consistent timestamps, identifiers and counts.
+This validates a first data-acquisition path; it does not demonstrate an
+AI assistant or model accuracy. Quest capture still needs validation.
+
+Next I will build the puzzle graph, test a visual model on the recordings,
+and implement progress estimation and a three-level hint policy. Initial
+experiments are offline. I will compare a vision-only baseline, an idle
+timer and the graph-conditioned method. The report separates completed
+work from proposed deadlines and lists the current limitations.”
+
+Вопросы профессору
+— Подходит ли небольшой офлайн-пилот как ближайший исследовательский этап?
+— Нужно ли формальное разрешение перед сессиями с добровольцами?
+— Какая точная дата следующего отчёта и что должно быть готово к ней?
+— Достаточно ли пока выбранного участка игры, а проверку новых комнат
+  расширить после проверки модели и доступных ресурсов?
+
+Не утверждай, что агент уже работает, что его точность измерена или что
+Quest-запись протестирована: этих результатов у нас пока нет.

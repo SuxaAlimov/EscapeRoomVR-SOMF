@@ -78,3 +78,16 @@ crashlytics-build.properties
 /ArtPreview/
 
 /Tools/Art/__pycache__/
+
+# Local research recordings and test build output (never participant data in git).
+/ResearchData/
+/Research/Tests/bin/
+/Research/Tests/obj/
+/Research/Tests/UnityCompile/bin/
+/Research/Tests/UnityCompile/obj/
+/Research/__pycache__/
+!/Research/Tests/WriterTests.csproj
+!/Research/Tests/UnityCompile/UnityCompile.csproj
+/Research/Tests/__pycache__/
+/Research/Recordings/
+/Research/sessions/

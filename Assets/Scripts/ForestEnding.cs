@@ -263,11 +263,12 @@ public class ForestEnding : MonoBehaviour
         if(close && PlayerInteraction.TryInteract(vehicle.transform,3f,KeyCode.E))
         {
             if(!HasCarKey())
-            {if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("You need the car key. Escape on foot!",5f);return;}
+            {EscapeRoom.Research.ResearchEvents.Puzzle(vehicle,"board_car",false,"missing_car_key");if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("You need the car key. Escape on foot!",5f);return;}
             // Boarding is allowed only beside the driver's side; the front bumper is not a door.
             Vector3 local=vehicle.transform.InverseTransformPoint(transform.position);
             if(local.x>-.65f || Mathf.Abs(local.z)>.95f)
-            {if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Go to the driver's door.",3f);return;}
+            {EscapeRoom.Research.ResearchEvents.Puzzle(vehicle,"board_car",false,"not_at_driver_door");if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Go to the driver's door.",3f);return;}
+            EscapeRoom.Research.ResearchEvents.Puzzle(vehicle,"board_car",true);
             finishing=true;exploring=false;if(pursuit!=null)pursuit.BoardCar();StartCoroutine(CarEscape());
         }
     }
@@ -276,6 +277,7 @@ public class ForestEnding : MonoBehaviour
         if(finishing)return;
         finishing=true;exploring=false;FreezePlayer();
         if(PlayerInteraction.Active!=null)PlayerInteraction.Active.IsGameOver=true;
+        EscapeRoom.Research.ResearchEvents.Outcome(this,false,"forest_creature_capture");
         StartCoroutine(CreatureDeath());
     }
     private IEnumerator CreatureDeath()
@@ -308,6 +310,7 @@ public class ForestEnding : MonoBehaviour
     {
         if(backdrop==null)backdrop=CreateFade();
         if(PlayerInteraction.Active!=null)PlayerInteraction.Active.IsGameOver=true;
+        EscapeRoom.Research.ResearchEvents.Outcome(this,words=="YOU WIN",words=="YOU WIN"?"forest_foot_escape":words=="The END"?"car_backseat_attack":"forest_creature_capture");
         if(rainAudio!=null)rainAudio.volume=.08f;
         if(vehicle!=null)vehicle.StopEngine();
         if(pursuit!=null)pursuit.EndWeather();
@@ -482,6 +485,7 @@ public class ForestEnding : MonoBehaviour
     {
         driving.Stop();followDriver=false;FreezePlayer();
         if(PlayerInteraction.Active!=null)PlayerInteraction.Active.IsGameOver=true;
+        EscapeRoom.Research.ResearchEvents.Outcome(this,false,"vehicle_creature_capture");
         if(pursuit!=null)pursuit.HideDrivingCountdown();
         Vector3 origin=vehicle.transform.position;Quaternion rest=vehicle.transform.rotation;
         if(vr)

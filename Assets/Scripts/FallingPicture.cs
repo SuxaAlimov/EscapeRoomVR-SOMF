@@ -31,6 +31,7 @@ public class FallingPicture : MonoBehaviour
     {
         if (HasFallen || body == null) return;
         HasFallen = true;
+        EscapeRoom.Research.ResearchEvents.Emit("picture_fell",this,"reveal_picture",reason:"physical_or_touch_trigger",actor:"system");
         foreach (Collider shape in GetComponentsInChildren<Collider>())
             if (shape.isTrigger) shape.enabled = false;
         body.isKinematic = false;

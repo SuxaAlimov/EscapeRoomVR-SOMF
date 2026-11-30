@@ -131,8 +131,14 @@ public class GameMenu : MonoBehaviour
             Text("Subtitle","ESCAPE THE HOUSE",panel.transform,new Vector2(460,40),new Vector2(x,165),17,new Color(.7f,.64f,.56f));
             Button("Start",new Vector2(x,68),StartRun);Button("Resume",new Vector2(x,-12),Resume,hasSession);
             Button("Settings",new Vector2(x,-92),()=>{page=Page.Settings;BuildPage();});Button("Quit",new Vector2(x,-172),Quit);
+            if(EscapeRoom.Research.ResearchRecorder.ToolsEnabled)
+            {
+                Entry research=Button("Research recording",new Vector2(x,-245),()=>{var recorder=GetComponent<EscapeRoom.Research.ResearchRecorder>();if(recorder!=null)recorder.ToggleRecording();BuildPage();});
+                research.text.fontSize=22;
+                research.caption=()=>{var recorder=GetComponent<EscapeRoom.Research.ResearchRecorder>();return recorder==null?"RESEARCH UNAVAILABLE":recorder.IsRecording?"RESEARCH: RECORDING / STOP":recorder.StartRequested?"RESEARCH: QUEUED / CANCEL":"RESEARCH: START";};
+            }
             selected=hasSession?1:0;
-            Text("Hint",wasVR?"POINT AND PRESS RIGHT TRIGGER":"ESC TO PAUSE  /  ARROWS + ENTER",panel.transform,new Vector2(560,45),new Vector2(x,-280),16,new Color(.57f,.54f,.50f));
+            Text("Hint",wasVR?"POINT AND PRESS RIGHT TRIGGER":"ESC TO PAUSE  /  ARROWS + ENTER",panel.transform,new Vector2(560,45),new Vector2(x,EscapeRoom.Research.ResearchRecorder.ToolsEnabled?-335:-280),16,new Color(.57f,.54f,.50f));
         }
         else if(page==Page.Settings)
         {

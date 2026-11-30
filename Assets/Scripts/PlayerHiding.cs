@@ -77,6 +77,7 @@ public class PlayerHiding : MonoBehaviour
         controllerWasEnabled = controller.enabled;
         controller.enabled = false;
         CurrentSpot = spot;
+        EscapeRoom.Research.ResearchEvents.Emit("hiding_enter_started",spot,"enter");
         IsTransitioning = true;
         if (movement != null) movement.ResetVerticalVelocity();
         StartCoroutine(EnterRoutine(spot));
@@ -88,6 +89,7 @@ public class PlayerHiding : MonoBehaviour
         if (doors != null) yield return doors.Animate(true);
         if (spot == null || spot.hidePoint == null)
         {
+            EscapeRoom.Research.ResearchEvents.Emit("hiding_enter_failed",spot,"enter","failure","hiding_spot_unavailable");
             CurrentSpot = null;
             IsTransitioning = false;
             controller.enabled = controllerWasEnabled;
@@ -106,6 +108,7 @@ public class PlayerHiding : MonoBehaviour
         }
         Physics.SyncTransforms();
         IsHidden = true;
+        EscapeRoom.Research.ResearchEvents.Emit("hiding_entered",spot,"enter");
         if (doors != null) yield return doors.AnimateHidden();
         IsTransitioning = false;
     }
@@ -128,6 +131,7 @@ public class PlayerHiding : MonoBehaviour
         // during the animation. Never teleport through a genuinely blocked exit.
         if (!TryExit(out Vector3 position, out Quaternion rotation))
         {
+            EscapeRoom.Research.ResearchEvents.Emit("hiding_exit_failed",CurrentSpot,"exit","failure","exit_blocked");
             if (doors != null) yield return doors.AnimateHidden();
             IsTransitioning = false;
             yield break;
@@ -142,6 +146,7 @@ public class PlayerHiding : MonoBehaviour
         Physics.SyncTransforms();
         if (movement != null) movement.ResetVerticalVelocity();
         IsHidden = false;
+        EscapeRoom.Research.ResearchEvents.Emit("hiding_exited",CurrentSpot,"exit");
         CurrentSpot = null;
         if (doors != null) yield return doors.Animate(false);
         controller.enabled = controllerWasEnabled;

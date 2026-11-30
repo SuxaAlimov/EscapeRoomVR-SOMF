@@ -1,0 +1,31 @@
+# Development timeline
+
+Dates below describe actual work on this research phase. Calendar date: **2026-11-30 (Asia/Tashkent)**. Session data timestamps are UTC, independently of this document's calendar convention. Earlier game development is not represented as earlier research-data-collection work.
+
+| Actual date | Work performed | Evidence/status |
+| --- | --- | --- |
+| 2026-11-30 | Inspected the repository, authoritative/legacy scenes, camera routing, inventory, interaction, hiding, outcomes and XR/package settings. Searched for existing research capture/loggers. | No implemented research recorder found; reused existing systems. Baseline `cd85050`. |
+| 2026-11-30 | Created separate branch `research/phase1-data-collection`. | No research changes merged into `main`. |
+| 2026-11-30 | Added opt-in settings, anonymous session storage, monotonic event clock, pose/inventory snapshots and actual gameplay hooks. | Recording disabled in the committed asset; no scene/XR/movement redesign. |
+| 2026-11-30 | Added low-resolution mono game-scene render capture, asynchronous readback, bounded background JPEG/file queue and known passthrough/AR-camera guards. | Implementation added; actual Unity GPU/Quest capture not run in this environment. |
+| 2026-11-30 | Added desktop F9/editor controls and an optional control in the existing desktop/VR menu; added terminal/pause/reload cleanup. | Engine lifecycle and UI flows still require Play Mode verification. |
+| 2026-11-30 | Ran actual C# filesystem-writer tests against the production writer source using a temporary .NET 8 SDK. | Six synthetic tests passed: order/drain, encoder failure, overflow, early I/O failure, no overwrite, path rejection. Not participant data or performance measurements. |
+| 2026-11-30 | Compiled new C# classes/editor helpers against explicit Unity API facades; exercised inventory/opt-in/known-feature guards and row conversion. | Compile/logic checks only. The facades are outside `Assets`; they are not Unity assemblies or proof of Unity compatibility. |
+| 2026-11-30 | Added session validator, synthetic schema tests, integration audit and this documentation. | Eight synthetic schema-validator tests and the integration audit passed. Offline checks are separate from required editor/device testing. |
+
+## Not performed / no results claimed
+
+- No real participant sessions or experimental trials.
+- No accuracy, hint-benefit, task-time or statistical evaluation.
+- No model training, rule-conditioned proactive hints or online assistance implementation in Phase 1.
+- No Unity Editor compilation/player build in the cloud workspace: Unity is unavailable here.
+- No real desktop GPU capture, native Unity JPEG encoding, live OpenXR input or Meta Quest playtest.
+- No measured headset frame time, temperature, battery cost or storage rate.
+
+## Next work (planned, not dated as completed)
+
+1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.
+2. Verify capture framing/color/orientation, passthrough exclusion, event completeness, pause/restart behavior and file export on the actual devices.
+3. Measure recording overhead and decide the acquisition settings/protocol before collecting study data.
+4. Collect approved study sessions and audit their actual contents; only then report dataset statistics.
+5. Design/evaluate the rule-conditioned hint policy in a later phase, keeping collection and experimental results distinct.

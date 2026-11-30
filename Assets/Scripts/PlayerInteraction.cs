@@ -35,6 +35,7 @@ public class PlayerInteraction : MonoBehaviour
     private void Awake()
     {
         Active = this;
+        EscapeRoom.Research.ResearchRecorder.Attach(this);
         moveAction=CreateStickAction("Quest Move","LeftHand");
         turnAction=CreateStickAction("Quest Turn","RightHand");
         hiding = GetComponent<PlayerHiding>();
@@ -171,7 +172,10 @@ public class PlayerInteraction : MonoBehaviour
         foreach (RaycastHit hit in hits)
         {
             if (Active != null && (hit.transform == Active.transform || hit.transform.IsChildOf(Active.transform))) continue;
-            if (hit.transform == target || hit.transform.IsChildOf(target)) return ConsumePress(key);
+            if (hit.transform == target || hit.transform.IsChildOf(target))
+            {
+                bool accepted=ConsumePress(key);if(accepted)EscapeRoom.Research.ResearchEvents.Emit("interaction_attempt",target,"pickup","accepted");return accepted;
+            }
             return false;
         }
         return false;
@@ -183,6 +187,8 @@ public class PlayerInteraction : MonoBehaviour
         if (!Pressed(key) || CameraTransform == null) return false;
         if (!Physics.Raycast(AimRay, out RaycastHit hit, distance,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
-        return (hit.transform == target || hit.transform.IsChildOf(target)) && ConsumePress(key);
+        bool accepted=(hit.transform == target || hit.transform.IsChildOf(target)) && ConsumePress(key);
+        if(accepted)EscapeRoom.Research.ResearchEvents.Emit("interaction_attempt",target,"interact","accepted");
+        return accepted;
     }
 }

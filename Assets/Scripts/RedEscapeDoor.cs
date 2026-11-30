@@ -21,6 +21,7 @@ public class RedEscapeDoor : MonoBehaviour
         ForestEnding outside=quest.GetComponent<ForestEnding>();
         if(outside!=null)outside.RevealOutdoorWeather();
         unlocked=true;
+        EscapeRoom.Research.ResearchEvents.Emit("door_interaction",this,"unlock_and_open");
         if(openSound!=null)audioSource.PlayOneShot(openSound);
         quest.ShowMessage("The chains are off. Get out into the forest!",8f);
     }

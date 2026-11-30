@@ -30,9 +30,11 @@ public class FlashlightPickup : MonoBehaviour
         SetPower(false);
     }
 
-    private void SetPower(bool on)
+    private void SetPower(bool on,string actor="player")
     {
+        bool changed=flashlightLight!=null && flashlightLight.enabled!=on;
         if(flashlightLight!=null)flashlightLight.enabled=on;
+        if(changed)EscapeRoom.Research.ResearchEvents.Emit("flashlight_toggle",this,on?"on":"off",actor:actor);
         if(lens!=null && lensOff!=null && lensOn!=null)lens.sharedMaterial=on?lensOn:lensOff;
     }
 
@@ -76,7 +78,8 @@ public class FlashlightPickup : MonoBehaviour
     public bool IsHeld => isPickedUp;
     public void DropForHaunting(Vector3 position,Quaternion rotation)
     {
-        isPickedUp=false;SetPower(false);transform.SetParent(null,true);transform.SetPositionAndRotation(position,rotation);
+        isPickedUp=false;SetPower(false,"system");transform.SetParent(null,true);transform.SetPositionAndRotation(position,rotation);
+        EscapeRoom.Research.ResearchEvents.Emit("flashlight_drop",this,"drop","success","haunting",actor:"system");
         foreach(Rigidbody body in GetComponentsInChildren<Rigidbody>(true)){body.isKinematic=true;body.useGravity=false;body.detectCollisions=false;}
         foreach(Collider shape in GetComponentsInChildren<Collider>(true))shape.enabled=false;
         BoxCollider pickup=GetComponent<BoxCollider>();if(pickup==null)pickup=gameObject.AddComponent<BoxCollider>();
@@ -87,6 +90,7 @@ public class FlashlightPickup : MonoBehaviour
     private void PickUpFlashlight()
     {
         isPickedUp = true;
+        EscapeRoom.Research.ResearchEvents.Emit("flashlight_pickup",this,"pickup");
 
         foreach (Rigidbody body in GetComponentsInChildren<Rigidbody>(true))
         {

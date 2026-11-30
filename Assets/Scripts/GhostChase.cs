@@ -359,6 +359,7 @@ public class GhostChase : MonoBehaviour
         CharacterController controller = player != null ? player.GetComponent<CharacterController>() : null;
         if (controller != null) controller.enabled = false;
         if (PlayerInteraction.Active != null) PlayerInteraction.Active.IsGameOver = true;
+        EscapeRoom.Research.ResearchEvents.Outcome(this,false,"slendrina_capture");
         agent.isStopped = true;
         agent.ResetPath();
         UpdateWarning(false);

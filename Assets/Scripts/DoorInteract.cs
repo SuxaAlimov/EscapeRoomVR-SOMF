@@ -38,10 +38,10 @@ public class DoorInteract : MonoBehaviour
         Transform view=PlayerInteraction.CameraTransform;
         Vector3 actor=opener!=null?opener.position:(view!=null?view.position:transform.position+transform.forward);
         if(view!=null && Vector3.Distance(view.position,transform.position)<2.5f)actor=view.position;
-        SetOpen(true,actor);
+        SetOpen(true,actor,true);
     }
 
-    private void SetOpen(bool value, Vector3? actor = null)
+    private void SetOpen(bool value, Vector3? actor = null,bool byEnemy=false)
     {
         if (isOpen == value) return;
         if(!value)
@@ -50,7 +50,8 @@ public class DoorInteract : MonoBehaviour
             CharacterController controller=player!=null?player.GetComponent<CharacterController>():null;
             if(controller!=null && controller.enabled)
                 foreach(Collider leaf in GetComponentsInChildren<Collider>())
-                    if(!leaf.isTrigger && leaf.bounds.Intersects(controller.bounds))return;
+                    if(!leaf.isTrigger && leaf.bounds.Intersects(controller.bounds))
+                    {EscapeRoom.Research.ResearchEvents.Emit("door_interaction",this,"close","failure","player_blocks_door");return;}
         }
         if(value)
         {
@@ -59,6 +60,7 @@ public class DoorInteract : MonoBehaviour
             openRotation=DoorOpening.AwayFrom(transform,closedRotation,leafCenter,position,openAngle);
         }
         isOpen = value;
+        EscapeRoom.Research.ResearchEvents.Emit("door_interaction",this,value?"open":"close",actor:byEnemy?"enemy":"player");
         AudioClip clip = value ? openSound : closeSound;
         if (clip != null && sound != null) sound.PlayOneShot(clip, 0.65f);
     }

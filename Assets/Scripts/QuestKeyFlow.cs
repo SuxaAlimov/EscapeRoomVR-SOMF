@@ -168,18 +168,20 @@ public class QuestKeyFlow : MonoBehaviour
     public void TakeFinalKey()
     {
         HasFinalKey=true;GetComponent<PlayerInventory>().AddKey("GoldenMazeKey");
+        EscapeRoom.Research.ResearchEvents.Puzzle(this,"take_final_key",true);
         ShowMessage("Now you can leave the maze, find a red door ASAP!!!!!",15f);
     }
     public bool UnlockExit()
     {
         if(ExitUnlocked)return true;
-        if(!CanExit)return false;
+        if(!CanExit){EscapeRoom.Research.ResearchEvents.Puzzle(this,"unlock_red_exit",false,"missing_fragments_or_final_key");return false;}
         ExitUnlocked=true;
         HasFinalKey=false;
         PlayerInventory pocket=GetComponent<PlayerInventory>();
         if(pocket!=null)pocket.RemoveKey("GoldenMazeKey");
         foreach(GoldenKeyPickup key in FindObjectsByType<GoldenKeyPickup>(FindObjectsSortMode.None))
             if(key.IsHeld)key.Consume();
+        EscapeRoom.Research.ResearchEvents.Puzzle(this,"unlock_red_exit",true);
         return true;
     }
     private Transform CreateKey(string name,int piece)

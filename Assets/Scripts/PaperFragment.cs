@@ -33,7 +33,8 @@ public class PaperFragment : MonoBehaviour
                 return;
             }
 
-            if(!inventory.AddFragment(fragmentID))return;
+            if(!inventory.AddFragment(fragmentID)){EscapeRoom.Research.ResearchEvents.Emit("key_fragment_collection",this,"collect_fragment","failure","inventory_rejected",fragmentID);return;}
+            EscapeRoom.Research.ResearchEvents.Emit("key_fragment_collection",this,"collect_fragment","success","",fragmentID,"fragments",inventory.GetFragmentCount(),inventory.requiredFragments);
             collected = true;
 
             Destroy(gameObject);

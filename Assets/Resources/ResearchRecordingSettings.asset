@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee37d9d0396b55d3bdd61b2ce161205d, type: 3}
   m_Name: ResearchRecordingSettings
   m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.Research.ResearchRecordingSettings
-  recordingEnabled: 0
+  recordingEnabled: 1
   startAutomaticallyOnGameplay: 1
   framesPerSecond: 1
   imageWidth: 512
@@ -25,4 +25,4 @@ MonoBehaviour:
   captureDuringInputSuspension: 0
   sceneLayers:
     serializedVersion: 2
-    m_Bits: 4294967263
+    m_Bits: 279

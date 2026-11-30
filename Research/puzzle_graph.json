@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "scope": "House key/exit pilot; forest and optional scenes are not fully modelled",
+  "created_date": "2026-11-30",
+  "source_commit": "a0f7c10",
+  "fragment_ids": [
+    "GoldenPart0",
+    "GoldenPart1",
+    "GoldenPart2",
+    "GoldenPart3",
+    "GoldenPart4",
+    "GoldenPart5",
+    "GoldenPart6",
+    "GoldenPart7",
+    "GoldenPart8",
+    "GoldenPart9"
+  ],
+  "grounded_rules": {
+    "required_fragments": 10,
+    "upstairs_fragments": 4,
+    "downstairs_fragments": 6,
+    "locations_randomized": true,
+    "camera_visibility_is_not_proof_of_notice": true,
+    "flashlight_required_for_exit": false,
+    "car_key_required_for_house_exit": false,
+    "maze_exit_is_final_win": false
+  },
+  "nodes": [
+    {
+      "id": "take_flashlight",
+      "scope": "optional",
+      "prerequisites": [],
+      "visual_cues": [
+        "flashlight"
+      ],
+      "source": [
+        "Assets/Scripts/FlashlightPickup.cs"
+      ],
+      "hints": {
+        "1": "A light source may help you inspect dark objects.",
+        "2": "Look for a handheld flashlight near your starting area.",
+        "3": "Approach the flashlight and use the pickup control; collecting it is optional for the key logic."
+      }
+    },
+    {
+      "id": "reveal_painting",
+      "scope": "optional",
+      "prerequisites": [],
+      "visual_cues": [
+        "painting"
+      ],
+      "source": [
+        "Assets/Scripts/FallingPicture.cs",
+        "Assets/Scripts/QuestKeyFlow.cs"
+      ],
+      "hints": {
+        "1": "Some decorations may conceal something.",
+        "2": "Try approaching movable paintings.",
+        "3": "One randomly selected eligible painting conceals a fragment. It must fall before that fragment can be collected; the exact painting is not known to this assistant."
+      }
+    },
+    {
+      "id": "collect_fragments",
+      "scope": "main",
+      "prerequisites": [],
+      "visual_cues": [
+        "key_fragment",
+        "painting",
+        "wardrobe",
+        "corridor",
+        "repeated_view"
+      ],
+      "source": [
+        "Assets/Scripts/QuestKeyFlow.cs:Awake",
+        "Assets/Scripts/FragmentInventory.cs:AddFragment"
+      ],
+      "hints": {
+        "1": "There may still be small clues you have overlooked.",
+        "2": "Search both floors and inspect movable paintings and hiding places.",
+        "3": "Collect ten distinct golden fragments: six downstairs and four upstairs. One is hidden behind a movable painting; locations vary between runs."
+      }
+    },
+    {
+      "id": "take_final_key",
+      "scope": "main",
+      "prerequisites": [
+        "collect_fragments"
+      ],
+      "visual_cues": [
+        "golden_key"
+      ],
+      "source": [
+        "Assets/Scripts/QuestKeyFlow.cs:SpawnFinalKey",
+        "Assets/Scripts/GoldenKeyPickup.cs"
+      ],
+      "hints": {
+        "1": "Completing the collection may have revealed something new.",
+        "2": "Look for a newly spawned golden key near your view.",
+        "3": "Pick up the complete floating golden key. Collecting all fragments alone does not unlock the exit."
+      }
+    },
+    {
+      "id": "unlock_red_exit",
+      "scope": "main",
+      "prerequisites": [
+        "take_final_key"
+      ],
+      "visual_cues": [
+        "red_door"
+      ],
+      "source": [
+        "Assets/Scripts/QuestKeyFlow.cs:UnlockExit",
+        "Assets/Scripts/RedEscapeDoor.cs"
+      ],
+      "hints": {
+        "1": "The completed item may fit an exit.",
+        "2": "Look for the red exit door.",
+        "3": "With all ten fragments collected and the complete key picked up, interact with the red door. The golden key is consumed when it unlocks."
+      }
+    },
+    {
+      "id": "leave_maze",
+      "scope": "main",
+      "prerequisites": [
+        "unlock_red_exit"
+      ],
+      "visual_cues": [
+        "red_door",
+        "forest"
+      ],
+      "source": [
+        "Assets/Scripts/EscapeFinish.cs"
+      ],
+      "hints": {
+        "1": "The way out of the house is open.",
+        "2": "Move through the unlocked exit into the forest.",
+        "3": "Cross the maze-exit trigger beyond the opened red door. This begins the forest sequence; it is not the final successful escape."
+      }
+    },
+    {
+      "id": "car_key",
+      "scope": "optional",
+      "prerequisites": [],
+      "visual_cues": [
+        "car_key"
+      ],
+      "source": [
+        "Assets/Scripts/CarKeyPickup.cs"
+      ],
+      "hints": {
+        "1": "An optional route may need a separate item.",
+        "2": "Look for a separate key with a black fob.",
+        "3": "The OptionalCarKey is separate from the ten golden fragments. It enables boarding the Jeep; this pilot does not model the full vehicle ending."
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# CPU or CUDA torch + torchvision must be installed for the platform first.
+# Colab normally includes both; verify them in the notebook's first cell.
+transformers==4.51.3
+Pillow>=10.0,<13
+matplotlib>=3.8,<4

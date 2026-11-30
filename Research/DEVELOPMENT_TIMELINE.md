@@ -28,6 +28,17 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
 - No real desktop GPU capture or native Unity JPEG encoding in the cloud workspace; the later user-supplied desktop smoke test is described above. No live OpenXR input or Meta Quest playtest was verified.
 - No measured headset frame time, temperature, battery cost or storage rate.
 
+## Offline assistant pilot completed later on 2026-11-30
+
+- Received the full developer session ZIP. The session validator passed for 110 events and 39 JPEG files; all images were fully decoded by Pillow during inference.
+- Added a code-grounded house-key graph (`puzzle_graph.json`), causal action/visual replay, discrete progress estimates, context gates, expert/companion timing and curated hint levels 1–3. This is a heuristic prototype, not a calibrated estimator or full VLM assistant.
+- Installed temporary CPU PyTorch 2.6.0 / torchvision 0.21.0 and ran the actual official pretrained MobileNetV3-Small ImageNet encoder on all 39 images. Produced 576-dimensional normalized embeddings and causal prior-view cosine similarities. No frame exceeded the engineering recurrence threshold of 0.97. Visual conditions abstained; the action-only companion emitted one nudge at 33 s. No help-need annotations or accuracy/benefit results exist.
+- Attempted the optional CLIP route. Hugging Face was denied by the enforced network policy; an access-change request was rejected by the published configuration. CLIP/Qwen inference is not claimed. The default frozen-encoder route uses official permitted PyTorch weights and is a distinct documented fallback allowed by the proposal.
+- Added a Colab notebook (all Python cells syntax-checked; Google Colab itself not executed), local interactive HTML report, architecture/puzzle diagrams, chart of actual visual similarity, annotation template and decision-level scoring CLI that rejects unannotated input.
+- Ran 23 Python tests (15 new assistant/scoring tests and eight existing session-validator tests). A separately labelled artificial repeated-image replay exercises graded hints; it is software-test evidence, not human data or part of the actual-session results.
+- Rendered the self-contained HTML in Chromium and verified embedded image display, slider updates, condition switching, the action-only hint at 33 s and visual abstention without JavaScript errors. Added a seven-slide editable presentation and updated the nine-page proposal; the original six proposal pages remain pixel-identical. Prepared a private downloadable demo bundle outside Git.
+- Raw recordings, image embeddings and the local report with embedded frames remain outside Git under ignored `ResearchData/`. The Unity game code is unchanged by this pilot. The post-death hiding record is ignored/flagged by the analyzer; the underlying Unity lifecycle issue remains open.
+
 ## Next work (planned, not dated as completed)
 
 1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.

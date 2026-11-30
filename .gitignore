@@ -89,5 +89,6 @@ crashlytics-build.properties
 !/Research/Tests/WriterTests.csproj
 !/Research/Tests/UnityCompile/UnityCompile.csproj
 /Research/Tests/__pycache__/
+/Research/**/__pycache__/
 /Research/Recordings/
 /Research/sessions/

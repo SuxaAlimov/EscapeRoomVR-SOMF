@@ -1,0 +1,117 @@
+OFFLINE COMPUTER VISION + RULE-GRAPH ASSISTANT PILOT
+Date: 30 November 2026. Individual research project: Sukhrob.
+
+Purpose
+The proposal asks whether a rule graph improves when/how much to help compared
+with vision alone. Computer Vision estimates visible evidence over time, not
+just the game's internal state. This pilot uses pretrained frozen visual
+features, an allowed fallback in the proposal. It is NOT a full VLM, a trained
+stuck-state classifier, or an accuracy/generalization study.
+
+Working components
+1. Existing Unity recorder: images/events with synchronized timestamps.
+2. puzzle_graph.json: code-grounded ten-fragment/final-key/red-exit dependencies;
+   six fragments downstairs, four upstairs; randomized locations. Flashlight
+   and car key are optional, not required prerequisites of the house exit.
+3. MobileNetV3-Small pretrained ImageNet encoder: 576-dimensional normalized
+   image embeddings; compare each frame only with frames >=3 seconds earlier.
+   A cosine threshold of .97 signals a repeated view; mean luminance <4 signals
+   insufficient visible evidence. These are uncalibrated engineering defaults.
+   Similar scenes need not mean the player is stuck, and visibility is not gaze.
+4. Causal replay: no future events/images, whitelist action events, no hidden
+   inventory/target-path leakage. Tracks confirmed/unknown puzzle progress.
+5. Optional hint policy: silence or curated levels 1–3; companion/expert timing,
+   cooldown, uncertain evidence/menu/hiding/terminal/forest suppression.
+6. Local HTML report and JSONL decisions; annotation template and scoring tool.
+
+Actual run (the uploaded developer session)
+All 39 JPEGs fully decoded; export validator passed. Actual pretrained weights
+were downloaded from torchvision's official PyTorch source and run on CPU.
+No frame met the .97 visual-recurrence threshold. Vision-only, graph+vision and
+graph+vision+actions abstained. Graph+actions companion emitted one level-1 hint
+at 33 seconds; expert and idle-timer conditions emitted none. This does not show
+that one method is better: there are no independent help-need annotations.
+
+The supplied recording is short and does not contain a labelled stuck episode.
+Do not lower a threshold just to manufacture a positive demonstration.
+controlled_replay.py provides a separate artificial repeated-image test, labelled
+NOT HUMAN DATA, to exercise levels 1–3. It is not included as experimental data.
+
+Model access
+Default feature encoder needs torch + torchvision + Pillow; CPU is sufficient.
+requirements-vision.txt also supplies the OPTIONAL CLIP text/image model path.
+Hugging Face access was blocked by this environment's enforced network policy;
+requesting extra access was rejected by its published configuration. CLIP was
+not run. It may be tried in Colab, where access/GPU availability must be checked.
+No Qwen model has been run or silently replaced with fabricated outputs.
+
+Colab (recommended for the demonstration)
+Open Research/notebooks/EscapeRoom_Research_Pilot.ipynb in Google Colab.
+Run cells in order; upload your session ZIP when prompted. Default MobileNet
+works on CPU or GPU. The notebook validates the session, runs actual inference,
+plots visual recurrence and creates a downloadable HTML/JSON result bundle.
+It records the checked-out Git commit and model/library versions. No paid API
+or API key is needed. Source weights download requires internet.
+Colab uploads leave your computer and are processed in Google's runtime; use
+only approved rendered-game recordings. Do not upload passthrough/personal data.
+
+Local commands (run from repository root)
+Install platform-appropriate PyTorch/torchvision, then:
+  python -m pip install -r Research/requirements-vision.txt
+  python Research/extract_session.py session.zip /new/empty/input_directory
+  python Research/validate_session.py /path/to/extracted/session
+  python Research/run_pilot.py --session /path/to/session --output ResearchData/pilot --vision
+  python Research/controlled_replay.py ResearchData/pilot/vision.jsonl ResearchData/pilot
+  python Research/plot_pilot.py ResearchData/pilot/vision.jsonl ResearchData/pilot
+  python -m unittest discover -s Research/Tests -p 'test_*.py'
+Optional unverified CLIP path: add --vision-engine clip to run_pilot.py.
+Offline without a model: omit --vision (explicitly event-only), or reuse a
+vision.jsonl with --evidence; image hashes/manifest are verified on reuse.
+
+Conditions / fairness
+vision_only vs graph_vision reuse identical cached embeddings with the same
+frame windows and lifecycle gate. The latter adds the graph; no additional model
+calls. Visual-only modes never mark collection solved from a glimpse.
+graph_events is a telemetry-only engineering check. graph_multimodal uses both
+visual evidence and allowed action events: it is a richer-input condition, not
+proof of a graph-only benefit. idle_timer uses elapsed player-action inactivity.
+Expert threshold45s, companion25s, cooldown30s. Comparisons here describe policy
+outputs only. Offline policy timestamps replay capture/journal availability;
+model inference delay is measured separately, not simulated as online latency.
+Existing lifecycle flags (menu/hiding/death) are shared gating signals, not
+puzzle-answer inputs. The post-death hiding record is flagged and ignored by
+the analyzer; the underlying Unity hiding race remains a separate open issue.
+
+Progress estimator limitations
+This version outputs discrete known/attempted/unknown, not calibrated per-step
+probabilities. Unseen/attempted state from visual evidence remains uncertain.
+Visible recurrence does not detect every form of struggle; new views can still
+contain repeated unsuccessful actions. Main graph covers house-key logic only.
+The policy is an engineering prototype; selecting useful timing/thresholds needs
+independent data. Avoid interpreting its level output as a validated diagnosis.
+No online Unity hints or gameplay/camera changes were made in this phase.
+
+Evaluation
+Have an independent annotator label decision times, stuck status and acceptable
+levels BEFORE inspecting policy output. Mark annotation status ANNOTATED; never
+copy predictions to create labels. Then:
+  python Research/evaluate_pilot.py decisions.jsonl annotations.json metrics.json
+Missing annotations are excluded, never assumed negative. The script scores
+intervention-decision F1 and acceptable-level agreement on labelled rows only.
+Episode timing, progress F1, spoiler/usefulness ratings, held-out-room/player
+splits, bootstrap intervals and trained-component seeds remain future work.
+Stable pseudonymous participant mapping is needed for participant-wise splits;
+the recorder currently rotates player IDs each session.
+
+Privacy / reproducibility
+Raw images/events and HTML reports with embedded images stay in ignored
+ResearchData/. Do not commit recordings, embeddings or session/player IDs.
+Only aggregate developer-pilot outputs and engineering diagrams are published.
+Code-grounded rules cite source files; model provenance captures weights URL,
+versions and thresholds. Generated controlled cases are explicitly synthetic.
+
+Tomorrow's minimum credible demonstration
+Show the original game, actual frames/events, graph dependencies, real encoder
+outputs and causal decisions. Show the controlled replay separately to explain
+hint levels. State that no quality/benefit metrics exist yet. The professor can
+then assess a working pilot rather than just screenshots or a planned agent.

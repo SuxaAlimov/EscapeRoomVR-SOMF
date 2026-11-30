@@ -14,17 +14,47 @@ Default: pretrained MobileNetV3-Small features measure visual recurrence. This i
 
 Run cells in order. CPU is sufficient; Colab GPU is optional. No API key or paid API is needed. Upload only approved rendered-game sessions: Colab processes uploads in Google's runtime. Raw recordings are not pushed to GitHub. Free runtime/internet availability is not guaranteed.
 ''')
+md("""## Load the research code ZIP (no GitHub login)
+Download `escape_research_code.zip` supplied with this notebook. Run the next
+cell and select that CODE ZIP. Later a separate cell asks for your SESSION ZIP.
+Do not upload a token or change repository visibility. The code bundle contains
+no recordings or model weights; normal dependency/model downloads still need internet.
+""")
 code('''from pathlib import Path
-import subprocess, sys, json
-REPO = Path('/content/EscapeRoomVR-SOMF')
-if not REPO.exists():
-    subprocess.run(['git','clone','--depth','1','--branch','research/phase1-data-collection',
-                    'https://github.com/SuxaAlimov/EscapeRoomVR-SOMF.git',str(REPO)],check=True)
-print('Source commit:', subprocess.check_output(['git','-C',str(REPO),'rev-parse','HEAD'],text=True).strip())
-subprocess.run([sys.executable,'-m','pip','install','-q','-r',str(REPO/'Research/requirements-vision.txt')],check=True)
+import subprocess, sys, json, tempfile, zipfile, stat, hashlib
+from google.colab import files
+uploaded_code = files.upload()
+if len(uploaded_code) != 1:
+    raise ValueError('Select only escape_research_code.zip here')
+code_archive = Path(next(iter(uploaded_code)))
+REPO = Path(tempfile.mkdtemp(prefix='escape_code_'))
+with zipfile.ZipFile(code_archive) as archive:
+    entries = archive.infolist()
+    if len(entries) > 200 or sum(x.file_size for x in entries) > 10_000_000:
+        raise ValueError('Unexpected code archive size')
+    paths = set()
+    for item in entries:
+        path = Path(item.filename)
+        target = (REPO / path).resolve()
+        if path.is_absolute() or '..' in path.parts or ':' in item.filename or chr(92) in item.filename or stat.S_ISLNK(item.external_attr >> 16):
+            raise ValueError('Unsafe code ZIP member')
+        if REPO not in target.parents or target in paths:
+            raise ValueError('Unsafe or duplicate ZIP member')
+        paths.add(target)
+    archive.extractall(REPO)
+manifest = json.loads((REPO / 'source_manifest.json').read_text())
+for name, expected in manifest['sha256'].items():
+    file = (REPO / name).resolve()
+    if REPO not in file.parents or hashlib.sha256(file.read_bytes()).hexdigest() != expected:
+        raise ValueError('Code bundle integrity mismatch')
+SOURCE_COMMIT = manifest['source_commit']
+print('Code source commit:', SOURCE_COMMIT)
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r',
+                str(REPO / 'Research/requirements-vision.txt')], check=True)
 import torch, torchvision
-print('Torch:',torch.__version__,'Torchvision:',torchvision.__version__,'GPU:',torch.cuda.is_available())
-sys.path.insert(0,str(REPO/'Research'))
+print('Torch:', torch.__version__, 'Torchvision:', torchvision.__version__,
+      'GPU:', torch.cuda.is_available())
+sys.path.insert(0, str(REPO / 'Research'))
 ''')
 md('''## Upload the complete session ZIP
 It must contain `frames/`, `events.jsonl`, `session_metadata.json`. The next cell checks paths and size, unpacks locally, and validates all frame references and JPEG dimensions. Do not upload an executable or passthrough recording.
@@ -40,7 +70,7 @@ if not archive_name.lower().endswith('.zip'): raise ValueError('ZIP required')
 SESSION=extract(Path(archive_name),Path(tempfile.mkdtemp(prefix='escape_input_')))
 metadata,events=validate(SESSION)
 OUTPUT=Path(tempfile.mkdtemp(prefix='escape_results_'))
-OUTPUT.joinpath('source_commit.txt').write_text(subprocess.check_output(['git','-C',str(REPO),'rev-parse','HEAD'],text=True))
+OUTPUT.joinpath('source_commit.txt').write_text(SOURCE_COMMIT)
 print('Session:',SESSION,'Results:',OUTPUT)
 ''')
 md('''## Inspect the actual rule graph

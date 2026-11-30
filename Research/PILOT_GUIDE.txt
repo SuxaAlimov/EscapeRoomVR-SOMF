@@ -47,7 +47,12 @@ No Qwen model has been run or silently replaced with fabricated outputs.
 
 Colab (recommended for the demonstration)
 Open Research/notebooks/EscapeRoom_Research_Pilot.ipynb in Google Colab.
-Run cells in order; upload your session ZIP when prompted. Default MobileNet
+Run cells in order. First upload escape_research_code.zip (small source bundle),
+then upload your session ZIP in the separate session-upload cell. The notebook
+does not clone GitHub: private-repository access needs no token or visibility
+change. Build a fresh bundle with:
+  python Research/notebooks/build_code_bundle.py /path/to/escape_research_code.zip
+Default MobileNet
 works on CPU or GPU. The notebook validates the session, runs actual inference,
 plots visual recurrence and creates a downloadable HTML/JSON result bundle.
 It records the checked-out Git commit and model/library versions. No paid API

@@ -3,9 +3,13 @@ from pathlib import Path
 import re,subprocess,ast
 root=Path(__file__).resolve().parents[1]
 config=(root/'Assets/Resources/ResearchRecordingSettings.asset').read_text()
-for field,value in [('recordingEnabled','0'),('framesPerSecond','1'),('imageWidth','512'),('imageHeight','288'),('allowSynchronousReadback','0')]:
+assert re.search(r'^  recordingEnabled: [01]$',config,re.M),'Invalid recording switch'
+if re.search(r'^  recordingEnabled: 1$',config,re.M):
+ print('NOTE: recording is enabled in the user-configured asset; gameplay will auto-record. Disable it in Inspector for a no-recording run.')
+for field,value in [('framesPerSecond','1'),('imageWidth','512'),('imageHeight','288'),('allowSynchronousReadback','0')]:
  assert re.search(r'^  '+field+': '+value+r'$',config,re.M),field
 settings=(root/'Assets/Research/ResearchRecordingSettings.cs').read_text();recorder=(root/'Assets/Research/ResearchRecorder.cs').read_text()
+assert 'public bool recordingEnabled=false;' in settings,'New settings objects must default to off'
 assert 'if(config==null || !config.recordingEnabled' in recorder and 'ResearchRecorder.Attach(this)' in (root/'Assets/Scripts/PlayerInteraction.cs').read_text()
 assert 'Stopwatch.StartNew' in recorder and 'capture_time_s=clock.Elapsed.TotalSeconds' in recorder and 'startUtc.AddSeconds(time)' in recorder
 assert 'SingleCameraRequest' in recorder and 'allowXRRendering=false' in recorder and 'CameraClearFlags.SolidColor' in recorder
@@ -36,5 +40,5 @@ for path in (root/'Assets/Research').iterdir():
 for name in ['README.md','DATA_SCHEMA.md','DEVELOPMENT_TIMELINE.md']:assert (root/'Research'/name).is_file(),name
 for path in (root/'Research').glob('*.py'):ast.parse(path.read_text())
 assert 'ResearchData' in (root/'.gitignore').read_text()
-print('PASS opt-in defaults, actual action/outcome hooks, shared clock, scene-only bounded capture, metadata, docs and unchanged scene/XR/game settings')
+print('PASS opt-in guard/type default, actual action/outcome hooks, shared clock, scene-only bounded capture, metadata, docs and unchanged scene/XR/game settings')
 print('NOT RUN: Unity/URP compilation, GPU readback, JPEG native encoder, live XR input or headset performance')

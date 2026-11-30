@@ -2,7 +2,7 @@
 
 Topic: **Rule-conditioned proactive hint assistance from egocentric visual streams in VR escape rooms.**
 
-This branch adds an optional local recorder to the existing Unity 6 game. It implements collection infrastructure, not a hint policy, vision model, experiment or evaluation result. Recording is **off in the committed settings**. No scenes, furniture, puzzles, XR providers or movement controls are rebuilt.
+This branch initially added an optional local recorder to the existing Unity 6 game. The later offline assistant pilot is linked at the end of this document. New settings objects default to off; **the developer subsequently enabled recording and selected layer mask 279 in commit `1c93ea8`, and those choices are preserved**. On this branch gameplay will auto-record until Recording Enabled is unchecked. No scenes, furniture, puzzles, XR providers or movement controls are rebuilt.
 
 ## Repository inspection (2026-11-30)
 

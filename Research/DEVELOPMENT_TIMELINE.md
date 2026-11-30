@@ -38,6 +38,7 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
 - Ran 23 Python tests (15 new assistant/scoring tests and eight existing session-validator tests). A separately labelled artificial repeated-image replay exercises graded hints; it is software-test evidence, not human data or part of the actual-session results.
 - Rendered the self-contained HTML in Chromium and verified embedded image display, slider updates, condition switching, the action-only hint at 33 s and visual abstention without JavaScript errors. Added a seven-slide editable presentation and updated the nine-page proposal; the original six proposal pages remain pixel-identical. Prepared a private downloadable demo bundle outside Git.
 - Raw recordings, image embeddings and the local report with embedded frames remain outside Git under ignored `ResearchData/`. The Unity game code is unchanged by this pilot. The post-death hiding record is ignored/flagged by the analyzer; the underlying Unity lifecycle issue remains open.
+- Preserved and merged the developer's concurrent commit `1c93ea8`, which enables the recording asset and selects layer mask 279. New settings type defaults still remain off; the current branch's configured asset is on. The integration audit now reports that explicit operator choice instead of treating every enabled research configuration as a failure.
 
 ## Next work (planned, not dated as completed)
 

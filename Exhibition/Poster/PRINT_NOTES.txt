@@ -1,0 +1,20 @@
+Escape Room: Slendrina — A4 exhibition poster
+Prepared: 1 December 2026
+
+Slendrina_A4.pdf: one A4 portrait page, 210 x 297 mm.
+Slendrina_A4.png: raster artwork, 1054 x 1492 pixels.
+Print the PDF at Actual size / 100%, A4 portrait, colour.
+Use a borderless printer if available; otherwise let the print shop fit within
+its printable area. Do not select A3 without reviewing resolution.
+
+The artwork was generated with image-generation assistance using the user's
+piano gameplay screenshot as visual reference. The central panel is an
+AI-assisted reproduction, not a pixel-identical embedding of the original
+screenshot. For a stricter original-screenshot version or higher print quality,
+replace it using the original PNG/JPEG capture. No 300 dpi claim is made: at A4
+this raster has approximately 127 pixels per inch.
+
+Required banner elements present in the design: game name, short description,
+large central gameplay-reference image. The exam PDF does not separately
+specify a Background section. The word Background could mean visual background
+or project context; confirm the lecturer's intended meaning before adding text.

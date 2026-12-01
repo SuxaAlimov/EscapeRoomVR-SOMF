@@ -7,15 +7,20 @@ using UnityEngine;
 public class InteriorFloorGeometry : MonoBehaviour
 {
     public MeshFilter[] floors;
+    [Tooltip("Set by Lighting/Prepare: preserve persistent authored meshes/UV2 used by the lightmapper.")]
+    public bool preserveAuthoredMeshes;
     private readonly List<Mesh> owned=new List<Mesh>();
     private Mesh sourceCube;
     private void Awake()
     {
         if(floors==null)return;
-        Mesh cube=GetBuiltinCube();sourceCube=cube;
+        Mesh cube=null;
         foreach(MeshFilter floor in floors)
         {
             if(floor==null)continue;
+            if(preserveAuthoredMeshes && floor.sharedMesh!=null && floor.sharedMesh.vertexCount>0 &&
+                floor.sharedMesh.uv2.Length==floor.sharedMesh.vertexCount)continue;
+            if(cube==null){cube=GetBuiltinCube();sourceCube=cube;}
             Mesh mesh=BuildSurface(cube,floor.transform);mesh.hideFlags=HideFlags.DontSave;
             floor.sharedMesh=mesh;owned.Add(mesh);
         }

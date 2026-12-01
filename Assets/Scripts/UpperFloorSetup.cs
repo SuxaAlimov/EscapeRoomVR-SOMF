@@ -18,7 +18,13 @@ public class UpperFloorSetup : MonoBehaviour
     private void Start()
     {
         // Interactive doors, paintings and hiding places remain outside this static batch.
-        if(structure!=null)StaticBatchingUtility.Combine(structure.gameObject);
+        if(structure!=null)
+        {
+            bool alreadyBatched=false;
+            foreach(Renderer renderer in structure.GetComponentsInChildren<Renderer>(true))
+                if(renderer.isPartOfStaticBatch){alreadyBatched=true;break;}
+            if(!alreadyBatched)StaticBatchingUtility.Combine(structure.gameObject);
+        }
         StartCoroutine(CheckNavigation());
     }
     private IEnumerator CheckNavigation()

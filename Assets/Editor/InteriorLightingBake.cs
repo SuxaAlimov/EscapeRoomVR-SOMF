@@ -228,9 +228,18 @@ public sealed class InteriorLightingBake : IProcessSceneWithReport, IPreprocessB
     public static void Bake()
     {
         Scene scene=Current();InteriorBakeProfile profile=All<InteriorBakeProfile>(scene).FirstOrDefault();
+        // BakeAsync() operates on loaded scenes in this Unity version. Never silently
+        // bake an unrelated scene opened additively alongside the game.
+        int loadedScenes=0;
+        for(int i=0;i<SceneManager.sceneCount;i++)if(SceneManager.GetSceneAt(i).isLoaded)loadedScenes++;
+        if(loadedScenes!=1)throw new InvalidOperationException("Keep only the game scene loaded before baking. Save and close other additively opened scenes first.");
         ValidatePrepared(scene,profile);EditorSceneManager.SaveScene(scene);
         pendingScene=scene;pendingProfile=profile;
-        if(!Lightmapping.BakeAsync(scene)){pendingProfile=null;throw new InvalidOperationException("Unity could not start the lightmapper. Check Console/Lighting window.");}
+        try
+        {
+            if(!Lightmapping.BakeAsync())throw new InvalidOperationException("Unity could not start the lightmapper. Check Console/Lighting window.");
+        }
+        catch {pendingProfile=null;throw;}
         Debug.Log("Unity lightmapper started. Wait until the Lighting progress finishes; then validate the bake and test the APK. No headset performance improvement has been measured yet.");
     }
     private static void BakeCompleted()

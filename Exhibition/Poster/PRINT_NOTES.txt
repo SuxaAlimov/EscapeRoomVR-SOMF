@@ -18,3 +18,9 @@ Required banner elements present in the design: game name, short description,
 large central gameplay-reference image. The exam PDF does not separately
 specify a Background section. The word Background could mean visual background
 or project context; confirm the lecturer's intended meaning before adding text.
+
+Slendrina_Key_A4.pdf / .png — prepared 2 December 2026.
+Promotional illustration variant: Slendrina with a golden key, seamless dark
+background, no central rectangular border. AI-assisted image edit; not a gameplay
+screenshot. One A4 portrait PDF page; raster 1054 x 1492 pixels (about 127 ppi).
+Print at Actual size / 100%, A4 portrait, colour. Original piano variant retained.

@@ -21,7 +21,7 @@ public static class InteriorFloorMeshRepair
     {if(state==PlayModeStateChange.EnteredEditMode)EditorApplication.delayCall+=RepairActive;}
     private static void RepairActive()
     {
-        if(EditorApplication.isPlayingOrWillChangePlaymode)return;
+        if(EditorApplication.isPlayingOrWillChangePlaymode || BuildPipeline.isBuildingPlayer)return;
         if(EditorApplication.isCompiling || EditorApplication.isUpdating){EditorApplication.delayCall+=RepairActive;return;}
         Scene scene=SceneManager.GetActiveScene();
         if(scene.IsValid() && scene.isLoaded && scene.name=="Escape ROOM BEGINING SLENDRINA")Repair(scene,true);

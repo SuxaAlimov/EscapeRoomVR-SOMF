@@ -284,9 +284,11 @@ public sealed class InteriorLightingBake : IProcessSceneWithReport, IPreprocessB
         {
             if(r==null || !Eligible(r,profile.includeFixedFurniture))throw new BuildFailedException("Interior bake: missing or no longer fixed surface. Prepare again.");
             Mesh mesh=r.GetComponent<MeshFilter>().sharedMesh;
-            if(!AssetDatabase.Contains(mesh) || mesh.uv2.Length!=mesh.vertexCount ||
-                (GameObjectUtility.GetStaticEditorFlags(r.gameObject)&StaticEditorFlags.ContributeGI)==0)
-                throw new BuildFailedException("Interior bake: missing persistent UV2/static flags on "+r.name);
+            if(!AssetDatabase.Contains(mesh))throw new BuildFailedException("Interior bake: authoring mesh is not a persistent asset on "+r.name+". Run Prepare, then rebake.");
+            if(mesh.vertexCount==0 || mesh.uv2.Length!=mesh.vertexCount)
+                throw new BuildFailedException("Interior bake: authoring UV2 missing on "+r.name+". Run Prepare, then rebake.");
+            if((GameObjectUtility.GetStaticEditorFlags(r.gameObject)&StaticEditorFlags.ContributeGI)==0)
+                throw new BuildFailedException("Interior bake: authoring Contribute GI flag missing on "+r.name+". Run Prepare, then rebake.");
         }
         foreach(InteriorFloorGeometry g in All<InteriorFloorGeometry>(scene))
             if(!g.preserveAuthoredMeshes)throw new BuildFailedException("Interior bake: runtime floor replacement would invalidate baked UVs. Prepare again.");
@@ -297,10 +299,10 @@ public sealed class InteriorLightingBake : IProcessSceneWithReport, IPreprocessB
         Scene scene=Current();InteriorBakeProfile profile=All<InteriorBakeProfile>(scene).FirstOrDefault();ValidatePrepared(scene,profile);
         ValidateBake(profile);Debug.Log("Interior bake validated: "+LightmapSettings.lightmaps.Length+" lightmaps, "+profile.surfaces.Length+" fixed surfaces. Test darkness, doors, flashlight and frame time on Quest; this check is not a performance measurement.");
     }
-    private static void ValidateBake(InteriorBakeProfile profile,bool checkSignature=true)
+    private static void ValidateBake(InteriorBakeProfile profile)
     {
         if(LightmapSettings.lightmaps.Length==0 || LightmapSettings.lightmaps.Any(m=>m.lightmapColor==null))throw new BuildFailedException("Interior bake: lightmaps not generated. Run Lighting/2. Bake lighting.");
-        if(string.IsNullOrEmpty(profile.lastBakeSignature) || checkSignature && profile.lastBakeSignature!=Signature(profile))throw new BuildFailedException("Interior bake: geometry/materials/lights/settings changed, or bake was not completed through Lighting/2. Rebake before building.");
+        if(string.IsNullOrEmpty(profile.lastBakeSignature) || profile.lastBakeSignature!=Signature(profile))throw new BuildFailedException("Interior bake: geometry/materials/lights/settings changed, or bake was not completed through Lighting/2. Rebake before building.");
         int mapped=profile.surfaces.Count(r=>r.lightmapIndex>=0 && r.lightmapIndex<LightmapSettings.lightmaps.Length);
         if(mapped==0)throw new BuildFailedException("Interior bake: no prepared surface has a lightmap assignment.");
         if(LightmapSettings.lightProbes==null || LightmapSettings.lightProbes.bakedProbes.Length==0)throw new BuildFailedException("Interior bake: no baked light probes for movable objects.");
@@ -309,20 +311,51 @@ public sealed class InteriorLightingBake : IProcessSceneWithReport, IPreprocessB
     }
     public void OnProcessScene(Scene scene,BuildReport report)
     {
-        // Do not block legacy/unprepared scenes; once the explicit profile is used, refuse stale bakes.
+        // Unity may replace persistent authoring meshes with transient build meshes and
+        // strip editor metadata. Do not use AssetDatabase.Contains, static editor flags,
+        // GlobalObjectIds or global editor LightmapSettings to validate this build copy.
         InteriorBakeProfile profile=All<InteriorBakeProfile>(scene).FirstOrDefault();
         if(profile==null || report==null)return;
-        ValidatePrepared(scene,profile);ValidateBake(profile,false);
+        if(string.IsNullOrEmpty(profile.lastBakeSignature))
+            throw new BuildFailedException("Interior bake: no completed source bake is recorded. Run Lighting/2. Bake lighting, then validate and save the scene.");
+        ValidateBuildCopy(scene,profile);
+    }
+    private static void ValidateBuildCopy(Scene scene,InteriorBakeProfile profile)
+    {
+        if(profile.surfaces==null || profile.surfaces.Length<100)
+            throw new BuildFailedException("Interior bake: prepared surface references missing in the build scene.");
+        foreach(MeshRenderer renderer in profile.surfaces)
+        {
+            MeshFilter filter=renderer!=null?renderer.GetComponent<MeshFilter>():null;
+            Mesh mesh=filter!=null?filter.sharedMesh:null;
+            if(mesh==null || mesh.vertexCount==0 || !mesh.HasVertexAttribute(VertexAttribute.TexCoord1))
+                throw new BuildFailedException("Interior bake: build mesh has no geometry/lightmap UV channel on "+(renderer!=null?renderer.name:"missing surface")+".");
+        }
+        foreach(InteriorFloorGeometry geometry in All<InteriorFloorGeometry>(scene))
+            if(!geometry.preserveAuthoredMeshes)throw new BuildFailedException("Interior bake: runtime floor preservation disabled in the build scene.");
     }
     public void OnPreprocessBuild(BuildReport report)
     {
-        // Authoring GlobalObjectIds are reliable before Unity creates transient build-scene copies.
+        // Authoring assets, flags and bake data are checked here, before conversion.
+        if(Lightmapping.isRunning)throw new BuildFailedException("Interior bake: wait for the bake to finish before building the APK.");
         foreach(EditorBuildSettingsScene entry in EditorBuildSettings.scenes.Where(s=>s.enabled))
         {
             Scene scene=SceneManager.GetSceneByPath(entry.path);
-            if(!scene.IsValid() || !scene.isLoaded)continue;
-            InteriorBakeProfile profile=All<InteriorBakeProfile>(scene).FirstOrDefault();
-            if(profile!=null){ValidatePrepared(scene,profile);ValidateBake(profile);}
+            Scene previous=SceneManager.GetActiveScene();
+            bool opened=!scene.IsValid() || !scene.isLoaded;
+            try
+            {
+                if(opened)scene=EditorSceneManager.OpenScene(entry.path,OpenSceneMode.Additive);
+                InteriorBakeProfile profile=All<InteriorBakeProfile>(scene).FirstOrDefault();
+                if(profile==null)continue;
+                SceneManager.SetActiveScene(scene);
+                ValidatePrepared(scene,profile);ValidateBake(profile);
+            }
+            finally
+            {
+                if(previous.IsValid() && previous.isLoaded)SceneManager.SetActiveScene(previous);
+                if(opened && scene.IsValid() && scene.isLoaded)EditorSceneManager.CloseScene(scene,true);
+            }
         }
     }
 }

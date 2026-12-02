@@ -26,6 +26,7 @@ public static class QuestBuildSetup
         throw new InvalidOperationException("Enable Input System Package (New) in Player Settings > Active Input Handling and restart Unity.");
 #endif
         var target = NamedBuildTarget.Android;
+        AppBrandingSetup.Configure();
         PlayerSettings.SetApplicationIdentifier(target,"com.somf.escaperoomvr");
         EditorUserBuildSettings.androidBuildSubtarget=MobileTextureSubtarget.ASTC;
         PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);

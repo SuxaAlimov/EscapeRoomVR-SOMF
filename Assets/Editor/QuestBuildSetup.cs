@@ -143,7 +143,16 @@ public static class QuestBuildSetup
             options = run ? BuildOptions.AutoRunPlayer : BuildOptions.None
         });
         if (report.summary.result != BuildResult.Succeeded)
-            throw new InvalidOperationException("Quest APK build failed. Check the Unity Console.");
+        {
+            string[] errors=report.steps.SelectMany(step=>step.messages)
+                .Where(message=>message.type==LogType.Error || message.type==LogType.Exception || message.type==LogType.Assert)
+                .Select(message=>message.content).Where(message=>!string.IsNullOrWhiteSpace(message)).Distinct().ToArray();
+            string path=Path.GetFullPath("Builds/Quest/LastBuildErrors.txt");
+            string details=errors.Length>0?string.Join("\n\n",errors):"Unity did not include a root error in BuildReport. Check the first red Console entry and Editor.log.";
+            try{File.WriteAllText(path,details);}
+            catch(Exception error){Debug.LogWarning("Could not save the build error report: "+error.Message);}
+            throw new BuildFailedException("Quest APK build "+report.summary.result+".\n"+details+"\nBuild error report: "+path);
+        }
         if(!Application.isBatchMode)EditorUtility.RevealInFinder("Builds/Quest/EscapeRoom.apk");
     }
 }

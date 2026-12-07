@@ -35,7 +35,7 @@ def frame_manifest(events):
     return sorted(frames,key=lambda x:x['capture_time_s'])
 
 class Assistant:
-    def __init__(self,graph=None,mode='graph_vision',style='expert',idle_seconds=None,cooldown=30):
+    def __init__(self,graph=None,mode='graph_vision',style='expert',idle_seconds=None,cooldown=30,min_observations=1):
         self.graph=graph or load_graph()
         if mode not in ('vision_only','graph_vision','graph_events','graph_multimodal','idle_timer'):raise ValueError('Unknown condition')
         if style not in ('expert','companion'):raise ValueError('Unknown style')
@@ -47,6 +47,8 @@ class Assistant:
         self.last_frame='';self.last_visual_progress=0;self.last_tick=-1;self.last_category=None
         self.context={'menu':False,'hiding':False,'suspended':False,'terminal':False,'forest':False}
         self.failures={};self.hint_counts={};self.warnings=[]
+        if type(min_observations) is not int or min_observations<1:raise ValueError('Invalid minimum observations')
+        self.min_observations=min_observations;self.stable_observations=0;self.observed_frame_ids=set()
 
     @property
     def uses_actions(self):return self.mode in ('graph_events','graph_multimodal','idle_timer')
@@ -91,14 +93,18 @@ class Assistant:
     def observe(self,record,now):
         if not self.uses_vision:return
         if record['capture_time_s']>now or record.get('available_time_s',record['capture_time_s'])>now:raise ValueError('Future visual evidence')
+        if record['frame_id'] in self.observed_frame_ids:raise ValueError('Duplicate visual frame')
         if record['capture_time_s']<self.last_visual:raise ValueError('Unordered visual evidence')
         scores=record['scores']
         if not scores or any(not math.isfinite(v) or v<0 or v>1 for v in scores.values()):raise ValueError('Invalid relative scores')
         ranked=sorted(scores,key=scores.get,reverse=True)
         margin=scores[ranked[0]]-(scores[ranked[1]] if len(ranked)>1 else 0)
         self.visual={ranked[0]:scores[ranked[0]]} if scores[ranked[0]]>=.24 and margin>=.04 and ranked[0] not in ('unclear','new_view') else {}
+        previous_time=self.last_visual
         self.last_visual=record['capture_time_s'];self.last_frame=record['frame_id']
+        self.observed_frame_ids.add(record['frame_id'])
         category=next(iter(self.visual),None)
+        self.stable_observations=(self.stable_observations+1 if category==self.last_category and self.last_visual-previous_time<=3 else 1) if category else 0
         if category and category!=self.last_category:self.last_visual_progress=now
         self.last_category=category
 
@@ -112,6 +118,7 @@ class Assistant:
             if t-self.last_action<self.threshold:result['reason']='recent_player_action';return result
             result.update(level=1,hint='Try a different approach or inspect another part of the room.',reason='idle_timer');self.last_hint=t;return result
         if self.uses_vision and (t-self.last_visual>3 or not self.visual):result['reason']='uncertain_or_missing_visual_evidence';return result
+        if self.uses_vision and self.stable_observations<self.min_observations:result['reason']='awaiting_visual_confirmation';return result
         anchor=self.last_progress if self.uses_actions else self.last_visual_progress
         if t-anchor<self.threshold:result['reason']='insufficient_stagnation';return result
         if self.mode=='vision_only':
@@ -121,6 +128,10 @@ class Assistant:
         if self.uses_vision:
             # Without action confirmation, do not claim a visual glimpse solved a puzzle.
             candidates=[n for n in candidates if set(n['visual_cues'])&set(self.visual)]
+            # A visible exit also supports explaining its unmet collection/key rule.
+            # Never infer possession from the image or reveal a hidden item location.
+            if not candidates and 'red_door' in self.visual:
+                candidates=[n for n in self.graph['nodes'] if n['id'] not in self.solved and n['scope']=='main' and set(n['prerequisites'])<=self.solved][:1]
         if not candidates:result['reason']='no_supported_graph_step';return result
         node=candidates[0];key=node['id'];count=self.hint_counts.get(key,0)
         level=min(3,1+count) if self.uses_actions else 1
@@ -128,8 +139,8 @@ class Assistant:
         self.hint_counts[key]=count+1;self.last_hint=t
         return result
 
-def replay(events,evidence=None,mode='graph_events',style='expert',idle_seconds=None,cooldown=30):
-    agent=Assistant(mode=mode,style=style,idle_seconds=idle_seconds,cooldown=cooldown)
+def replay(events,evidence=None,mode='graph_events',style='expert',idle_seconds=None,cooldown=30,min_observations=1):
+    agent=Assistant(mode=mode,style=style,idle_seconds=idle_seconds,cooldown=cooldown,min_observations=min_observations)
     evidence=sorted(evidence or [],key=lambda x:max(x['capture_time_s'],x.get('available_time_s',x['capture_time_s'])))
     decisions=[];i=j=0
     end=events[-1]['time_s'] if events else 0

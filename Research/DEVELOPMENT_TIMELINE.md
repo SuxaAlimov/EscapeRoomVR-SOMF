@@ -41,10 +41,39 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
 - Preserved and merged the developer's concurrent commit `1c93ea8`, which enables the recording asset and selects layer mask 279. New settings type defaults still remain off; the current branch's configured asset is on. The integration audit now reports that explicit operator choice instead of treating every enabled research configuration as a failure.
 - After the user's Colab startup failed with Git authentication/Markdown-URL errors, replaced GitHub cloning with an explicit small code-ZIP upload. The bundle records source commit and file hashes and contains no recordings/weights. A separate upload cell still accepts the gameplay session. Syntax and a clean-directory bootstrap/import check were run; no Google Colab runtime execution is claimed.
 
-## Next work (planned, not dated as completed)
+## 7 December 2026 — runnable offline visual hint agent
+
+- Verified `research/phase1-data-collection` against its remote before editing.
+  Existing GameMenu already explicitly aliases XR `CommonUsages`; no C# or scene
+  changes were required for this offline agent work.
+- Added `run_agent.py` with session ZIP/directory support, validation, real model
+  execution or explicitly supplied hash-checked cached evidence, five condition
+  journals, hint export, configuration/provenance and a browser demonstration.
+- Added two distinct consistent visual-observation gating, a three-second
+  freshness boundary, and rule support for a visible red door whose prerequisite
+  collection/key step remains incomplete. Seeing an object never establishes
+  completion. Existing lifecycle gates remain in effect.
+- Processed the supplied longer recording with actual frozen MobileNetV3:
+  289.159 seconds, 535 events, 162/162 frames; three recurrent-view observations.
+  The multimodal condition generated one level-1 hint; graph/events generated
+  five (one level 1, one level 2, three level 3); timer generated two; visual-only
+  and graph/vision without action progress generated zero. These are software
+  output counts, not annotated accuracy or user-benefit measurements.
+- CLIP implementation is available but downloading its weights was blocked by
+  this environment's Hugging Face network policy. No successful CLIP, Qwen,
+  Colab-runtime, live Quest, or semantic-recognition experiment is claimed.
+- Added a dedicated Colab agent notebook, updated recording-free code bundle,
+  and Russian instructions. Raw frames/embeddings/embedded-image HTML remain
+  local and ignored; they are not committed to GitHub.
+- Passed 31 Python tests and the integration audit. Chromium checks covered the
+  actual image, levels 1–3, condition selection, playback, final-session gate and
+  mobile layout without JavaScript errors. Notebook cells were syntax-checked;
+  Colab itself and Unity Editor were not executed here.
+
+## Remaining work (not completed)
 
 1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.
 2. Verify capture framing/color/orientation, passthrough exclusion, event completeness, pause/restart behavior and file export on the actual devices.
 3. Measure recording overhead and decide the acquisition settings/protocol before collecting study data.
 4. Collect approved study sessions and audit their actual contents; only then report dataset statistics.
-5. Design/evaluate the rule-conditioned hint policy in a later phase, keeping collection and experimental results distinct.
+5. Independently annotate difficulty/hint suitability and evaluate the implemented policy on held-out sessions; keep collection, software verification and experimental results distinct.

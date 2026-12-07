@@ -1,5 +1,16 @@
 # Phase 1 — research data collection
 
+## Visual hint agent added 7 December 2026
+
+The complete offline runner is now `run_agent.py`: session ZIP → validation →
+pretrained vision inference → progress memory/Puzzle Graph → graded hint or
+abstention → self-contained `agent.html`. See [the Russian launch guide](AGENT_GUIDE_RU.md)
+and [the agent Colab notebook](notebooks/EscapeRoom_Visual_Agent.ipynb).
+The verified route uses MobileNetV3 recurrence; CLIP object/scene description
+matching requires Hugging Face access and has not been run in this environment.
+This is an offline research prototype, not a deployed headset assistant or an
+evaluated claim about player benefit. Original collection documentation follows.
+
 Topic: **Rule-conditioned proactive hint assistance from egocentric visual streams in VR escape rooms.**
 
 This branch initially added an optional local recorder to the existing Unity 6 game. The later offline assistant pilot is linked at the end of this document. New settings objects default to off; **the developer subsequently enabled recording and selected layer mask 279 in commit `1c93ea8`, and those choices are preserved**. On this branch gameplay will auto-record until Recording Enabled is unchecked. No scenes, furniture, puzzles, XR providers or movement controls are rebuilt.

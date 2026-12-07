@@ -10,6 +10,7 @@ public class PlayerHiding : MonoBehaviour
 
     private Vector3 originalPosition;
     private Quaternion originalRotation;
+    private Vector3 originalViewLocalPosition;
     private CharacterController controller;
     private FirstPersonController movement;
     private Transform view;
@@ -34,7 +35,7 @@ public class PlayerHiding : MonoBehaviour
 
     private void Update()
     {
-        if (IsTransitioning) return;
+        if (IsTransitioning || (PlayerInteraction.Active!=null && PlayerInteraction.Active.InVehicle)) return;
         // A single owner handles input, so entering and exiting cannot happen
         // in the same frame when several hiding spots are nearby.
         if (IsHidden)
@@ -72,6 +73,7 @@ public class PlayerHiding : MonoBehaviour
         if (spot == null || IsHidden || IsTransitioning || spot.hidePoint == null) return;
         originalPosition = transform.position;
         originalRotation = transform.rotation;
+        if(view!=null)originalViewLocalPosition=view.localPosition;
         controllerWasEnabled = controller.enabled;
         controller.enabled = false;
         CurrentSpot = spot;
@@ -91,35 +93,47 @@ public class PlayerHiding : MonoBehaviour
             controller.enabled = controllerWasEnabled;
             yield break;
         }
-        transform.SetPositionAndRotation(spot.hidePoint.position, spot.hidePoint.rotation);
-        if (questRig != null) questRig.AlignHiddenView(spot.hidePoint.position + Vector3.up * 0.7f);
+        transform.SetPositionAndRotation(spot.hidePoint.position, spot.HiddenFacing);
+        if (questRig != null && questRig.IsVR)
+        {
+            questRig.AlignHiddenView(spot.HiddenEyePosition);
+            questRig.AlignExitFacing(spot.HiddenFacing*Vector3.forward);
+        }
+        else if(view!=null)
+        {
+            view.position=spot.HiddenEyePosition;
+            if(movement!=null)movement.ResetLookPitch();
+        }
         Physics.SyncTransforms();
         IsHidden = true;
-        if (doors != null) yield return doors.Animate(false);
+        if (doors != null) yield return doors.AnimateHidden();
         IsTransitioning = false;
     }
 
     public void Exit()
     {
         if (!IsHidden || IsTransitioning) return;
-        if (!TryExit(out Vector3 position, out Quaternion rotation)) return;
+        // Peeking doors can overlap the exit capsule. Open them before testing
+        // clearance, including when the previous exit is also the saved entry.
         IsTransitioning = true;
-        StartCoroutine(ExitRoutine(position, rotation));
+        StartCoroutine(ExitRoutine());
     }
 
-    private IEnumerator ExitRoutine(Vector3 position, Quaternion rotation)
+    private IEnumerator ExitRoutine()
     {
         HidingSpotPresentation doors = CurrentSpot != null
             ? CurrentSpot.GetComponent<HidingSpotPresentation>() : null;
         if (doors != null) yield return doors.Animate(true);
-        // A moving actor could have entered the exit during the door animation.
-        if (!CanStandAt(position, rotation) && !TryExit(out position, out rotation))
+        // Check the real open-door pose, including any actor that moved here
+        // during the animation. Never teleport through a genuinely blocked exit.
+        if (!TryExit(out Vector3 position, out Quaternion rotation))
         {
-            if (doors != null) yield return doors.Animate(false);
+            if (doors != null) yield return doors.AnimateHidden();
             IsTransitioning = false;
             yield break;
         }
         transform.SetPositionAndRotation(position, rotation);
+        if(view!=null && (questRig==null || !questRig.IsVR))view.localPosition=originalViewLocalPosition;
         if (questRig != null)
         {
             questRig.RestoreStandingView();
@@ -177,7 +191,8 @@ public class PlayerHiding : MonoBehaviour
         Vector3 center = position + rotation * Vector3.Scale(localCenter, scale);
         Vector3 axis = rotation * Vector3.up * (height * 0.5f - radius);
         // Leave a small tolerance for ordinary floor contact and controller skin.
-        float queryRadius = Mathf.Max(0.001f, radius - 0.02f);
+        float skin = controller.skinWidth * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+        float queryRadius = Mathf.Max(0.001f, radius - Mathf.Max(0.02f, skin + 0.005f));
         foreach (Collider obstacle in Physics.OverlapCapsule(center + axis, center - axis,
             queryRadius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {

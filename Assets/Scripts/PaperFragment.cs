@@ -11,6 +11,8 @@ public class PaperFragment : MonoBehaviour
     private Transform playerCamera;
     private bool collected = false;
 
+    private void Start(){InteractableHint.Attach(gameObject);}
+
     private void Update()
     {
         if (revealPicture != null && !revealPicture.HasFallen) return;

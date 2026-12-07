@@ -14,13 +14,14 @@ public class CarWingMirror : MonoBehaviour
     private Transform focus;
     public void SetFocus(Transform target){focus=target;}
     private float nextFrame;
+    private static float nextSharedFrame;
     public void Configure(Material material)
     {
         mirrorRenderer=GetComponent<Renderer>();surface=new Material(material);mirrorRenderer.sharedMaterial=surface;
         int size=Application.isMobilePlatform?256:512;
         left=new RenderTexture(size,size,16,RenderTextureFormat.ARGB32);right=new RenderTexture(size,size,16,RenderTextureFormat.ARGB32);left.Create();right.Create();
         surface.SetTexture("_MirrorLeft",left);surface.SetTexture("_MirrorRight",right);surface.SetFloat("_MirrorFlipY",SystemInfo.graphicsUVStartsAtTop?1:0);
-        GameObject go=new GameObject("Side_Mirror_Reflection_Camera");go.transform.SetParent(transform.parent,false);
+        GameObject go=new GameObject("Jeep_Mirror_Reflection_Camera");go.transform.SetParent(transform.parent,false);
         reflectionCamera=go.AddComponent<Camera>();reflectionCamera.enabled=false;reflectionCamera.stereoTargetEye=StereoTargetEyeMask.None;
         UniversalAdditionalCameraData data=go.AddComponent<UniversalAdditionalCameraData>();data.renderPostProcessing=false;data.renderShadows=false;data.allowXRRendering=false;
         StartCoroutine(Refresh());
@@ -32,7 +33,7 @@ public class CarWingMirror : MonoBehaviour
         while(true)
         {
             yield return wait;
-            if(!live || Time.unscaledTime<nextFrame || reflectionCamera==null)continue;
+            if(!live || GameMenu.IsVisible || Time.unscaledTime<nextFrame || Time.unscaledTime<nextSharedFrame || reflectionCamera==null)continue;
             Transform view=PlayerInteraction.CameraTransform;Camera source=view!=null?view.GetComponent<Camera>():null;
             if(source==null || !Application.isFocused)continue;
             if(focus!=null)
@@ -44,7 +45,10 @@ public class CarWingMirror : MonoBehaviour
             }
             // A mirror needs refreshing only while it is near the player's view.
             if(Vector3.Angle(source.transform.forward,transform.position-source.transform.position)>85)continue;
-            nextFrame=Time.unscaledTime+(source.stereoEnabled?.1f:.0667f);
+            // Both mirrors share the refresh budget: no four full scene renders every XR frame.
+            bool mobile=Application.isMobilePlatform || source.stereoEnabled;
+            nextSharedFrame=Time.unscaledTime+(mobile?.09f:.03f);
+            nextFrame=Time.unscaledTime+(mobile?.20f:.08f);
             mirrorRenderer.enabled=false;
             try
             {

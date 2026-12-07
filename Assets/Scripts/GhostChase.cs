@@ -112,8 +112,8 @@ public class GhostChase : MonoBehaviour
         foreach (Transform candidate in FindObjectsByType<Transform>(FindObjectsSortMode.None))
         {
             int room = 0;
-            for (int i = 1; i <= 9; i++)
-                if (candidate.name.StartsWith("Floor_Room" + i, StringComparison.Ordinal)) room = i;
+            var match=System.Text.RegularExpressions.Regex.Match(candidate.name,@"^Floor_Room(\d+)(?:_|$)");
+            if(match.Success)int.TryParse(match.Groups[1].Value,out room);
             if (candidate.name == "Floor_Junction_Room") room = 9;
             if (room == 0) continue;
             patrol.Add(candidate);
@@ -228,7 +228,12 @@ public class GhostChase : MonoBehaviour
             if (state == State.Chase) Plan(lastSeenPosition); else ChooseRoom();
             nextPlan = Time.time + 0.8f;
         }
-        agent.speed = state == State.Chase ? chaseSpeed : patrolSpeed;
+        // Keep a straight-line escape margin, including the optional gentle VR speed.
+        QuestPlayerRig rig=player.GetComponent<QuestPlayerRig>();
+        FirstPersonController desktop=player.GetComponent<FirstPersonController>();
+        float walk=rig!=null && rig.IsVR?rig.WalkSpeed:desktop!=null?desktop.moveSpeed:3.2f;
+        float pursuitSpeed=Mathf.Min(chaseSpeed,walk*.82f);
+        agent.speed=state==State.Chase?pursuitSpeed:Mathf.Min(patrolSpeed,pursuitSpeed*.8f);
         UpdateWarning(state == State.Chase && visible &&
             Vector3.Distance(transform.position, PlayerPosition) <= warningDistance);
     }

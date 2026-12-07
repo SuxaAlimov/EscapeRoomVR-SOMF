@@ -1,5 +1,8 @@
 using UnityEngine;
 using UnityEngine.XR;
+using UnityEngine.InputSystem;
+using CommonUsages = UnityEngine.XR.CommonUsages;
+using InputDevice = UnityEngine.XR.InputDevice;
 
 // Shared by desktop and Quest. One press can activate only the object hit by the ray.
 [DefaultExecutionOrder(-400)]
@@ -9,10 +12,15 @@ public class PlayerInteraction : MonoBehaviour
     public bool IsVR { get; set; }
     public bool IsGameOver { get; set; }
     public bool InputSuspended { get; set; }
+    public bool InVehicle {get;set;}
     public Transform View { get; set; }
     public Transform RightHand { get; set; }
     public Transform LeftHand { get; set; }
     public bool RightTracked { get; private set; }
+    public bool LeftTracked { get; private set; }
+    public bool SprintHeld { get; private set; }
+    public bool JumpPressed { get; private set; }
+    private bool previousJump;
     public Vector2 Move { get; private set; }
     public Vector2 Turn { get; private set; }
 
@@ -22,17 +30,39 @@ public class PlayerInteraction : MonoBehaviour
     private bool interactPressed;
     private bool togglePressed;
     private int consumedFrame = -1;
+    private InputAction moveAction,turnAction;
 
     private void Awake()
     {
         Active = this;
+        moveAction=CreateStickAction("Quest Move","LeftHand");
+        turnAction=CreateStickAction("Quest Turn","RightHand");
         hiding = GetComponent<PlayerHiding>();
         Camera camera = GetComponentInChildren<Camera>();
         if (camera != null) View = camera.transform;
     }
 
+    private static InputAction CreateStickAction(string name,string hand)
+    {
+        InputAction action=new InputAction(name,InputActionType.Value,expectedControlType:"Vector2");
+        action.AddBinding("<XRController>{"+hand+"}/primary2DAxis");
+        action.AddBinding("<XRController>{"+hand+"}/thumbstick");
+        return action;
+    }
+    private void OnEnable(){moveAction?.Enable();turnAction?.Enable();}
+    private void OnDisable(){moveAction?.Disable();turnAction?.Disable();}
+    private static Vector2 ReadStick(InputDevice device,InputAction action)
+    {
+        device.TryGetFeatureValue(CommonUsages.primary2DAxis,out Vector2 legacy);
+        Vector2 modern=action!=null && action.enabled?action.ReadValue<Vector2>():Vector2.zero;
+        // Some OpenXR runtimes expose Touch axes only through Input System controls.
+        // Select one complete vector; never sum duplicate bindings or swap stick axes.
+        return Vector2.ClampMagnitude(modern.sqrMagnitude>legacy.sqrMagnitude?modern:legacy,1f);
+    }
+
     private void OnDestroy()
     {
+        moveAction?.Dispose();turnAction?.Dispose();
         if (Active == this) Active = null;
     }
 
@@ -40,6 +70,7 @@ public class PlayerInteraction : MonoBehaviour
     {
         interactPressed = false;
         togglePressed = false;
+        JumpPressed=false;SprintHeld=false;
         if (!IsVR) return;
 
         InputDevice right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
@@ -50,13 +81,15 @@ public class PlayerInteraction : MonoBehaviour
         togglePressed = toggle && !previousToggle;
         previousTrigger = trigger;
         previousToggle = toggle;
-        left.TryGetFeatureValue(CommonUsages.primary2DAxis, out Vector2 move);
-        right.TryGetFeatureValue(CommonUsages.primary2DAxis, out Vector2 turn);
-        Move = move;
-        Turn = turn;
+        bool jump=right.TryGetFeatureValue(CommonUsages.secondaryButton,out bool jumpHeld) && jumpHeld;
+        JumpPressed=jump && !previousJump;previousJump=jump;
+        SprintHeld=(left.TryGetFeatureValue(CommonUsages.gripButton,out bool grip) && grip)
+            || (left.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out bool click) && click);
+        Move = ReadStick(left,moveAction);
+        Turn = ReadStick(right,turnAction);
         if(!Application.isFocused || IsGameOver || InputSuspended)
-        {Move=Turn=Vector2.zero;interactPressed=togglePressed=false;}
-        UpdateHand(left, LeftHand);
+        {Move=Turn=Vector2.zero;interactPressed=togglePressed=false;JumpPressed=SprintHeld=false;}
+        LeftTracked=UpdateHand(left, LeftHand);
         RightTracked = UpdateHand(right, RightHand);
     }
 
@@ -85,14 +118,14 @@ public class PlayerInteraction : MonoBehaviour
     public static bool Pressed(KeyCode key)
     {
         if(GameMenu.IsVisible)return false;
-        if (Active != null && (Active.IsGameOver || Active.InputSuspended)) return false;
+        if (Active != null && (Active.IsGameOver || Active.InputSuspended || Active.InVehicle)) return false;
         return Active != null && Active.IsVR ? Active.interactPressed : DesktopInput.Pressed(key);
     }
 
     public static bool TogglePressed(KeyCode key)
     {
         if(GameMenu.IsVisible)return false;
-        if (Active != null && (Active.IsGameOver || Active.InputSuspended)) return false;
+        if (Active != null && (Active.IsGameOver || Active.InputSuspended || Active.InVehicle)) return false;
         return Active != null && Active.IsVR ? Active.togglePressed : DesktopInput.Pressed(key);
     }
 

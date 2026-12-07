@@ -13,7 +13,7 @@ public class MenuIntroStage : MonoBehaviour
     private CharacterController controller;
     private bool controllerEnabled;
     private Light moon,faceLight;
-    private AudioSource weather;
+    private AudioSource weather,introMusic,rainAudio;
     private AudioClip thunder;
     private Material lightning;
     private float nextStrike,flashUntil;
@@ -89,11 +89,14 @@ public class MenuIntroStage : MonoBehaviour
         moon=new GameObject("Intro_Storm_Moon").AddComponent<Light>();moon.transform.SetParent(transform,false);moon.type=LightType.Directional;moon.transform.rotation=Quaternion.Euler(38,-125,0);moon.color=new Color(.50f,.65f,1);moon.intensity=.25f;moon.shadows=LightShadows.None;
         faceLight=new GameObject("Slendrina_Cold_Face_Light").AddComponent<Light>();faceLight.transform.SetParent(transform,false);faceLight.transform.localPosition=new Vector3(-1.1f,2.2f,8);faceLight.type=LightType.Point;faceLight.range=6;faceLight.intensity=1.4f;faceLight.color=new Color(.45f,.65f,.85f);faceLight.shadows=LightShadows.None;
         lightning=pursuit!=null?pursuit.lightningMaterial:null;thunder=pursuit!=null?pursuit.thunderSound:null;
-        weather=gameObject.AddComponent<AudioSource>();weather.playOnAwake=false;weather.ignoreListenerPause=true;weather.spatialBlend=0;weather.volume=.4f;weather.dopplerLevel=0;
+        weather=gameObject.AddComponent<AudioSource>();weather.playOnAwake=false;weather.ignoreListenerPause=true;weather.spatialBlend=0;weather.volume=.12f;weather.dopplerLevel=0;
         if(forest!=null && forest.rainSound!=null)
         {
-            AudioSource rainAudio=gameObject.AddComponent<AudioSource>();rainAudio.playOnAwake=false;rainAudio.clip=forest.rainSound;rainAudio.loop=true;rainAudio.ignoreListenerPause=true;rainAudio.spatialBlend=0;rainAudio.volume=.12f;rainAudio.Play();
+            rainAudio=gameObject.AddComponent<AudioSource>();rainAudio.playOnAwake=false;rainAudio.clip=forest.rainSound;rainAudio.loop=true;rainAudio.ignoreListenerPause=true;rainAudio.spatialBlend=0;rainAudio.volume=.04f;rainAudio.Play();
         }
+        introMusic=gameObject.AddComponent<AudioSource>();introMusic.playOnAwake=false;introMusic.ignoreListenerPause=true;
+        introMusic.clip=Resources.Load<AudioClip>("HauntedPortraits/IntroMusic");introMusic.loop=true;introMusic.spatialBlend=0;introMusic.volume=.65f;introMusic.dopplerLevel=0;
+        if(introMusic.clip!=null)introMusic.Play();
         nextStrike=Time.unscaledTime+2.2f;
         if(controller!=null)controller.enabled=false;
         player.SetPositionAndRotation(transform.TransformPoint(new Vector3(0,.9f,11)),Quaternion.Euler(0,180,0));
@@ -116,9 +119,9 @@ public class MenuIntroStage : MonoBehaviour
         if(t>=nextStrike)
         {
             nextStrike=t+Random.Range(7,13);flashUntil=t+.55f;Bolt(new Vector3(Random.Range(-7f,7f),.3f,Random.Range(1f,3f)));
-            if(weather!=null && thunder!=null)weather.PlayOneShot(thunder,.8f);
+            if(weather!=null && thunder!=null)weather.PlayOneShot(thunder,.65f);
         }
-        if(moon!=null)moon.intensity=t<flashUntil?(.4f+Mathf.Abs(Mathf.Sin((flashUntil-t)*65))*2.8f):.25f;
+        if(moon!=null){float flash=Mathf.Clamp01((flashUntil-t)/.55f);moon.intensity=Mathf.Lerp(.25f,1.6f,flash*flash);}
     }
     private void Bolt(Vector3 bottom)
     {
@@ -153,7 +156,7 @@ public class MenuIntroStage : MonoBehaviour
         foreach(var state in lights)if(state.Key!=null)state.Key.enabled=state.Value;
         foreach(var state in cameras)if(state.Key!=null){state.Key.clearFlags=state.Value.flags;state.Key.backgroundColor=state.Value.color;}
         RenderSettings.fog=oldFog;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;RenderSettings.fogColor=oldFogColor;RenderSettings.ambientMode=oldAmbientMode;RenderSettings.ambientLight=oldAmbient;RenderSettings.skybox=oldSkybox;
-        if(weather!=null)weather.Stop();Physics.SyncTransforms();gameObject.SetActive(false);
+        if(weather!=null)weather.Stop();if(rainAudio!=null)rainAudio.Stop();if(introMusic!=null)introMusic.Stop();Physics.SyncTransforms();gameObject.SetActive(false);
     }
     private void OnDestroy(){if(IsShowing)Hide();foreach(Mesh mesh in meshes)if(mesh!=null)Destroy(mesh);}
 }

@@ -1,0 +1,114 @@
+PENNYWISE MODEL SOURCES AND CHANGES
+
+User-supplied Sketchfab downloads:
+- it-chapter-1-pennywise-suit.zip: "IT: Chapter 1, Pennywise Suit" by WalkemDownGray.
+  The download screenshot identifies CC Attribution and requires crediting the creator.
+- it-chapter-2-pennywise-hair.zip: supplied Chapter 2 hair model.
+- it-welcome-to-derry-pennywise-roaring-face.zip: supplied roaring face/head model.
+- pennywises-sharp-seeth-smile-it-wtd.zip: supplied smiling head with sharp teeth,
+  source/pwisespooky.glb; hair is part of this same mesh.
+The latter archives do not contain author/license metadata. They are retained here as
+user-supplied artwork, not represented as CC0 or as original project sculptures.
+Retain the original download pages / COPY CREDITS text with these asset credits.
+
+Modifications: costume reduced from 779006 triangles to 64000, imported UVs preserved,
+textures resized (2K roaring/smiling face color, 1K costume/separate hair and PBR maps), separate
+pieces fitted in metres, neck fitted, skin weights and head/jaw/arm/leg pivots authored
+for the existing telephone and boiler performances. Static source files had no skeleton
+or animations. Runtime native geometry needs neither Blender nor a GLB importer.
+
+PennywiseBoilerGeometry: supplied costume + supplied roaring head + supplied Chapter 2 hair.
+PennywiseGeometry (telephone): supplied costume + sharp-teeth smiling head with its own hair.
+The smiling model uses its supplied baked color texture, original UVs, and 60000 triangles;
+head/jaw weights and small jaw motion preserve the smile. It has no separate normal/PBR maps.
+The boiler's roaring-head geometry is unchanged by this telephone-only replacement.
+No previous authored head is used in either encounter.
+Fitted neck: project artwork. The previous authored head is no longer used.
+Import/adaptation source: Tools/Art/import_pennywise_parts.py.
+
+Player hands: original procedural articulated mesh authored for this project,
+Assets/Scripts/VRHandVisual.cs. No controller model or third-party hand mesh used.
+TreeBreak.wav: original procedural wood cracks, creak and foliage impact for this project.
+
+
+SLENDRINA CHILD (USER-SUPPLIED MODEL)
+
+Archive: dvloper-slendrinas-child-official-model.zip, provided by the project owner.
+Source attribution as supplied: DVLoper / Slendrina's Child. This filename and
+attribution do not establish redistribution rights; retain the original asset page
+and its license information with the project. No new license is asserted here.
+Nested source: SlendrinaChildAnimated_Atlas (merge).fbx and its painted atlas,
+normal and glow textures. The separate seasonal Santa hat is omitted.
+Modifications: evaluated original body/skeleton animation baked to a native Unity
+vertex cache with atlas UVs/normals and head/four foot anchors, normalized to a
+1.4 m idle height. Idle/walk torso stabilized with bounded source limb rotations; original
+attack/eat/deadelec clips preserved.
+Runtime scale remains 0.5 (juvenile) / 6.4 (grown). Atlas is not replaced by a
+flat color. Tools/Art/import_slendrina_child.py rebuilds the cache using Blender.
+
+
+SUPPLIED FOREST
+"a forest (3) with a road at night for game" by dasy444
+https://sketchfab.com/dasy444
+https://sketchfab.com/3d-models/a-forest-3-with-a-road-at-night-for-game-61f8c7817fe6457fb26e4814cfc48a3f
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Source: user-supplied Sketchfab GLB, with attribution embedded in glTF asset metadata.
+Changes: source tree/undergrowth/terrain meshes and UVs converted to native Unity
+geometry; isolated authoring samples omitted; adapted to six 76 m forest sections,
+central escape lane and car road; terrain smoothed at seams/route; additional solid
+trunks for foliage-only conifers; spatial mesh batches, physical tree colliders and
+breakable tree slices; URP materials from original color/normal/alpha textures.
+Original game darkness, rain, lightning, wind-blown leaves and endings retained.
+
+Terrain repair: original irregular ground outline resampled to a rectangular
+65x65 height-field grid (80x76 m per section), interpolated source UVs, sealed
+section/side edges and an extended doorway apron. Vegetation geometry retained.
+
+
+SLENDERMAN (USER-SUPPLIED MODEL)
+"slenderman" by Zeal (https://sketchfab.com/zeals)
+https://sketchfab.com/3d-models/slenderman-d7e824cab015406f9cba6bf75471c6f1
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Source: both uploaded GLBs identify the same model, author and license in their
+embedded asset metadata. The smaller slenderman (1).glb is used.
+Changes: original nine surfaces, UVs and five color textures converted to native
+Unity cached geometry/materials. Original hand_idle animation and reaching-hand
+pose retained; normalized to 2.6 m and oriented for the in-game apparition.
+Import source: Tools/Art/import_slenderman.py; provenance: slenderman_source.json.
+Appearance sound: rrrr.mp3 supplied by the project owner, copied without editing.
+
+
+INTERIOR FLOOR SURFACES (VIDEO REFERENCE UPDATE)
+Existing project WeatheredOak albedo retained unchanged. New normal, height and
+RGB-specular/alpha-gloss maps are analytical derivatives of that same image.
+No new external wood photograph or license is introduced.
+World-sized cube UVs and a separate lightmap atlas: InteriorFloorGeometry.cs.
+Built-in cube fallback and native Unity assets replace imported OBJ references.
+Static reflection panoramas: offline Blender captures of the authored house
+primitives/materials, approximate night ambient, without runtime actors/dressing.
+These are prepared environment maps, not a Unity GI or lightmap bake.
+Source tools: Tools/Art/export_floor_capture_scene.py and bake_floor_reflections.py.
+
+
+OUTDOOR PAVING REMNANTS (USER-SUPPLIED MODEL)
+"Paving Stones (Liquid & Leaves) - PBR Seamless" by -Arthur-
+https://sketchfab.com/.arthur
+https://sketchfab.com/3d-models/paving-stones-liquid-leaves-pbr-seamless-87ae9aea9b55407089bb05668c94ba95
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Attribution/license verified from the supplied GLB's embedded asset metadata.
+Source: paving_stones_liquid__leaves_-_pbr_seamless (1).glb (1K textures).
+Changes: redundant coplanar subdivisions resampled to a compact native grid;
+original periodic UV mapping and embedded color/normal/ORM images retained.
+Two ground-fitted remnants with irregular mud/ground blending; no new colliders.
+Import: Tools/Art/import_paving_stones.py. Provenance: paving_stones_source.json.
+
+Jeep Grand Wagoneer (1991), by geyges.
+https://sketchfab.com/3d-models/jeep-grand-wagoneer-1991-8efea05e4eec410c97ee17a02786af92
+License in supplied file: Sketchfab Standard. Uploaded by project owner.
+Native meshes retain the supplied body, interior, rig-part geometry, UVs and vertex colors; PBR metallic/roughness channels repacked for Unity.
+
+Haunted canvas effects: registered generated variations of the existing Slendrina and family oil portraits; original artwork retained for idle states and the dream sequence.
+User-provided audio: muzyka-iz-filma-uzhasov-1.mp3 (intro, +9 dB gain), penniwais-padaet-effekt.mp3 (painted mouth), floraphonic-bone-break-6-218517.mp3 (family head turn). Original source filenames and SHA256 provenance are recorded in Tools/Art/haunted_portraits_manifest.json.

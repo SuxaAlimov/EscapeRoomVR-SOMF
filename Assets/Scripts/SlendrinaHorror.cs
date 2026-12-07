@@ -30,7 +30,8 @@ public class SlendrinaHorror : MonoBehaviour
     private Mesh originalFace;
     private int mouth = -1;
     private Transform captureView;
-    private float captureReach;
+    private float captureReach,neckTwist;
+    public void SetNeckTwist(float value){neckTwist=Mathf.Clamp01(value);}
     private Quaternion lhRest,rhRest;
     private bool capturePerformance;
     private float summonUntil;
@@ -210,10 +211,10 @@ public class SlendrinaHorror : MonoBehaviour
         }
         if(capturePerformance && captureView!=null)
         {
-            Vector3 grip=captureView.position+captureView.right*(side*.13f)-captureView.forward*.07f-Vector3.up*.05f;
-            target=Vector3.Slerp(target,(grip-upper.position).normalized,captureReach);
-            AlignBone(upper,forearm,target);
-            if(hand!=null)AlignBone(forearm,hand,Vector3.Slerp(target,(grip-forearm.position).normalized,captureReach));
+            bool vr=PlayerInteraction.Active!=null && PlayerInteraction.Active.IsVR;
+            Vector3 offset=captureView.right*(side*(vr?.18f:.13f))+captureView.forward*(vr?.25f:-.07f)-Vector3.up*(vr?.10f:.05f);
+            Vector3 grip=captureView.position+Quaternion.AngleAxis(neckTwist*90,captureView.forward)*offset;
+            if(hand!=null)AimHandAt(upper,forearm,hand,grip,side,captureReach);
             return;
         }
         if(Time.time<summonUntil)

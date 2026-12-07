@@ -23,6 +23,7 @@ public class PianoHaunting : MonoBehaviour
     private float[] pressedUntil;
     private int frame;
     private bool played,running,restored;
+    public bool HasPlayed => played;
     private PlayerInteraction input;
     private Transform view;
     private Vector3 viewPosition,ghostPosition;
@@ -37,6 +38,7 @@ public class PianoHaunting : MonoBehaviour
     private Collider[] ghostColliders;
     private bool[] colliderStates;
     private Image blackout;
+    private PianoMemoryDream dream;
     private GameObject[] flames;
     private bool oldSuspended;
     private readonly Dictionary<AudioSource,bool> backgroundMuteStates=new Dictionary<AudioSource,bool>();
@@ -57,8 +59,9 @@ public class PianoHaunting : MonoBehaviour
     }
     private void Start()
     {
+        InteractableHint.Attach(gameObject);
         music=gameObject.AddComponent<AudioSource>();music.playOnAwake=false;music.clip=melody;music.spatialBlend=0;music.volume=.55f;music.dopplerLevel=0;
-        sobs=gameObject.AddComponent<AudioSource>();sobs.playOnAwake=false;sobs.clip=crying;sobs.loop=true;sobs.spatialBlend=.65f;sobs.minDistance=3;sobs.maxDistance=16;sobs.volume=.32f;sobs.dopplerLevel=0;
+        sobs=gameObject.AddComponent<AudioSource>();sobs.playOnAwake=false;sobs.clip=crying;sobs.loop=false;sobs.spatialBlend=.65f;sobs.minDistance=3;sobs.maxDistance=16;sobs.volume=.32f;sobs.dopplerLevel=0;
         if(keyScore!=null)score=JsonUtility.FromJson<Score>(keyScore.text);
         keyRest=new Quaternion[keys.Length];pressedUntil=new float[keys.Length];
         for(int i=0;i<keys.Length;i++)keyRest[i]=keys[i].localRotation;
@@ -83,6 +86,7 @@ public class PianoHaunting : MonoBehaviour
     {
         input=PlayerInteraction.Active;view=PlayerInteraction.CameraTransform;
         if(input==null || view==null || ghost==null){played=false;yield break;}
+        PianoMemoryDream.ValidateAssets();
         running=true;restored=false;oldSuspended=input.InputSuspended;input.InputSuspended=true;
         viewPosition=view.localPosition;viewRotation=view.localRotation;
         controller=input.GetComponent<CharacterController>();desktop=input.GetComponent<FirstPersonController>();
@@ -143,10 +147,13 @@ public class PianoHaunting : MonoBehaviour
         }
         if(blackout==null)blackout=MakeBlackout();if(blackout!=null)blackout.color=Color.black;
         music.Stop();sobs.Stop();Extinguish();
-        // Three seconds unconscious, followed by the same place and a recoverable, powered-off torch.
+        // The dream plays while player controls, enemy patrol and background audio stay suspended.
         FlashlightPickup torch=FindFirstObjectByType<FlashlightPickup>();if(torch!=null)torch.DropForHaunting(flashlightSpot.position,flashlightSpot.rotation);
         RestoreGhost();
-        yield return new WaitForSeconds(3);
+        if(dream==null)dream=gameObject.AddComponent<PianoMemoryDream>();
+        ForestPursuit forest=input.GetComponent<ForestPursuit>();ForestEnding weather=input.GetComponent<ForestEnding>();
+        yield return dream.Play(input,ghost.deathText!=null?ghost.deathText.font:null,forest!=null?forest.fireCrackle:null,forest!=null?forest.thunderSound:null,weather!=null?weather.rainSound:null);
+        yield return new WaitForSeconds(.45f);
         if(!input.IsVR){view.localPosition=viewPosition;view.localRotation=viewRotation;}
         for(float t=0;t<1;t+=Time.deltaTime){if(blackout!=null)blackout.color=new Color(0,0,0,1-t);yield return null;}
         if(blackout!=null)Destroy(blackout.gameObject);
@@ -191,7 +198,7 @@ public class PianoHaunting : MonoBehaviour
         RestoreBackgroundAudio();
         if(!running && restored)return;
         if(input==null)return;
-        StopAllCoroutines();if(music!=null)music.Stop();if(sobs!=null)sobs.Stop();Extinguish();RestoreGhost();RestorePlayer();ResumeGhost();
+        StopAllCoroutines();if(dream!=null)dream.StopDream();if(music!=null)music.Stop();if(sobs!=null)sobs.Stop();Extinguish();RestoreGhost();RestorePlayer();ResumeGhost();
         if(blackout!=null)Destroy(blackout.gameObject);running=false;restored=true;
     }
 }

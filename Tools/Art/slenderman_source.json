@@ -1,0 +1,74 @@
+{
+  "source": "slenderman (1).glb",
+  "sha256": "1b3788c54f745e5013a9d59610e59cfc1b88507a1ca30302e7b2f41033da6f8b",
+  "author": "Zeal",
+  "sourceUrl": "https://sketchfab.com/3d-models/slenderman-d7e824cab015406f9cba6bf75471c6f1",
+  "license": "CC-BY-4.0",
+  "clip": "slenderman.mdl/@hand_idle",
+  "duration": 4.208333333333333,
+  "frames": 44,
+  "height": 2.6,
+  "materials": [
+    "materialsmodelsgentoianologhorrorslendermanshirtbake",
+    "materialsmodelsgentoianologhorrorslendermanaccbake",
+    "materialsmodelsgentoianologhorrorslendermansuitbaked",
+    "materialsmodelsgentoianologhorrorslendermanshoesbake",
+    "materialsmodelsgentoianologhorrorslendermanskinbake"
+  ],
+  "parts": [
+    {
+      "name": "Object_10",
+      "material": 0,
+      "vertices": 2148,
+      "triangles": 3118
+    },
+    {
+      "name": "Object_11",
+      "material": 1,
+      "vertices": 379,
+      "triangles": 632
+    },
+    {
+      "name": "Object_12",
+      "material": 2,
+      "vertices": 4729,
+      "triangles": 7456
+    },
+    {
+      "name": "Object_14",
+      "material": 3,
+      "vertices": 1137,
+      "triangles": 1952
+    },
+    {
+      "name": "Object_16",
+      "material": 3,
+      "vertices": 1245,
+      "triangles": 2144
+    },
+    {
+      "name": "Object_18",
+      "material": 3,
+      "vertices": 674,
+      "triangles": 1152
+    },
+    {
+      "name": "Object_20",
+      "material": 3,
+      "vertices": 1011,
+      "triangles": 1728
+    },
+    {
+      "name": "Object_7",
+      "material": 4,
+      "vertices": 2973,
+      "triangles": 3904
+    },
+    {
+      "name": "Object_9",
+      "material": 3,
+      "vertices": 1116,
+      "triangles": 1472
+    }
+  ]
+}

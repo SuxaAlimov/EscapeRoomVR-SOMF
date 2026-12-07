@@ -17,15 +17,18 @@ public static class FragmentInventoryValidation
             Assert.IsTrue(pocket.HasKey(CarKeyPickup.InventoryID));
             Assert.IsFalse(fragments.AddFragment(CarKeyPickup.InventoryID));
             Assert.AreEqual(0,fragments.GetFragmentCount());
-            for(int i=0;i<5;i++)Assert.IsTrue(fragments.AddFragment("GoldenPart"+i));
+            for(int i=0;i<QuestKeyFlow.TotalFragments-1;i++)Assert.IsTrue(fragments.AddFragment("GoldenPart"+i));
             Assert.IsFalse(fragments.AddFragment("GoldenPart0"));
             Assert.IsFalse(fragments.AddFragment(CarKeyPickup.InventoryID));
-            Assert.IsFalse(fragments.AddFragment("GoldenPart6"));
-            Assert.AreEqual(5,fragments.GetFragmentCount());Assert.AreEqual(0,completed);
-            Assert.IsTrue(fragments.AddFragment("GoldenPart5"));
-            Assert.IsFalse(fragments.AddFragment("GoldenPart5"));
-            Assert.AreEqual(6,fragments.GetFragmentCount());Assert.AreEqual(1,completed);
-            Debug.Log("Fragment counter check passed: car key is separate, six unique quest parts complete the key exactly once.");
+            Assert.IsFalse(fragments.AddFragment("GoldenPart10"));
+            Assert.IsFalse(fragments.AddFragment("GoldenPart-1"));
+            Assert.IsFalse(fragments.AddFragment("GoldenPart01"));
+            Assert.IsFalse(fragments.AddFragment(null));
+            Assert.AreEqual(9,fragments.GetFragmentCount());Assert.AreEqual(0,completed);
+            Assert.IsTrue(fragments.AddFragment("GoldenPart9"));
+            Assert.IsFalse(fragments.AddFragment("GoldenPart9"));
+            Assert.AreEqual(10,fragments.GetFragmentCount());Assert.AreEqual(1,completed);
+            Debug.Log("Fragment counter check passed: car key is separate, ten unique quest parts complete the key exactly once.");
         }
         finally{Object.DestroyImmediate(probe);}
     }

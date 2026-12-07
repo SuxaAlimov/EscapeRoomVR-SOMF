@@ -3,11 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using Mouse = UnityEngine.InputSystem.Mouse;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR;
 using InputDevice = UnityEngine.XR.InputDevice;
+using CommonUsages = UnityEngine.XR.CommonUsages;
 
 // The menu uses raw UI input while gameplay input is suspended, including tracked Quest hands.
 [DefaultExecutionOrder(-450)]
@@ -33,7 +34,7 @@ public class GameMenu : MonoBehaviour
     private readonly List<Entry> entries=new List<Entry>();
     private readonly Dictionary<Canvas,bool> hiddenCanvases=new Dictionary<Canvas,bool>();
     private int selected,dragging=-1;
-    private float masterVolume,sensitivity,snapAngle;
+    private float masterVolume,sensitivity,snapAngle,turnSpeed;
     private class Entry
     {
         public RectTransform rect;
@@ -51,6 +52,7 @@ public class GameMenu : MonoBehaviour
         masterVolume=PlayerPrefs.GetFloat("Slendrina.Volume",.85f);
         sensitivity=PlayerPrefs.GetFloat("Slendrina.Sensitivity",2f);
         snapAngle=PlayerPrefs.GetFloat("Slendrina.SnapAngle",30f);
+        turnSpeed=PlayerPrefs.GetFloat("Slendrina.TurnSpeed",45f);
         AudioListener.volume=Mathf.Clamp01(masterVolume);
     }
     private IEnumerator Start()
@@ -134,24 +136,41 @@ public class GameMenu : MonoBehaviour
         }
         else if(page==Page.Settings)
         {
-            Text("Title","SETTINGS",panel.transform,new Vector2(600,80),new Vector2(0,260),44,new Color(.83f,.12f,.09f));
-            Slider("Volume",125,()=>masterVolume,v=>{masterVolume=v;ApplySettings();},()=>"MASTER VOLUME  "+Mathf.RoundToInt(masterVolume*100)+"%");
-            if(!wasVR)Slider("Mouse sensitivity",-5,()=>Mathf.InverseLerp(.5f,5,sensitivity),v=>{sensitivity=Mathf.Lerp(.5f,5,v);ApplySettings();},()=>"MOUSE SENSITIVITY  "+sensitivity.ToString("0.0"));
+            Text("Title","SETTINGS",panel.transform,new Vector2(600,80),new Vector2(0,wasVR?310:260),wasVR?36:44,new Color(.83f,.12f,.09f));
+            Slider("Volume",wasVR?190:125,()=>masterVolume,v=>{masterVolume=v;ApplySettings();},()=>"MASTER VOLUME  "+Mathf.RoundToInt(masterVolume*100)+"%");
+            if(!wasVR)
+            {
+                Slider("Mouse sensitivity",-5,()=>Mathf.InverseLerp(.5f,5,sensitivity),v=>{sensitivity=Mathf.Lerp(.5f,5,v);ApplySettings();},()=>"MOUSE SENSITIVITY  "+sensitivity.ToString("0.0"));
+            }
             else
-            {Entry turn=Button("Turn",new Vector2(0,-10),()=>{snapAngle=snapAngle<40?45:30;ApplySettings();},true,560);turn.caption=()=>"SNAP TURN  "+Mathf.RoundToInt(snapAngle)+" DEGREES";}
-            Button("Back",new Vector2(0,-180),()=>{PlayerPrefs.Save();page=Page.Home;BuildPage();});
+            {
+                Preference("Turn mode",100,"Slendrina.SmoothTurn",1,"TURN MODE","SMOOTH","SNAP");
+                Entry turn=Button("Turn speed",new Vector2(0,25),()=>{turnSpeed=turnSpeed<40?45:turnSpeed<55?60:30;ApplySettings();},true,560);turn.caption=()=>"SMOOTH TURN SPEED  "+Mathf.RoundToInt(turnSpeed)+" DEG/SEC";
+                Preference("Comfort vignette",-50,"Slendrina.Vignette",1,"COMFORT VIGNETTE");
+                Preference("Movement direction",-115,"Slendrina.ControllerMovement",0,"MOVE DIRECTION","CONTROLLER","HEAD");
+                Preference("Movement speed",-180,"Slendrina.GentleMovement",0,"MOVEMENT SPEED","GENTLE","NORMAL");
+                Preference("Jump",-245,"Slendrina.JumpEnabled",1,"JUMP [B]");
+            }
+            Button("Back",new Vector2(0,wasVR?-330:-180),()=>{PlayerPrefs.Save();page=Page.Home;BuildPage();});
         }
         else
         {
-            Button("Restart",new Vector2(-140,-285),ReloadRun,true,240);Button("Quit",new Vector2(140,-285),Quit,true,240);
+            Button("Restart",new Vector2(0,-215),ReloadRun,true,300);Button("Quit",new Vector2(0,-295),Quit,true,300);
         }
         dot.transform.SetAsLastSibling();
+        VRHudLayout vrHud=GetComponent<VRHudLayout>();if(vrHud!=null)vrHud.Refresh();
+    }
+    private void Preference(string name,float y,string key,int fallback,string label,string on="ON",string off="OFF")
+    {
+        Entry entry=Button(name,new Vector2(0,y),()=>PlayerPrefs.SetInt(key,1-PlayerPrefs.GetInt(key,fallback)),true,560);
+        entry.text.fontSize=23;entry.caption=()=>label+"  "+(PlayerPrefs.GetInt(key,fallback)==1?on:off);
     }
     private void ApplySettings()
     {
         AudioListener.volume=Mathf.Clamp01(masterVolume);
         FirstPersonController desktop=GetComponent<FirstPersonController>();if(desktop!=null)desktop.mouseSensitivity=sensitivity;
-        QuestPlayerRig rig=GetComponent<QuestPlayerRig>();if(rig!=null)rig.snapAngle=snapAngle;
+        QuestPlayerRig rig=GetComponent<QuestPlayerRig>();if(rig!=null){rig.snapAngle=snapAngle;rig.smoothTurnSpeed=turnSpeed;}
+        PlayerPrefs.SetFloat("Slendrina.TurnSpeed",turnSpeed);
         PlayerPrefs.SetFloat("Slendrina.Volume",masterVolume);PlayerPrefs.SetFloat("Slendrina.Sensitivity",sensitivity);PlayerPrefs.SetFloat("Slendrina.SnapAngle",snapAngle);
     }
     private void Update()

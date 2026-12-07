@@ -26,13 +26,24 @@ public class HidingSpotPresentation : MonoBehaviour
 
     public IEnumerator Animate(bool open)
     {
-        if (sound != null)
+        yield return MoveTo(open?1f:0f,true);
+    }
+
+    public IEnumerator AnimateHidden()
+    {
+        // An open barrel leaves the player's head above its rim. Cabinet doors
+        // remain slightly ajar so passing enemies can be seen through the gap.
+        yield return MoveTo(lid!=null?1f:.28f,false);
+    }
+
+    private IEnumerator MoveTo(float target,bool creak)
+    {
+        if (creak && sound != null)
         {
-            AudioClip clip = open ? openCreak : closeCreak;
+            AudioClip clip = target>.5f ? openCreak : closeCreak;
             if (clip != null) sound.PlayOneShot(clip, 0.65f);
         }
         float from = amount;
-        float target = open ? 1f : 0f;
         float elapsed = 0f;
         while (elapsed < duration)
         {

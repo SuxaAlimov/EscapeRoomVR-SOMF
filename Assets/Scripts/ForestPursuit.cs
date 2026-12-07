@@ -43,6 +43,7 @@ public class ForestPursuit : MonoBehaviour
             countdown.enableAutoSizing=true;countdown.fontSizeMin=17;countdown.fontSizeMax=30;countdown.textWrappingMode=TextWrappingModes.Normal;
             countdown.rectTransform.anchorMin=new Vector2(.18f,.82f);countdown.rectTransform.anchorMax=new Vector2(.82f,.98f);countdown.rectTransform.offsetMin=countdown.rectTransform.offsetMax=Vector2.zero;
             countdown.text="SLENDRINA HAS SENT HER CHILD";
+            VRHudLayout vrHud=GetComponent<VRHudLayout>();if(vrHud!=null)vrHud.Refresh();
         }
     }
     public void BeginSurvival()
@@ -55,7 +56,7 @@ public class ForestPursuit : MonoBehaviour
         if(carSequence)
         {
             if(storm!=null)storm.WeatherOnly();
-            if(music!=null)music.volume=Mathf.MoveTowards(music.volume,0,Time.deltaTime*.08f);
+            if(music!=null)music.volume=Mathf.MoveTowards(music.volume,.28f,Time.deltaTime*.08f);
             return;
         }
         if(!running || finished)return;
@@ -106,18 +107,26 @@ public class ForestPursuit : MonoBehaviour
         if(alarm!=null)alarm.Stop();if(vehicle!=null)vehicle.SetAlarmFlashing(false);
         if(countdown!=null)countdown.gameObject.SetActive(false);
     }
-    public void BeginMirrorMoment(Transform car)
+    public void ShowDrivingCountdown(float remaining)
     {
-        if(hunter!=null)
-        {
-            hunter.BeginMirrorPerformance(car);
-            if(vehicle.DriverMirror!=null){vehicle.DriverMirror.SetFocus(hunter.MirrorFocus);vehicle.DriverMirror.SetLive(true);}
-        }
-        if(storm!=null)storm.CinematicStrike(car.position+car.right*22);
-        if(QuestKeyFlow.Active!=null)QuestKeyFlow.Active.ShowMessage("Look at the driver's side mirror... It's screaming at the sky!",8);
+        if(countdown==null)return;countdown.gameObject.SetActive(true);int seconds=Mathf.CeilToInt(Mathf.Max(0,remaining));
+        countdown.text="KEEP DRIVING  "+(seconds/60).ToString("00")+":"+(seconds%60).ToString("00");
+    }
+    public void HideDrivingCountdown(){if(countdown!=null)countdown.gameObject.SetActive(false);}
+    public bool VehicleCaught => hunter!=null && hunter.VehicleCaught;
+    public void BeginVehiclePursuit(ForestDriveRoute route)
+    {
+        if(hunter!=null)hunter.BeginDrivingChase(route,vehicle);
+        if(vehicle!=null && hunter!=null){vehicle.FocusMirrors(hunter.MirrorFocus,hunter.RearWindowFocus);vehicle.SetMirrorsLive(true);}
+        if(music!=null){music.volume=.30f;if(!music.isPlaying)music.Play();}
+    }
+    public IEnumerator DefeatVehicleHunter()
+    {
+        if(hunter!=null && !hunter.IsDead)
+        {hunter.StopHunt();if(storm!=null)yield return storm.DefeatHunter();else yield return hunter.LightningDeath();}
     }
     public void EndWeather()
-    {carSequence=false;if(storm!=null)storm.StopStorm();if(music!=null)music.Stop();if(vehicle!=null && vehicle.DriverMirror!=null)vehicle.DriverMirror.SetLive(false);}
+    {carSequence=false;if(storm!=null)storm.StopStorm();if(music!=null)music.Stop();if(vehicle!=null)vehicle.SetMirrorsLive(false);}
     private void Caught()
     {
         if(finished || survivalComplete)return;StopHunt(true);if(ending!=null)ending.CaughtByForestCreature();

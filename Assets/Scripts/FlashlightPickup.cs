@@ -24,6 +24,7 @@ public class FlashlightPickup : MonoBehaviour
 
     private void Awake()
     {
+        InteractableHint.Attach(gameObject);
         if(flashlightLight==null)flashlightLight=GetComponentInChildren<Light>(true);
         foreach(Light light in GetComponentsInChildren<Light>(true))light.enabled=false;
         SetPower(false);

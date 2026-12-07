@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Optional item: never increments the six-fragment quest and is kept in the pocket.
+// Optional item: never increments the main fragment quest and is kept in the pocket.
 public class CarKeyPickup : MonoBehaviour
 {
     public const string InventoryID = "OptionalCarKey";
@@ -30,7 +30,7 @@ public class CarKeyPickup : MonoBehaviour
         go.transform.localPosition=position;go.transform.localScale=scale;go.GetComponent<Renderer>().sharedMaterial=material;
         Collider collider=go.GetComponent<Collider>();collider.enabled=false;Destroy(collider);return go.transform;
     }
-    private void Start(){rest=transform.position;}
+    private void Start(){rest=transform.position;InteractableHint.Attach(gameObject);}
     private void Update()
     {
         if(collected)return;

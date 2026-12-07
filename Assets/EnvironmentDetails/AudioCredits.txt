@@ -83,11 +83,53 @@ Changes: entire audio track retained (60.350 seconds), mono 22050 Hz PCM source,
 -20 LUFS / -3 dBTP target; Unity compresses it for the player build.
 HauntedPianoScore.json: approximate key-motion analysis of this supplied recording.
 
-SlendrinaPianoSobs.wav: arranged distressed female breathing takes by dmoran87,
-"Female Anguish Heavy Breathing", CC0 1.0.
-Source: https://freesound.org/people/dmoran87/sounds/128772/
-Mirror excerpts: https://github.com/Fris0uman/CDDA-Soundpacks/tree/master/sound/CC-Sounds/speech/ferals
-Files: female_anguish_heavy_breathing_1.ogg and female_anguish_heavy_breathing_2.ogg.
-Changes: pauses arranged between original-speed breaths, mono, 120 Hz high-pass,
-4.8 kHz low-pass, quiet 55 ms reflection, -23 LUFS master. Used as a distressed/sobbing bed.
-License: https://creativecommons.org/publicdomain/zero/1.0/
+SlendrinaPianoSobs.wav: "Sobbing - Young Lady" by AderuMoro.
+Source: https://freesound.org/people/AderuMoro/sounds/272093/
+Author: https://www.youtube.com/user/AderuMoro
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Recording mirror: https://github.com/mayerwin/halloween-soundboard/blob/main/src/sounds/sfx/crying/woman-sobbing.mp3
+Changes: first 12 seconds of the recorded sobbing performance, natural speed and
+pitch, mono 22050 Hz PCM, 85 Hz high-pass, 6.5 kHz low-pass, short edge fades,
+-23 LUFS / -4 dBTP target master. Played once during the piano apparition;
+replaces the previous arranged heavy-breathing recording.
+
+NeckBreakSnap.wav: original procedural short dry crack/impact authored for this project.
+No human recording or third-party sample is used in this sound.
+Boiler scare: animated 3D charred apparition using the original SlendrinaChildGeometry
+mesh and new runtime material tints; BoilerScareFace.png is retained as legacy art
+and is no longer displayed by the boiler encounter.
+
+ExitFlybyScream.wav: converted from the user's supplied recording
+soundreality-scream-noise-142446.mp3, attributed by the filename to SoundReality.
+This supplied asset is not represented as an original recording or CC0.
+Changes: mono 22050 Hz PCM WAV, tiny edge fades, -20 LUFS / -3 dBTP target master.
+Natural speed and pitch; one full take, without repeated concatenation.
+
+PennywiseAttack.wav, PennywisePhoneVoice.wav, PennywisePhoneEffect.wav:
+Converted from the user's supplied MP3 recordings smeh-i-napadenie-penniwaisa.mp3,
+penniwais-golos.mp3, and penniwais-effekt.mp3 respectively.
+These supplied recordings are not represented as CC0 or original project performances.
+Changes: voice trimmed to its first 7 seconds; attack and effect retained in full.
+Natural speed/pitch, mono 22050 Hz PCM, gentle telephone EQ on the voice,
+-20 LUFS / -3 dBTP target masters, rebalanced with measured two-pass loudness
+normalization to reduce differences between the telephone and boiler. No repeated concatenation.
+AntiqueTelephoneRing.wav: original procedural mechanical double-bell ringing for this project.
+Pennywise models: adapted from the user's supplied Sketchfab 3D downloads plus
+project-authored rigging/neck. Both encounters use the supplied roaring head. See ModelCredits.txt
+for the individual source files, known attribution and detailed modifications.
+TreeBreak.wav: original procedural wood cracks, creak and foliage impact for this project.
+
+GiantFootsteps/GiantFootfall1-3.wav: original procedural low ground impacts,
+wood/soil crunch and resonant rumble authored for the grown forest creature.
+Three distinct noise/resonance takes; no third-party recording or vocal source.
+Mono 22050 Hz PCM, -22 LUFS / -5 dBTP target master. Step timing follows the gait.
+
+DreamMusic.wav: extracted from the owner's supplied video
+AQMzEEROTVj2V3Li7QxhwAmBevDVrDzp6Tqph2ABtlXHMpNycubfuW2kmym7GwX.mp4.
+Excerpt is exactly source 01:04.000-01:37.000 (33 seconds), natural speed/pitch,
+stereo 44100 Hz PCM, 0.08 s fade-in and 0.4 s fade-out. No looping.
+The visible performance watermark reads @VUSALSULEYMANOV; the recording is
+user-supplied, not claimed as an original project composition or CC0.
+This excerpt replaces only the dream underscore; the full in-room piano song
+is unchanged. The source hash and edit points are in Tools/Art/dream_music_source.json.

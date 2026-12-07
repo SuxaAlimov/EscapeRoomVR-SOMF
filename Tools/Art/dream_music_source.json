@@ -1,0 +1,13 @@
+{
+  "sourceFile": "AQMzEEROTVj2V3Li7QxhwAmBevDVrDzp6Tqph2ABtlXHMpNycubfuW2kmym7GwX.mp4",
+  "sourceSHA256": "960d02c1f29f03b24fc787f52d3fbe85c261c0a20324e7ef9386cd102c79049e",
+  "startSeconds": 64,
+  "durationSeconds": 33,
+  "endSeconds": 97,
+  "sampleRate": 44100,
+  "channels": 2,
+  "pitch": 1,
+  "speed": 1,
+  "fadeInSeconds": 0.08,
+  "fadeOutSeconds": 0.4
+}

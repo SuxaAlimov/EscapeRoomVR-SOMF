@@ -10,7 +10,7 @@ public class GoldenKeyPickup : MonoBehaviour
         gameObject.SetActive(false);
         Destroy(gameObject);
     }
-    private void Start() { origin=transform.position; }
+    private void Start() { origin=transform.position;InteractableHint.Attach(gameObject); }
     private void Update()
     {
         if(held)return;

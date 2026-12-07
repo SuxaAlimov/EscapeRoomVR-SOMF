@@ -36,9 +36,9 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
             Fail("Use the configured Vulkan graphics API for Quest.");
         var perTarget=AssetDatabase.LoadAssetAtPath<XRGeneralSettingsPerBuildTarget>("Assets/XR/XRGeneralSettingsPerBuildTarget.asset");
         XRGeneralSettings general=perTarget!=null?perTarget.SettingsForBuildTarget(BuildTargetGroup.Android):null;
-        if(general==null || general.Manager==null || !general.InitManagerOnStart || !general.Manager.automaticLoading || !general.Manager.automaticRunning
+        if(general==null || general.Manager==null || !general.InitManagerOnStart || general.Manager.automaticLoading || general.Manager.automaticRunning
             || !general.Manager.activeLoaders.Any(loader=>loader!=null && loader.GetType().Name=="OpenXRLoader"))
-            Fail("Android OpenXR initialization is missing. Run Configure Android.");
+            Fail("Android OpenXR must initialize through XRGeneralSettings without duplicate manager callbacks. Run Configure Android.");
         OpenXRSettings settings=OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
         if(settings==null || settings.renderMode!=OpenXRSettings.RenderMode.SinglePassInstanced)
             Fail("Android OpenXR must use Single Pass Instanced rendering.");
@@ -58,7 +58,7 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
         string main=File.ReadAllText(QuestBuildSetup.ScenePath);
         // Unity can clear m_EditorClassIdentifier on save, and Windows uses CRLF.
         // The serialized MonoScript GUID identifies the actual component in both cases.
-        foreach(string required in new[]{"QuestPlayerRig","QuestAimPointer","PlayerInteraction","ForestEnding","GameMenu"})
+        foreach(string required in new[]{"QuestPlayerRig","QuestAimPointer","PlayerInteraction","ForestEnding","GameMenu","VRHudLayout","VRComfort"})
         {
             string scriptGuid=AssetDatabase.AssetPathToGUID("Assets/Scripts/"+required+".cs");
             if(string.IsNullOrEmpty(scriptGuid) || !Regex.IsMatch(main,
@@ -75,16 +75,19 @@ public class QuestBuildValidation : IPreprocessBuildWithReport, IProcessSceneWit
         QuestPlayerRig rig=roots.SelectMany(root=>root.GetComponentsInChildren<QuestPlayerRig>(true)).FirstOrDefault();
         if(rig==null || rig.xrOrigin==null || rig.xrOrigin.Camera==null || rig.xrOrigin.CameraFloorOffsetObject==null)
             Fail("Assign the XR Origin, its tracked camera and Camera Offset on the player.");
+        VRHudLayout hud=rig.GetComponent<VRHudLayout>();VRComfort comfort=rig.GetComponent<VRComfort>();
+        if(hud==null || hud.overlayMaterial==null || hud.textOverlayShader==null || comfort==null || comfort.maskMaterial==null)
+            Fail("Assign the VR HUD text/graphic overlay and comfort mask materials.");
+        if(rig.moveSpeed<2.5f || rig.moveSpeed>3.5f || rig.sprintSpeed<=rig.moveSpeed || rig.jumpHeight<=0 || rig.smoothTurnSpeed<20 || rig.smoothTurnSpeed>75)
+            Fail("Set the updated Quest walk/sprint/jump settings before building.");
         var tracking=rig.xrOrigin.Camera.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
         if(tracking==null || !tracking.enabled)Fail("The XR camera requires an enabled Tracked Pose Driver.");
         QuestKeyFlow quest=rig.GetComponent<QuestKeyFlow>();
-        if(quest==null || quest.wallPoints==null || quest.hidingPoints==null
-            || quest.wallPoints.Where(point=>point!=null).Distinct().Count()<3
-            || quest.hidingPoints.Where(point=>point!=null).Distinct().Count()<6)
-            Fail("Assign at least three distinct wall anchors and six cache anchors for the key quest.");
-        if(quest.fragmentPaintings==null || quest.fragmentPaintings.Where(picture=>picture!=null).Distinct().Count()<2
-            || quest.fragmentPaintings.Any(picture=>picture==null || picture.name=="Painting_Frame"))
-            Fail("Assign at least two fragment paintings outside Room 1.");
+        if(quest==null)Fail("Missing key flow");
+        if(!quest.ValidateFragmentPools(out string keyProblem))Fail(keyProblem);
+        FragmentInventory fragments=quest.GetComponent<FragmentInventory>();
+        if(fragments==null || fragments.requiredFragments!=QuestKeyFlow.TotalFragments)
+            Fail("The main key requires ten fragments");
         QuestAimPointer pointer=rig.GetComponent<QuestAimPointer>();
         ForestEnding ending=rig.GetComponent<ForestEnding>();
         if(pointer==null || pointer.material==null || ending==null || ending.weatherParticleMaterial==null || ending.outdoorOrigin==null)

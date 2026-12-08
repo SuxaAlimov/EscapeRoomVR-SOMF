@@ -1,0 +1,224 @@
+{
+  "comparison_date": "2026-12-08",
+  "scope": "one-session offline feasibility comparison; not an accuracy/benefit study",
+  "checks": {
+    "same_session_and_parameters": true,
+    "same_frame_manifest_and_sha256": true,
+    "same_graph": true,
+    "identical_nonvisual_baselines": true
+  },
+  "duration_s": 289.15932829999997,
+  "events": 535,
+  "processed_frames_per_model": 162,
+  "conditions": [
+    {
+      "model": "MobileNetV3",
+      "condition": "idle_timer",
+      "hints": 2,
+      "level_1": 2,
+      "level_2": 0,
+      "level_3": 0,
+      "times_s": [
+        135.0,
+        275.0
+      ]
+    },
+    {
+      "model": "MobileNetV3",
+      "condition": "graph_events",
+      "hints": 5,
+      "level_1": 1,
+      "level_2": 1,
+      "level_3": 3,
+      "times_s": [
+        135.0,
+        181.0,
+        219.0,
+        250.0,
+        280.0
+      ]
+    },
+    {
+      "model": "MobileNetV3",
+      "condition": "vision_only",
+      "hints": 0,
+      "level_1": 0,
+      "level_2": 0,
+      "level_3": 0,
+      "times_s": []
+    },
+    {
+      "model": "MobileNetV3",
+      "condition": "graph_vision",
+      "hints": 0,
+      "level_1": 0,
+      "level_2": 0,
+      "level_3": 0,
+      "times_s": []
+    },
+    {
+      "model": "MobileNetV3",
+      "condition": "graph_multimodal",
+      "hints": 1,
+      "level_1": 1,
+      "level_2": 0,
+      "level_3": 0,
+      "times_s": [
+        259.0
+      ]
+    },
+    {
+      "model": "CLIP",
+      "condition": "idle_timer",
+      "hints": 2,
+      "level_1": 2,
+      "level_2": 0,
+      "level_3": 0,
+      "times_s": [
+        135.0,
+        275.0
+      ]
+    },
+    {
+      "model": "CLIP",
+      "condition": "graph_events",
+      "hints": 5,
+      "level_1": 1,
+      "level_2": 1,
+      "level_3": 3,
+      "times_s": [
+        135.0,
+        181.0,
+        219.0,
+        250.0,
+        280.0
+      ]
+    },
+    {
+      "model": "CLIP",
+      "condition": "vision_only",
+      "hints": 0,
+      "level_1": 0,
+      "level_2": 0,
+      "level_3": 0,
+      "times_s": []
+    },
+    {
+      "model": "CLIP",
+      "condition": "graph_vision",
+      "hints": 0,
+      "level_1": 0,
+      "level_2": 0,
+      "level_3": 0,
+      "times_s": []
+    },
+    {
+      "model": "CLIP",
+      "condition": "graph_multimodal",
+      "hints": 5,
+      "level_1": 1,
+      "level_2": 1,
+      "level_3": 3,
+      "times_s": [
+        138.0,
+        182.0,
+        219.0,
+        250.0,
+        280.0
+      ]
+    }
+  ],
+  "models": {
+    "MobileNetV3": {
+      "model": "mobilenet_v3_small_recurrence",
+      "source_commit": "0b335c742d09409af0de706f1c00b13709b34f18",
+      "archive_sha256": "67664dd3760f7e57c9a3ff993f8cd155a5668029c799fe3f14c1ed0a4e87de82",
+      "top_candidate_counts": {
+        "new_view": 159,
+        "repeated_view": 3
+      },
+      "multimodal_hint_cues": {
+        "repeated_view": 1
+      },
+      "multimodal_hints": [
+        {
+          "time_s": 259.0,
+          "level": 1,
+          "node": "collect_fragments",
+          "fragment_count": 6,
+          "visual_evidence": {
+            "repeated_view": 1.0
+          }
+        }
+      ]
+    },
+    "CLIP": {
+      "model": "openai/clip-vit-base-patch32",
+      "source_commit": "c2d82630f526f7ee6beca1c8d07bab34fcd60ae1",
+      "archive_sha256": "639292f7dc552dbb5941422f6ed885d12634ae4892c4696ce442f7c282572ab6",
+      "top_candidate_counts": {
+        "corridor": 126,
+        "golden_key": 11,
+        "red_door": 3,
+        "painting": 7,
+        "flashlight_beam": 9,
+        "unclear": 2,
+        "wardrobe": 3,
+        "flashlight": 1
+      },
+      "multimodal_hint_cues": {
+        "corridor": 5
+      },
+      "multimodal_hints": [
+        {
+          "time_s": 138.0,
+          "level": 1,
+          "node": "collect_fragments",
+          "fragment_count": 4,
+          "visual_evidence": {
+            "corridor": 0.9605691432952881
+          }
+        },
+        {
+          "time_s": 182.0,
+          "level": 2,
+          "node": "collect_fragments",
+          "fragment_count": 5,
+          "visual_evidence": {
+            "corridor": 0.822364330291748
+          }
+        },
+        {
+          "time_s": 219.0,
+          "level": 3,
+          "node": "collect_fragments",
+          "fragment_count": 6,
+          "visual_evidence": {
+            "corridor": 0.9900161623954773
+          }
+        },
+        {
+          "time_s": 250.0,
+          "level": 3,
+          "node": "collect_fragments",
+          "fragment_count": 6,
+          "visual_evidence": {
+            "corridor": 0.6406129002571106
+          }
+        },
+        {
+          "time_s": 280.0,
+          "level": 3,
+          "node": "collect_fragments",
+          "fragment_count": 6,
+          "visual_evidence": {
+            "corridor": 0.8915998339653015
+          }
+        }
+      ]
+    }
+  },
+  "independent_labels": false,
+  "accuracy_metrics": null,
+  "interpretation": "More hints is not evidence of better recognition or assistance. All CLIP multimodal hints in this run used corridor context."
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EscapeRoom — ручная проверка кадров</title>
+<style>
+body{font:17px system-ui;background:#111a25;color:#eef4fa;max-width:1050px;margin:auto;padding:20px}h1{color:#8ee4de}p{line-height:1.5}article{background:#1c2b3b;border:1px solid #456078;border-radius:12px;padding:20px;margin:25px 0}img{width:100%;max-width:720px}.labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:20px 0}label{display:block}input[type=checkbox]{width:19px;height:19px}input.note{width:75%;font:inherit}button{font:inherit;background:#8ee4de;color:#10202d;border:0;border-radius:8px;padding:12px;cursor:pointer}.toolbar{position:sticky;top:0;background:#111a25;padding:12px;border-bottom:1px solid #456078}#status{color:#ffd698}input[type=file]{max-width:100%}
+</style>
+<h1>Что видно на изображении?</h1>
+<p>Выбери свой <b>agent.html</b> из распакованной папки результатов CLIP.
+Изображения читаются локально в браузере; сеть не используется. Загруженный HTML
+не запускается. Ответы моделей не показываются.</p>
+<input id="source" type="file" accept=".html,text/html">
+<p id="status"></p>
+<p>Отметь <b>все</b> подходящие описания ясно видимого содержимого каждого кадра.
+Не угадывай предметы за стенами. Клавиши пианино не являются полным золотым ключом.
+Если красный цвет двери не подтверждён, выбери обычную дверь. Это проверка
+содержимого изображения, а не того, застрял ли игрок.</p>
+<p>Выбираются 20 равномерно распределённых кадров по порядку записи, без учёта
+ответов моделей и времени подсказок. Пустые ответы остаются неразмеченными.
+Не обновляй страницу до скачивания CSV: ответы не сохраняются автоматически.</p>
+<div class="toolbar"><button id="download" disabled>Скачать мои ответы CSV</button> <span id="count">Размечено: 0 / 0</span></div>
+<main id="cards"></main>
+<script>
+const labels={corridor:'Комната или коридор',flashlight:'Лежащий фонарик',flashlight_beam:'Свет фонарика',key_fragment:'Фрагмент ключа',golden_key:'Полный золотой ключ',red_door:'Красная дверь',painting:'Картина',wardrobe:'Шкаф или бочка',forest:'Лес',car_key:'Автомобильный ключ',unclear:'Ничего нельзя уверенно различить',piano:'Пианино',door:'Дверь, красный цвет не подтверждён',other:'Другое'};
+const $=id=>document.getElementById(id);let selected=[];
+function update(){const cards=[...$('cards').children];$('count').textContent='Размечено: '+cards.filter(c=>c.querySelector('input:checked')).length+' / '+cards.length}
+$('source').onchange=async()=>{
+ $('cards').replaceChildren();$('download').disabled=true;selected=[];update();
+ try{
+  const file=$('source').files[0];if(!file)return;if(file.size>100000000)throw Error('Слишком большой файл');
+  const text=await file.text();
+  const block=text.match(/<script\b[^>]*\bid=["']data["'][^>]*>([\s\S]*?)<\/script>/i);
+  if(!block)throw Error('Нужен agent.html из результатов нового агента');
+  const data=JSON.parse(block[1]);const frames=data.frames;
+  if(!Array.isArray(frames)||!frames.length||frames.length>20000)throw Error('В файле нет подходящих кадров');
+  const count=Math.min(20,frames.length);
+  for(let i=0;i<count;i++){
+   const index=count===1?0:Math.round(i*(frames.length-1)/(count-1)),f=frames[index];
+   if(typeof f.frame_id!=='string'||!Number.isFinite(f.capture_time_s)||typeof f.image!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=\s]+$/.test(f.image))throw Error('Некорректные данные кадра');
+   selected.push({frame_id:f.frame_id,capture_time_s:f.capture_time_s,sha256:f.sha256||'',source_frame_index:index});
+   const card=document.createElement('article'),heading=document.createElement('h2'),image=document.createElement('img'),choices=document.createElement('div');
+   heading.textContent='Кадр '+(i+1)+' из '+count+' · '+f.capture_time_s.toFixed(2)+' с';image.src=f.image;image.alt='Игровой кадр для проверки человеком';choices.className='labels';
+   for(const [key,title] of Object.entries(labels)){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.value=key;box.onchange=update;label.append(box,document.createTextNode(' '+title));choices.append(label)}
+   const noteLabel=document.createElement('label'),note=document.createElement('input');note.type='text';note.className='note';noteLabel.append(document.createTextNode('Примечание: '),note);
+   card.append(heading,image,choices,noteLabel);$('cards').append(card);
+  }
+  $('status').textContent='Загружено '+count+' кадров для проверки. Предсказания моделей скрыты.';$('download').disabled=false;update();
+ }catch(error){$('status').textContent=error.message;$('cards').replaceChildren();selected=[];update()}
+};
+function quote(s){return '"'+String(s).replaceAll('"','""')+'"'}
+$('download').onclick=()=>{
+ const rows=[['frame_id','capture_time_s','image_sha256','acceptable_labels','notes']];
+ [...$('cards').children].forEach((card,i)=>{const f=selected[i];rows.push([f.frame_id,f.capture_time_s,f.sha256,[...card.querySelectorAll('input:checked')].map(box=>box.value).join(';'),card.querySelector('.note').value])});
+ const blob=new Blob(['\ufeff'+rows.map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='visual_labels_20.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+</script></html>

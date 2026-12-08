@@ -1,0 +1,11 @@
+model,condition,hints,level_1,level_2,level_3,times_s
+MobileNetV3,idle_timer,2,2,0,0,"[135.0, 275.0]"
+MobileNetV3,graph_events,5,1,1,3,"[135.0, 181.0, 219.0, 250.0, 280.0]"
+MobileNetV3,vision_only,0,0,0,0,[]
+MobileNetV3,graph_vision,0,0,0,0,[]
+MobileNetV3,graph_multimodal,1,1,0,0,[259.0]
+CLIP,idle_timer,2,2,0,0,"[135.0, 275.0]"
+CLIP,graph_events,5,1,1,3,"[135.0, 181.0, 219.0, 250.0, 280.0]"
+CLIP,vision_only,0,0,0,0,[]
+CLIP,graph_vision,0,0,0,0,[]
+CLIP,graph_multimodal,5,1,1,3,"[138.0, 182.0, 219.0, 250.0, 280.0]"

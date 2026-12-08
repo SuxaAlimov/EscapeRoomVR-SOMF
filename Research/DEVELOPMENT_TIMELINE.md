@@ -83,6 +83,24 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
 - Updated the recording-free Colab code bundle. Native Colab/CLIP inference
   after the fix remains to be verified from the user's next run.
 
+## 8 December 2026 — returned Colab result comparison
+
+- Received the developer's CLIP and MobileNet result ZIPs. Confirmed the same
+  162 frame IDs/times/paths/hashes, policy settings and graph, and identical
+  non-visual baseline journals. This confirms CLIP outputs were returned from
+  the user's Colab; no independent local CLIP rerun is claimed.
+- Compared actual multimodal outputs: MobileNet one hint, CLIP five. All five
+  CLIP hints used corridor evidence, so no semantic-object assistance benefit
+  or accuracy improvement follows from the counts.
+- Exploratory inspection found a piano frame labelled golden_key with relative
+  score 0.9873. This is an observed failure example, not a measured error rate.
+- Added a reproducible archive audit, aggregate comparison/report and count
+  chart. Prepared a private, prediction-hidden 20-frame visual review kit with
+  unfilled labels; no manual ground truth or accuracy metrics were fabricated.
+- Added a recording-free local HTML review tool: it reads the developer's own
+  agent.html without executing it and exports unfilled/selected human labels to
+  CSV. It can be distributed through GitHub without publishing game frames.
+
 ## Remaining work (not completed)
 
 1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.

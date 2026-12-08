@@ -2,6 +2,12 @@
 
 ## Visual hint agent added 7 December 2026
 
+**Update, 8 December:** the developer returned a successful CLIP Colab result.
+The matching-frame comparison, output counts and observed recognition limitations
+are documented in [Comparison_2026-12-08/REPORT.md](Comparison_2026-12-08/REPORT.md).
+CLIP execution is now supported by those returned outputs; it was not independently
+rerun in the development environment. Earlier pilot documents retain their dated status.
+
 The complete offline runner is now `run_agent.py`: session ZIP → validation →
 pretrained vision inference → progress memory/Puzzle Graph → graded hint or
 abstention → self-contained `agent.html`. See [the Russian launch guide](AGENT_GUIDE_RU.md)

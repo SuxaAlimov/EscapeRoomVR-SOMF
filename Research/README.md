@@ -8,6 +8,11 @@ are documented in [Comparison_2026-12-08/REPORT.md](Comparison_2026-12-08/REPORT
 CLIP execution is now supported by those returned outputs; it was not independently
 rerun in the development environment. Earlier pilot documents retain their dated status.
 
+The subsequent [20-frame developer audit](Comparison_2026-12-08/VISUAL_LABEL_EVALUATION.md)
+found 14 accepted CLIP top descriptions (70%), versus 13 (65%) for a post-hoc
+constant room/corridor reference. This is small-sample visual-label agreement,
+not overall agent accuracy or evidence of hint usefulness.
+
 The complete offline runner is now `run_agent.py`: session ZIP → validation →
 pretrained vision inference → progress memory/Puzzle Graph → graded hint or
 abstention → self-contained `agent.html`. See [the Russian launch guide](AGENT_GUIDE_RU.md)

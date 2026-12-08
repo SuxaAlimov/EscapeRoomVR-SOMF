@@ -1,0 +1,59 @@
+{
+  "evaluation_date": "2026-12-08",
+  "metric": "top-1 candidate is included in developer-provided acceptable-label set",
+  "scope": "preliminary developer visual audit of one recorded session; not an independent study",
+  "annotation_rows": 20,
+  "labelled_frames": 20,
+  "unlabelled_rows_excluded": 0,
+  "clip_accepted_top_candidates": 14,
+  "clip_top_candidate_acceptability": 0.7,
+  "descriptive_always_corridor_baseline": {
+    "accepted": 13,
+    "frames": 20,
+    "rate": 0.65,
+    "status": "post-hoc descriptive reference, not a preregistered experiment"
+  },
+  "accepted_count_difference_from_baseline": 1,
+  "human_label_support": {
+    "key_fragment": 3,
+    "flashlight_beam": 18,
+    "painting": 4,
+    "corridor": 13,
+    "wardrobe": 3,
+    "other": 13,
+    "unclear": 1
+  },
+  "top_candidate_counts": {
+    "corridor": 15,
+    "flashlight_beam": 1,
+    "flashlight": 1,
+    "wardrobe": 2,
+    "painting": 1
+  },
+  "accepted_top_candidate_counts": {
+    "corridor": 10,
+    "flashlight_beam": 1,
+    "wardrobe": 2,
+    "painting": 1
+  },
+  "annotation_quality": {
+    "unclear_cooccurs_with_specific_labels": 1,
+    "labels_altered_or_automatically_completed": false
+  },
+  "mobilenet_semantic_score": null,
+  "mobilenet_semantic_score_reason": "Recurrence/new-view labels do not describe object classes.",
+  "stuck_state_metrics": null,
+  "hint_usefulness_metrics": null,
+  "limitations": [
+    "20 frame indices were selected uniformly from one session, not a balanced or held-out test set.",
+    "One developer supplied multi-label descriptions after previously viewing the demonstration.",
+    "Omitted but actually visible context can count a broad prediction as a mismatch.",
+    "Labels are used exactly as supplied; an unclear/specific-label overlap is flagged, not silently removed.",
+    "This measures agreement with acceptable descriptions, not detection recall, calibrated confidence or causal graph benefit."
+  ],
+  "matches_review_tool_uniform_selection": true,
+  "labels_sha256": "a3d372505fb154d0defbb84e99fefa73109dada0615da1d27e5d2e73e29cce7a",
+  "result_archive_sha256": "639292f7dc552dbb5941422f6ed885d12634ae4892c4696ce442f7c282572ab6",
+  "source_commit": "c2d82630f526f7ee6beca1c8d07bab34fcd60ae1",
+  "model": "openai/clip-vit-base-patch32"
+}

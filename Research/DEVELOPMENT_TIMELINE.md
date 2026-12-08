@@ -101,6 +101,20 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
   agent.html without executing it and exports unfilled/selected human labels to
   CSV. It can be distributed through GitHub without publishing game frames.
 
+## 8 December 2026 — returned human visual annotations
+
+- Received the developer's 20-row visual CSV; verified each frame identity,
+  capture timestamp and image SHA-256 against returned CLIP outputs. All rows
+  match the review tool's uniform frame-index selection and contain labels.
+- Measured top-candidate acceptability: CLIP 14/20 (70%); a post-hoc constant
+  room/corridor reference 13/20 (65%). These are preliminary within-session
+  label-agreement counts, not general recognition accuracy or agent usefulness.
+- Retained the original annotations unchanged, flagging one unclear/specific-label
+  overlap. MobileNet semantic accuracy is not applicable. No stuck/hint-benefit
+  metrics were calculated from this visual-only CSV.
+- Added reproducible evaluation code and six annotation-binding/metric tests;
+  all 45 Python tests pass. Raw CSV/notes and per-frame reports remain local.
+
 ## Remaining work (not completed)
 
 1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.

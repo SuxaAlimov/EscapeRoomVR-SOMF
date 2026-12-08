@@ -70,6 +70,19 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
   mobile layout without JavaScript errors. Notebook cells were syntax-checked;
   Colab itself and Unity Editor were not executed here.
 
+## 8 December 2026 — CLIP checkpoint loading fix
+
+- The user's Colab traceback confirmed that the pinned official CLIP snapshot
+  lacks `model.safetensors`. Replaced the erroneous forced-safetensors setting
+  with explicit `pytorch_model.bin` loading, preserving the model and revision.
+- Require PyTorch >= 2.6 for this path; do not weaken transformers' weight-loading
+  safety checks. Record the checkpoint format in model provenance.
+- Added three loader regression tests covering the pinned format/revision,
+  rejection of older torch, and propagation of download failures. These are
+  loader tests, not a completed CLIP inference/model accuracy experiment.
+- Updated the recording-free Colab code bundle. Native Colab/CLIP inference
+  after the fix remains to be verified from the user's next run.
+
 ## Remaining work (not completed)
 
 1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.

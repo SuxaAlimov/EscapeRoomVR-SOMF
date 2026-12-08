@@ -26,6 +26,17 @@ LABELS={
  'unclear':'a nearly black or unclear image with no recognizable object',
 }
 
+def load_checkpoint(model_type,torch_version,model_revision=REVISION):
+    """The pinned official snapshot contains pytorch_model.bin, not safetensors.
+
+    Keep the revision pinned and require modern PyTorch; do not bypass the
+    transformers weights-only loading/version checks for older torch builds.
+    """
+    from packaging.version import Version
+    if Version(torch_version.split('+')[0])<Version('2.6.0'):
+        raise RuntimeError('This CLIP checkpoint requires PyTorch >= 2.6.0. Use a current Colab runtime; do not disable the weight-loading safety checks.')
+    return model_type.from_pretrained(MODEL,revision=model_revision,use_safetensors=False)
+
 def infer(session,events,output,limit=None,device='auto',model_revision=REVISION):
     import torch
     from PIL import Image
@@ -39,7 +50,8 @@ def infer(session,events,output,limit=None,device='auto',model_revision=REVISION
     if device=='cpu':torch.set_num_threads(min(4,torch.get_num_threads()))
     start=time.perf_counter()
     processor=CLIPProcessor.from_pretrained(MODEL,revision=model_revision,use_fast=False)
-    model=CLIPModel.from_pretrained(MODEL,revision=model_revision,use_safetensors=True).to(device).eval()
+    print('Loading pinned CLIP pytorch_model.bin checkpoint...',flush=True)
+    model=load_checkpoint(CLIPModel,torch.__version__,model_revision).to(device).eval()
     labels=list(LABELS)
     text=processor(text=list(LABELS.values()),return_tensors='pt',padding=True).to(device)
     records=[]
@@ -60,6 +72,6 @@ def infer(session,events,output,limit=None,device='auto',model_revision=REVISION
             records.append(record)
             print(f"{len(records)}/{len(frames)} t={f['capture_time_s']:.2f}s: {max(record['scores'],key=record['scores'].get)}",flush=True)
     output.write_text(''.join(json.dumps(x)+'\n' for x in records))
-    provenance={'model':MODEL,'revision':model_revision,'device':device,'torch':torch.__version__,'transformers':transformers.__version__,'frames':len(records),'total_seconds_including_load':time.perf_counter()-start,'candidate_prompts':LABELS,'score_semantics':'relative closed-set softmax similarity; not calibrated confidence','data':'user-supplied rendered-game session; study provenance not verified','license_note':'Review the model card and weight licence for study use; no model weights redistributed'}
+    provenance={'model':MODEL,'revision':model_revision,'checkpoint_format':'pytorch_model.bin; PyTorch >= 2.6 required','device':device,'torch':torch.__version__,'transformers':transformers.__version__,'frames':len(records),'total_seconds_including_load':time.perf_counter()-start,'candidate_prompts':LABELS,'score_semantics':'relative closed-set softmax similarity; not calibrated confidence','data':'user-supplied rendered-game session; study provenance not verified','license_note':'Review the model card and weight licence for study use; no model weights redistributed'}
     output.with_suffix('.provenance.json').write_text(json.dumps(provenance,indent=2))
     return records

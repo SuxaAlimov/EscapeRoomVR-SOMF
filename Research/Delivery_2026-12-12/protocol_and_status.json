@@ -1,7 +1,18 @@
 {
+  "team": [
+    {
+      "name": "Sukhrob",
+      "student_id": "220386"
+    },
+    {
+      "name": "Sunnat Po\u2019latov",
+      "student_id": "220063"
+    }
+  ],
+  "submitted_proposal": "v0.6.1, 23 October 2026",
   "prepared_date": "2026-12-12",
   "requested_delivery_date": "2026-12-13",
-  "software_source_commit": "2c714c1cc784e1c6dc4e07745216e4f17452a192",
+  "software_source_commit": "60be01c9699693e813317d338b0a4659410827ac",
   "scope": "completed offline prototype and preliminary pilot; not a completed unseen-player/room study",
   "inputs": {
     "duration_s": 289.15932829999997,

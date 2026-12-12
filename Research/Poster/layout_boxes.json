@@ -1,0 +1,765 @@
+[
+  {
+    "x": 42,
+    "y": 30,
+    "w": 1599.78,
+    "h": 74.42,
+    "text": "Smart hints in VR escape rooms"
+  },
+  {
+    "x": 44,
+    "y": 112,
+    "w": 1595.78,
+    "h": 39.04,
+    "text": "When to help and how much: a rule-conditioned visual-assistance pilot"
+  },
+  {
+    "x": 44,
+    "y": 163,
+    "w": 1595.78,
+    "h": 34.16,
+    "text": "Sukhrob (ID 220386)   |   Po'latov Sunnat (ID 220063)"
+  },
+  {
+    "x": 44,
+    "y": 199,
+    "w": 1595.78,
+    "h": 24.4,
+    "text": "Computer Vision research  |  EscapeVrRoom  |  Proposal v0.6.1  |  December 2026"
+  },
+  {
+    "x": 64,
+    "y": 265,
+    "w": 741.89,
+    "h": 35.38,
+    "text": "1  Research question"
+  },
+  {
+    "x": 66,
+    "y": 332,
+    "w": 737.89,
+    "h": 61.0,
+    "text": "When should an assistant intervene, and how much should it reveal?"
+  },
+  {
+    "x": 66,
+    "y": 406.0,
+    "w": 737.89,
+    "h": 61.0,
+    "text": "Does a rule/scenario graph improve hint timing and level over visual assistance, under equal inference budget?"
+  },
+  {
+    "x": 66,
+    "y": 480.0,
+    "w": 737.89,
+    "h": 91.5,
+    "text": "This pilot: build an offline helper for a human player, then compare its behaviour and review its errors. New-player/room benefit remains untested."
+  },
+  {
+    "x": 64,
+    "y": 627,
+    "w": 741.89,
+    "h": 35.38,
+    "text": "2  Data and protocol"
+  },
+  {
+    "x": 76.0,
+    "y": 698,
+    "w": 156.9725,
+    "h": 37.82,
+    "text": "1"
+  },
+  {
+    "x": 76.0,
+    "y": 734,
+    "w": 156.9725,
+    "h": 23.18,
+    "text": "main session"
+  },
+  {
+    "x": 262.97249999999997,
+    "y": 698,
+    "w": 156.9725,
+    "h": 37.82,
+    "text": "162"
+  },
+  {
+    "x": 262.97249999999997,
+    "y": 734,
+    "w": 156.9725,
+    "h": 23.18,
+    "text": "game frames"
+  },
+  {
+    "x": 449.945,
+    "y": 698,
+    "w": 156.9725,
+    "h": 37.82,
+    "text": "535"
+  },
+  {
+    "x": 449.945,
+    "y": 734,
+    "w": 156.9725,
+    "h": 23.18,
+    "text": "events"
+  },
+  {
+    "x": 636.9175,
+    "y": 698,
+    "w": 156.9725,
+    "h": 37.82,
+    "text": "289 s"
+  },
+  {
+    "x": 636.9175,
+    "y": 734,
+    "w": 156.9725,
+    "h": 23.18,
+    "text": "duration"
+  },
+  {
+    "x": 66,
+    "y": 780,
+    "w": 737.89,
+    "h": 56.12,
+    "text": "512 x 288 rendered views + synchronized action logs. Same frame IDs, hashes, clock and settings across runs."
+  },
+  {
+    "x": 66,
+    "y": 848.12,
+    "w": 737.89,
+    "h": 56.12,
+    "text": "Human audits: 20 visual frames; 20 fixed time windows, 13 assessed (5 help / 8 no-help), 7 excluded. One developer annotator."
+  },
+  {
+    "x": 66,
+    "y": 1136.0215625,
+    "w": 737.89,
+    "h": 48.8,
+    "text": "Actual recorded game views; no passthrough or live model inference in the browser."
+  },
+  {
+    "x": 64,
+    "y": 1269,
+    "w": 741.89,
+    "h": 35.38,
+    "text": "3  Methods and agent"
+  },
+  {
+    "x": 76.0,
+    "y": 1348,
+    "w": 208.63,
+    "h": 28.06,
+    "text": "Frames + events"
+  },
+  {
+    "x": 76.0,
+    "y": 1385,
+    "w": 208.63,
+    "h": 23.18,
+    "text": "Player-view input"
+  },
+  {
+    "x": 298.63,
+    "y": 1363,
+    "w": 22,
+    "h": 32.94,
+    "text": ">"
+  },
+  {
+    "x": 330.63,
+    "y": 1348,
+    "w": 208.63,
+    "h": 28.06,
+    "text": "Frozen vision"
+  },
+  {
+    "x": 330.63,
+    "y": 1385,
+    "w": 208.63,
+    "h": 23.18,
+    "text": "CLIP / MobileNet"
+  },
+  {
+    "x": 553.26,
+    "y": 1363,
+    "w": 22,
+    "h": 32.94,
+    "text": ">"
+  },
+  {
+    "x": 585.26,
+    "y": 1348,
+    "w": 208.63,
+    "h": 28.06,
+    "text": "Memory + rules"
+  },
+  {
+    "x": 585.26,
+    "y": 1385,
+    "w": 208.63,
+    "h": 23.18,
+    "text": "Progress and policy"
+  },
+  {
+    "x": 80,
+    "y": 1450,
+    "w": 709.89,
+    "h": 28.06,
+    "text": "No hint   |   L1: nudge   |   L2: direction   |   L3: explicit"
+  },
+  {
+    "x": 66,
+    "y": 1511,
+    "w": 737.89,
+    "h": 56.12,
+    "text": "Vision: frozen MobileNetV3 measures repeated views; CLIP ViT-B/32 matches frames to candidate descriptions. No model is trained."
+  },
+  {
+    "x": 66,
+    "y": 1580.12,
+    "w": 737.89,
+    "h": 56.12,
+    "text": "Progress: successful events confirm collection/steps. Seeing an object does not prove collection or player notice."
+  },
+  {
+    "x": 66,
+    "y": 1649.2399999999998,
+    "w": 737.89,
+    "h": 56.12,
+    "text": "Policy: 25 s without confirmed progress; two consistent observations; images at most 3 s old; 30 s cooldown; lifecycle suppression."
+  },
+  {
+    "x": 66,
+    "y": 1718.3599999999997,
+    "w": 737.89,
+    "h": 84.17999999999999,
+    "text": "Matched-input control: same visual cache, actions, state and gates, but generic hints omit graph-based selection. This is a policy control, not removal of all game facts."
+  },
+  {
+    "x": 66,
+    "y": 1815.5399999999997,
+    "w": 737.89,
+    "h": 28.06,
+    "text": "Setting: companion (25 s); expert (45 s) not rated here."
+  },
+  {
+    "x": 74.0,
+    "y": 1879.5999999999997,
+    "w": 153.4725,
+    "h": 25.62,
+    "text": "10 fragments"
+  },
+  {
+    "x": 238.4725,
+    "y": 1877.5999999999997,
+    "w": 18,
+    "h": 32.94,
+    "text": ">"
+  },
+  {
+    "x": 263.47249999999997,
+    "y": 1879.5999999999997,
+    "w": 153.4725,
+    "h": 25.62,
+    "text": "Full key"
+  },
+  {
+    "x": 427.945,
+    "y": 1877.5999999999997,
+    "w": 18,
+    "h": 32.94,
+    "text": ">"
+  },
+  {
+    "x": 452.945,
+    "y": 1879.5999999999997,
+    "w": 153.4725,
+    "h": 25.62,
+    "text": "Red exit"
+  },
+  {
+    "x": 617.4175,
+    "y": 1877.5999999999997,
+    "w": 18,
+    "h": 32.94,
+    "text": ">"
+  },
+  {
+    "x": 642.4175,
+    "y": 1879.5999999999997,
+    "w": 153.4725,
+    "h": 25.62,
+    "text": "Leave house"
+  },
+  {
+    "x": 877.89,
+    "y": 265,
+    "w": 741.89,
+    "h": 35.38,
+    "text": "4  Results: one-session pilot"
+  },
+  {
+    "x": 879.89,
+    "y": 332,
+    "w": 737.89,
+    "h": 87.84,
+    "text": "13 assessed help-opportunity windows; seven excluded. F1 is agreement with designer judgements, not actual-player stuck-state accuracy."
+  },
+  {
+    "x": 889.89,
+    "y": 445.84000000000003,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "Policy / visual method"
+  },
+  {
+    "x": 1340.0029,
+    "y": 445.84000000000003,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "TP/FP/FN"
+  },
+  {
+    "x": 1524.4754,
+    "y": 445.84000000000003,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "F1"
+  },
+  {
+    "x": 889.89,
+    "y": 482.84000000000003,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "Idle timer"
+  },
+  {
+    "x": 1340.0029,
+    "y": 482.84000000000003,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "1 / 0 / 4"
+  },
+  {
+    "x": 1524.4754,
+    "y": 482.84000000000003,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "0.33"
+  },
+  {
+    "x": 889.89,
+    "y": 519.84,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "CLIP vision only"
+  },
+  {
+    "x": 1340.0029,
+    "y": 519.84,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "0 / 0 / 5"
+  },
+  {
+    "x": 1524.4754,
+    "y": 519.84,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "0.00"
+  },
+  {
+    "x": 889.89,
+    "y": 556.84,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "CLIP + graph (no actions)"
+  },
+  {
+    "x": 1340.0029,
+    "y": 556.84,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "0 / 0 / 5"
+  },
+  {
+    "x": 1524.4754,
+    "y": 556.84,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "0.00"
+  },
+  {
+    "x": 889.89,
+    "y": 593.84,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "Actions + graph"
+  },
+  {
+    "x": 1340.0029,
+    "y": 593.84,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "2 / 1 / 3"
+  },
+  {
+    "x": 1524.4754,
+    "y": 593.84,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "0.50"
+  },
+  {
+    "x": 889.89,
+    "y": 630.84,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "CLIP + actions + generic"
+  },
+  {
+    "x": 1340.0029,
+    "y": 630.84,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "2 / 1 / 3"
+  },
+  {
+    "x": 1524.4754,
+    "y": 630.84,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "0.50"
+  },
+  {
+    "x": 889.89,
+    "y": 667.84,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "CLIP + actions + graph"
+  },
+  {
+    "x": 1340.0029,
+    "y": 667.84,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "2 / 1 / 3"
+  },
+  {
+    "x": 1524.4754,
+    "y": 667.84,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "0.50"
+  },
+  {
+    "x": 889.89,
+    "y": 704.84,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "MobileNet + actions + graph"
+  },
+  {
+    "x": 1340.0029,
+    "y": 704.84,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "0 / 1 / 5"
+  },
+  {
+    "x": 1524.4754,
+    "y": 704.84,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "0.00"
+  },
+  {
+    "x": 879.89,
+    "y": 748.84,
+    "w": 737.89,
+    "h": 56.12,
+    "text": "Same-input generic and graph policies have equal timing/levels. Graph-policy levels accepted: 2/3 assessed emitted hints (66.7%)."
+  },
+  {
+    "x": 879.89,
+    "y": 824.96,
+    "w": 737.89,
+    "h": 25.62,
+    "text": "Window-level F1 (0-1)"
+  },
+  {
+    "x": 879.89,
+    "y": 855.96,
+    "w": 245,
+    "h": 25.62,
+    "text": "Idle timer"
+  },
+  {
+    "x": 1572.7799999999997,
+    "y": 854.96,
+    "w": 55,
+    "h": 25.62,
+    "text": "0.33"
+  },
+  {
+    "x": 879.89,
+    "y": 885.96,
+    "w": 245,
+    "h": 25.62,
+    "text": "Same-input generic"
+  },
+  {
+    "x": 1572.7799999999997,
+    "y": 884.96,
+    "w": 55,
+    "h": 25.62,
+    "text": "0.50"
+  },
+  {
+    "x": 879.89,
+    "y": 915.96,
+    "w": 245,
+    "h": 25.62,
+    "text": "CLIP + actions + graph"
+  },
+  {
+    "x": 1572.7799999999997,
+    "y": 914.96,
+    "w": 55,
+    "h": 25.62,
+    "text": "0.50"
+  },
+  {
+    "x": 879.89,
+    "y": 957.96,
+    "w": 737.89,
+    "h": 29.28,
+    "text": "Separate visual-label audit (20 frames)"
+  },
+  {
+    "x": 889.89,
+    "y": 1006.24,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "Top-description source"
+  },
+  {
+    "x": 1340.0029,
+    "y": 1006.24,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "Accepted"
+  },
+  {
+    "x": 1524.4754,
+    "y": 1006.24,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "Rate"
+  },
+  {
+    "x": 889.89,
+    "y": 1043.24,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "CLIP best candidate"
+  },
+  {
+    "x": 1340.0029,
+    "y": 1043.24,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "14 / 20"
+  },
+  {
+    "x": 1524.4754,
+    "y": 1043.24,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "70%"
+  },
+  {
+    "x": 889.89,
+    "y": 1080.24,
+    "w": 430.11289999999997,
+    "h": 24.36,
+    "text": "Always room/corridor"
+  },
+  {
+    "x": 1340.0029,
+    "y": 1080.24,
+    "w": 164.4725,
+    "h": 24.36,
+    "text": "13 / 20"
+  },
+  {
+    "x": 1524.4754,
+    "y": 1080.24,
+    "w": 83.30460000000001,
+    "h": 24.36,
+    "text": "65%"
+  },
+  {
+    "x": 879.89,
+    "y": 1121.24,
+    "w": 737.89,
+    "h": 51.24,
+    "text": "Acceptance means the top label is in the supplied set. This is not overall agent accuracy. The constant answer is a post-hoc reference."
+  },
+  {
+    "x": 877.89,
+    "y": 1227,
+    "w": 741.89,
+    "h": 35.38,
+    "text": "5  Failure analysis and interpretation"
+  },
+  {
+    "x": 1278.2139,
+    "y": 1294,
+    "w": 339.5661,
+    "h": 28.06,
+    "text": "Visible: piano keyboard."
+  },
+  {
+    "x": 1278.2139,
+    "y": 1334.06,
+    "w": 339.5661,
+    "h": 56.12,
+    "text": "CLIP top match: golden_key, relative score 0.9873."
+  },
+  {
+    "x": 1278.2139,
+    "y": 1402.1799999999998,
+    "w": 339.5661,
+    "h": 84.17999999999999,
+    "text": "The candidate list has no piano description. A high similarity is not calibrated correctness."
+  },
+  {
+    "x": 879.89,
+    "y": 1524.68219375,
+    "w": 737.89,
+    "h": 24.4,
+    "text": "Exploratory failure example at 38.093 s, outside the 20-frame visual audit."
+  },
+  {
+    "x": 879.89,
+    "y": 1571.08219375,
+    "w": 737.89,
+    "h": 56.12,
+    "text": "Graph policy: hits 2 of 5 help-positive windows, misses 3, and emits in 1 no-help window. The generic control has the same result."
+  },
+  {
+    "x": 879.89,
+    "y": 1640.2021937499999,
+    "w": 737.89,
+    "h": 56.12,
+    "text": "Visual weakness: key_fragment was never the top prediction on the 3 reviewed frames labelled with a fragment. This is not detector recall."
+  },
+  {
+    "x": 879.89,
+    "y": 1709.3221937499998,
+    "w": 737.89,
+    "h": 56.12,
+    "text": "Annotation boundary: notes discuss possible help for novices. Five negative windows have no fresh image; all positives accept only level 3."
+  },
+  {
+    "x": 879.89,
+    "y": 1778.4421937499997,
+    "w": 737.89,
+    "h": 84.17999999999999,
+    "text": "No demonstrated graph gain: fixed templates enforce valid prerequisites, but this record does not establish better timing, content usefulness or fewer spoilers."
+  },
+  {
+    "x": 64,
+    "y": 1983,
+    "w": 474.59333333333336,
+    "h": 35.38,
+    "text": "Conclusions"
+  },
+  {
+    "x": 64,
+    "y": 2050,
+    "w": 474.59333333333336,
+    "h": 53.68,
+    "text": "Working offline pipeline: frames and events become traceable, graded hint decisions."
+  },
+  {
+    "x": 64,
+    "y": 2115.68,
+    "w": 474.59333333333336,
+    "h": 53.68,
+    "text": "Pilot finding: graph and generic controls have equal window F1."
+  },
+  {
+    "x": 64,
+    "y": 2181.3599999999997,
+    "w": 474.59333333333336,
+    "h": 53.68,
+    "text": "Next: revise prompts on development data; test new sessions and independent hint ratings."
+  },
+  {
+    "x": 604.5933333333334,
+    "y": 1983,
+    "w": 474.59333333333336,
+    "h": 35.38,
+    "text": "Limitations"
+  },
+  {
+    "x": 604.5933333333334,
+    "y": 2050,
+    "w": 474.59333333333336,
+    "h": 53.68,
+    "text": "One main session; one developer annotator; no held-out players/rooms."
+  },
+  {
+    "x": 604.5933333333334,
+    "y": 2115.68,
+    "w": 474.59333333333336,
+    "h": 53.68,
+    "text": "Five assessed negative windows lack fresh frames; seven windows excluded."
+  },
+  {
+    "x": 604.5933333333334,
+    "y": 2181.3599999999997,
+    "w": 474.59333333333336,
+    "h": 80.52,
+    "text": "Only level 3 accepted in positive windows. No usefulness/spoiler study or live headset assistance."
+  },
+  {
+    "x": 1145.1866666666667,
+    "y": 1983,
+    "w": 474.59333333333336,
+    "h": 35.38,
+    "text": "Team, code and AI use"
+  },
+  {
+    "x": 1145.1866666666667,
+    "y": 2050,
+    "w": 474.59333333333336,
+    "h": 51.24,
+    "text": "Roles per Proposal v0.6.1: Sukhrob - core method; Sunnat - data, baselines and evaluation."
+  },
+  {
+    "x": 1145.1866666666667,
+    "y": 2111.24,
+    "w": 474.59333333333336,
+    "h": 51.24,
+    "text": "Code: github.com/SuxaAlimov/EscapeRoomVR-SOMF"
+  },
+  {
+    "x": 1145.1866666666667,
+    "y": 2172.4799999999996,
+    "w": 474.59333333333336,
+    "h": 76.86,
+    "text": "Reused: Unity, PyTorch, CLIP, torchvision.AI assistance: Claude for Proposal; ChatGPT/Codex for code, debugging and drafting."
+  },
+  {
+    "x": 42,
+    "y": 2349,
+    "w": 1599.78,
+    "h": 21.96,
+    "text": "Actual pilot evidence through 12 December 2026  |  Offline frozen-encoder fallback permitted by Proposal v0.6.1  |  Hypothesis not established"
+  }
+]

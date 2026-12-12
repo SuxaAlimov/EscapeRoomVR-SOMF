@@ -1,7 +1,7 @@
 {
   "prepared_date": "2026-12-12",
   "requested_delivery_date": "2026-12-13",
-  "software_source_commit": "3ed497f8dc08f5cd604238deaa6d32e9549ca367",
+  "software_source_commit": "2c714c1cc784e1c6dc4e07745216e4f17452a192",
   "scope": "completed offline prototype and preliminary pilot; not a completed unseen-player/room study",
   "inputs": {
     "duration_s": 289.15932829999997,
@@ -106,8 +106,24 @@
     "constant_room_reference_accepted": 13,
     "scope": "single-session top-description acceptability, not agent accuracy"
   },
-  "help_need_annotations_received": false,
-  "window_intervention_f1": null,
+  "help_need_annotations_received": true,
+  "help_annotation_scope": "single-developer fixed-window help-opportunity judgement; not actual-player stuck ground truth or a user-benefit study",
+  "window_intervention_f1": 0.5,
+  "emitted_level_acceptability": 0.6666666666666666,
+  "help_annotation_summary": {
+    "total_windows": 20,
+    "assessed_windows": 13,
+    "help_needed_windows": 5,
+    "no_help_windows": 8,
+    "excluded_uncertain_or_unanswered": 7,
+    "acceptable_level_sets_in_help_windows": {
+      "3": 5
+    },
+    "assessed_windows_without_any_fresh_frame": 5,
+    "no_fresh_frame_label_counts": {
+      "no_help": 5
+    }
+  },
   "hint_usefulness": null,
   "onset_timing_error": null,
   "held_out_player_or_room_test": false,
@@ -121,13 +137,14 @@
     "graded offline hint policy",
     "matched-input policy control",
     "visual developer audit",
+    "developer help-window audit",
     "reproduction checks",
     "report and demonstration"
   ],
   "pending": [
-    "developer fixed-window help-need annotation",
     "independent content/spoiler assessment",
-    "new-player/room evaluation"
+    "new-player/room evaluation",
+    "review of developer labels assigned where no fresh images exist"
   ],
   "claim": "Feasibility and preliminary evidence; graph benefit not established."
 }

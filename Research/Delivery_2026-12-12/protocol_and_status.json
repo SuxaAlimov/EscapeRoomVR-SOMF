@@ -1,0 +1,133 @@
+{
+  "prepared_date": "2026-12-12",
+  "requested_delivery_date": "2026-12-13",
+  "software_source_commit": "3ed497f8dc08f5cd604238deaa6d32e9549ca367",
+  "scope": "completed offline prototype and preliminary pilot; not a completed unseen-player/room study",
+  "inputs": {
+    "duration_s": 289.15932829999997,
+    "events": 535,
+    "frames": 162,
+    "main_recordings_in_comparison": 1
+  },
+  "model": "openai/clip-vit-base-patch32",
+  "model_calls_in_control_replay": 0,
+  "frozen_journals_exact_match": {
+    "idle_timer": true,
+    "graph_events": true,
+    "vision_only": true,
+    "graph_vision": true,
+    "graph_multimodal": true
+  },
+  "hint_times_and_levels": {
+    "idle_timer": [
+      [
+        135.0,
+        1
+      ],
+      [
+        275.0,
+        1
+      ]
+    ],
+    "graph_events": [
+      [
+        135.0,
+        1
+      ],
+      [
+        181.0,
+        2
+      ],
+      [
+        219.0,
+        3
+      ],
+      [
+        250.0,
+        3
+      ],
+      [
+        280.0,
+        3
+      ]
+    ],
+    "vision_only": [],
+    "graph_vision": [],
+    "multimodal_generic": [
+      [
+        138.0,
+        1
+      ],
+      [
+        182.0,
+        2
+      ],
+      [
+        219.0,
+        3
+      ],
+      [
+        250.0,
+        3
+      ],
+      [
+        280.0,
+        3
+      ]
+    ],
+    "graph_multimodal": [
+      [
+        138.0,
+        1
+      ],
+      [
+        182.0,
+        2
+      ],
+      [
+        219.0,
+        3
+      ],
+      [
+        250.0,
+        3
+      ],
+      [
+        280.0,
+        3
+      ]
+    ]
+  },
+  "matched_policy_control_scope": "same visual/actions and state extraction, gates and timing; generic policy omits graph-based hint selection, not every game fact",
+  "same_generic_and_graph_timing_levels": true,
+  "visual_developer_audit": {
+    "accepted": 14,
+    "labelled": 20,
+    "constant_room_reference_accepted": 13,
+    "scope": "single-session top-description acceptability, not agent accuracy"
+  },
+  "help_need_annotations_received": false,
+  "window_intervention_f1": null,
+  "hint_usefulness": null,
+  "onset_timing_error": null,
+  "held_out_player_or_room_test": false,
+  "calibrated_probabilistic_progress_estimator": false,
+  "live_quest_assistance_tested": false,
+  "completed": [
+    "recording instrumentation",
+    "code-grounded graph",
+    "frozen vision inference",
+    "event-grounded progress",
+    "graded offline hint policy",
+    "matched-input policy control",
+    "visual developer audit",
+    "reproduction checks",
+    "report and demonstration"
+  ],
+  "pending": [
+    "developer fixed-window help-need annotation",
+    "independent content/spoiler assessment",
+    "new-player/room evaluation"
+  ],
+  "claim": "Feasibility and preliminary evidence; graph benefit not established."
+}

@@ -78,7 +78,11 @@ files.download(archive)
 print('Extract the ZIP and open agent.html in your browser.')
 ''')
     add('markdown', '''## 5. Evaluation (requires your own independent labels)
-Outputs include `annotation_template.json` and the five decision journals.
+Outputs include `annotation_template.json` and six decision journals. The
+`multimodal_generic` control shares visual/action evidence and state extraction,
+but does not select hints using graph prerequisites; it is not removal of all
+game facts. For fixed-window human help-need labels use the separate
+`hint_review.html` page and `evaluate_hint_windows.py` evaluator.
 Do not fill labels by copying agent predictions. Once annotated, use
 `evaluate_pilot.py` to calculate decision-level scores. One session and software
 tests do not establish accuracy, usefulness, reduced completion time or a

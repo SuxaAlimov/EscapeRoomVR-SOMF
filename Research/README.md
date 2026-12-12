@@ -1,5 +1,15 @@
 # Phase 1 — research data collection
 
+## Submission package for the requested 13 December demonstration
+
+[Submission_2026-12-13/START_HERE_RU.md](Submission_2026-12-13/START_HERE_RU.md)
+describes the single downloadable package: poster, report, slides, research code,
+Unity instrumentation snapshot and a standalone five-snapshot recorded demo.
+The archive's `OPEN_ME.html` menu works offline after extraction. The demo uses
+actual saved decisions/selected virtual frames; it performs no model inference
+in the browser and sends no hints to Unity. Live in-game assistance remains
+unimplemented; the submitted Proposal permits the offline research route.
+
 ## One-page research poster and submitted proposal
 
 The newly supplied submitted Proposal v0.6.1 identifies **Sukhrob (220386)** and

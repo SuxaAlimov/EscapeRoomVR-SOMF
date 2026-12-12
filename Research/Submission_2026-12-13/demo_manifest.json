@@ -1,0 +1,240 @@
+{
+  "scope": "five selected recorded frame/decision excerpts; no full session or original human labels",
+  "snapshots": [
+    {
+      "graph": {
+        "time_s": 138.0,
+        "level": 1,
+        "hint": "There may still be small clues you have overlooked.",
+        "node": "collect_fragments",
+        "fragment_count": 4,
+        "reason": "graph_stagnation_heuristic",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000043",
+        "visual_evidence": {
+          "corridor": 0.9605691432952881
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "unknown"
+        }
+      },
+      "generic": {
+        "time_s": 138.0,
+        "level": 1,
+        "hint": "Consider inspecting a different visible object.",
+        "node": null,
+        "fragment_count": 4,
+        "reason": "generic_multimodal_stagnation",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000043",
+        "visual_evidence": {
+          "corridor": 0.9605691432952881
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "unknown"
+        }
+      },
+      "capture_time_s": 137.25472159999998,
+      "available_time_s": 137.2682939,
+      "image_sha256": "4658b5fb25847637cbe6f3f2ca7c669bb26df50a96dceba189ed96b34760813c"
+    },
+    {
+      "graph": {
+        "time_s": 182.0,
+        "level": 2,
+        "hint": "Search both floors and inspect movable paintings and hiding places.",
+        "node": "collect_fragments",
+        "fragment_count": 5,
+        "reason": "graph_stagnation_heuristic",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000055",
+        "visual_evidence": {
+          "corridor": 0.822364330291748
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "solved"
+        }
+      },
+      "generic": {
+        "time_s": 182.0,
+        "level": 2,
+        "hint": "The image suggests corridor. Try examining that area more closely.",
+        "node": null,
+        "fragment_count": 5,
+        "reason": "generic_multimodal_stagnation",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000055",
+        "visual_evidence": {
+          "corridor": 0.822364330291748
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "solved"
+        }
+      },
+      "capture_time_s": 181.32499479999998,
+      "available_time_s": 181.3389382,
+      "image_sha256": "696c9c2aa3ed2ab5be181e790ec5efab50f375ae04ab2b2085d8e2054709f067"
+    },
+    {
+      "graph": {
+        "time_s": 219.0,
+        "level": 3,
+        "hint": "Collect ten distinct golden fragments: six downstairs and four upstairs. One is hidden behind a movable painting; locations vary between runs.",
+        "node": "collect_fragments",
+        "fragment_count": 6,
+        "reason": "graph_stagnation_heuristic",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000092",
+        "visual_evidence": {
+          "corridor": 0.9900161623954773
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "solved"
+        }
+      },
+      "generic": {
+        "time_s": 219.0,
+        "level": 3,
+        "hint": "Approach a visible object and try the interaction control, then inspect another area if it has no effect.",
+        "node": null,
+        "fragment_count": 6,
+        "reason": "generic_multimodal_stagnation",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000092",
+        "visual_evidence": {
+          "corridor": 0.9900161623954773
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "solved"
+        }
+      },
+      "capture_time_s": 218.3944757,
+      "available_time_s": 218.4069523,
+      "image_sha256": "d79c6eddc31c22a8025a06eb5c2bbd9be0ba9e1ac7fb121181c74548335480cc"
+    },
+    {
+      "graph": {
+        "time_s": 250.0,
+        "level": 3,
+        "hint": "Collect ten distinct golden fragments: six downstairs and four upstairs. One is hidden behind a movable painting; locations vary between runs.",
+        "node": "collect_fragments",
+        "fragment_count": 6,
+        "reason": "graph_stagnation_heuristic",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000123",
+        "visual_evidence": {
+          "corridor": 0.6406129002571106
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "solved"
+        }
+      },
+      "generic": {
+        "time_s": 250.0,
+        "level": 3,
+        "hint": "Approach a visible object and try the interaction control, then inspect another area if it has no effect.",
+        "node": null,
+        "fragment_count": 6,
+        "reason": "generic_multimodal_stagnation",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000123",
+        "visual_evidence": {
+          "corridor": 0.6406129002571106
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "solved"
+        }
+      },
+      "capture_time_s": 249.48100069999998,
+      "available_time_s": 249.4853207,
+      "image_sha256": "8b9eec9e23a53e495578f00077d33ab0e828052d4488d9542cb66a9d7cb29920"
+    },
+    {
+      "graph": {
+        "time_s": 280.0,
+        "level": 3,
+        "hint": "Collect ten distinct golden fragments: six downstairs and four upstairs. One is hidden behind a movable painting; locations vary between runs.",
+        "node": "collect_fragments",
+        "fragment_count": 6,
+        "reason": "graph_stagnation_heuristic",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000153",
+        "visual_evidence": {
+          "corridor": 0.8915998339653015
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "solved"
+        }
+      },
+      "generic": {
+        "time_s": 280.0,
+        "level": 3,
+        "hint": "Approach a visible object and try the interaction control, then inspect another area if it has no effect.",
+        "node": null,
+        "fragment_count": 6,
+        "reason": "generic_multimodal_stagnation",
+        "frame_id": "87f5e9ab3f5c4d08b7b69e520f219776_f00000153",
+        "visual_evidence": {
+          "corridor": 0.8915998339653015
+        },
+        "progress": {
+          "take_flashlight": "solved",
+          "reveal_painting": "unknown",
+          "collect_fragments": "unknown",
+          "take_final_key": "unknown",
+          "unlock_red_exit": "unknown",
+          "leave_maze": "unknown",
+          "car_key": "solved"
+        }
+      },
+      "capture_time_s": 279.5480319,
+      "available_time_s": 279.5573282,
+      "image_sha256": "ad15bf82ad45b50976c537cbffad26e632c7805d2660fadf1868c7b00426bfd9"
+    }
+  ]
+}

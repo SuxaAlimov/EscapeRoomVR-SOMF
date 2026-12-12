@@ -167,6 +167,23 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
   submitted Proposal. Role allocation is attributed to that Proposal, without
   inventing completed per-person work or treating two authors as two annotators.
 
+## 12 December 2026 — standalone demonstration and handoff package
+
+- Clarified the distinction between intended in-game assistance and the actual
+  offline implementation. No live Unity/Quest helper was claimed or added.
+- Exported five real graph-policy intervention snapshots with their matched
+  generic-control decisions and verified selected game-image hashes/timestamps.
+  Only selected virtual-game images are published, not complete recordings or
+  original human annotations. No model call was made for this export.
+- Added an offline menu, Russian walkthrough/Q&A, proposal-to-evidence matrix
+  and a single archive containing the current poster/report/slides, research
+  code and Unity instrumentation sources. Full Unity scene/assets remain in
+  the main repository; the code snapshot is labelled accordingly.
+- Browser checks verified all five actual image/level/progress snapshots,
+  control-text changes, mobile layout, and zero external requests/JS errors.
+  All menu targets exist in the archive. All 53 Python tests also pass from
+  the clean extracted research-code snapshot.
+
 ## Remaining work (not completed)
 
 1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.

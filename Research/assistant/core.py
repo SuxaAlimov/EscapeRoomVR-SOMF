@@ -37,7 +37,7 @@ def frame_manifest(events):
 class Assistant:
     def __init__(self,graph=None,mode='graph_vision',style='expert',idle_seconds=None,cooldown=30,min_observations=1):
         self.graph=graph or load_graph()
-        if mode not in ('vision_only','graph_vision','graph_events','graph_multimodal','idle_timer'):raise ValueError('Unknown condition')
+        if mode not in ('vision_only','graph_vision','graph_events','graph_multimodal','multimodal_generic','idle_timer'):raise ValueError('Unknown condition')
         if style not in ('expert','companion'):raise ValueError('Unknown style')
         self.mode,self.style=mode,style
         self.threshold=idle_seconds if idle_seconds is not None else (45 if style=='expert' else 25)
@@ -51,9 +51,9 @@ class Assistant:
         self.min_observations=min_observations;self.stable_observations=0;self.observed_frame_ids=set()
 
     @property
-    def uses_actions(self):return self.mode in ('graph_events','graph_multimodal','idle_timer')
+    def uses_actions(self):return self.mode in ('graph_events','graph_multimodal','multimodal_generic','idle_timer')
     @property
-    def uses_vision(self):return self.mode in ('vision_only','graph_vision','graph_multimodal')
+    def uses_vision(self):return self.mode in ('vision_only','graph_vision','graph_multimodal','multimodal_generic')
 
     def event(self,e):
         t=e['time_s'];kind=e['event_type']
@@ -121,6 +121,18 @@ class Assistant:
         if self.uses_vision and self.stable_observations<self.min_observations:result['reason']='awaiting_visual_confirmation';return result
         anchor=self.last_progress if self.uses_actions else self.last_visual_progress
         if t-anchor<self.threshold:result['reason']='insufficient_stagnation';return result
+        if self.mode=='multimodal_generic':
+            # Matched inputs and common event-state extractor; only the hint
+            # selection policy omits graph prerequisites and node hint text.
+            # This is a policy control, not removal of every game fact.
+            count=self.hint_counts.get('__generic__',0);level=min(3,1+count)
+            cue=next(iter(self.visual)).replace('_',' ')
+            hints={1:'Consider inspecting a different visible object.',
+                   2:'The image suggests '+cue+'. Try examining that area more closely.',
+                   3:'Approach a visible object and try the interaction control, then inspect another area if it has no effect.'}
+            result.update(level=level,hint=hints[level],reason='generic_multimodal_stagnation')
+            self.hint_counts['__generic__']=count+1;self.last_hint=t
+            return result
         if self.mode=='vision_only':
             cue=next(iter(self.visual));text={'painting':'Inspect the visible painting more closely.','red_door':'Look around the visible door for clues.','key_fragment':'Look more closely at the small golden object.'}.get(cue,'Inspect a nearby object or try another area.')
             result.update(level=1,hint=text,reason='visual_repetition_heuristic');self.last_hint=t;return result

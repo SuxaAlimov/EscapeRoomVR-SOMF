@@ -69,7 +69,7 @@ def run(session, output, engine='features', evidence_path=None, idle_seconds=25,
     graph = load_graph()
     results = {}
     warnings = {}
-    for mode in ('idle_timer', 'graph_events', 'vision_only', 'graph_vision', 'graph_multimodal'):
+    for mode in ('idle_timer', 'graph_events', 'vision_only', 'graph_vision', 'multimodal_generic', 'graph_multimodal'):
         decisions, notes = replay(events, evidence, mode=mode, style='companion',
                                   idle_seconds=idle_seconds, cooldown=cooldown, min_observations=2)
         results[mode] = decisions

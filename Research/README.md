@@ -1,5 +1,18 @@
 # Phase 1 — research data collection
 
+## Delivery update — 12 December 2026
+
+See [the delivery guide](Delivery_2026-12-12/README_RU.md) for the consolidated
+pilot report, slides, actual development dates and remaining evaluation status.
+The matched-input `multimodal_generic` policy control reuses the same cached
+vision/action evidence and event-state extractor but omits graph-based hint
+selection. It does not remove all game facts. On this recording its five
+intervention times/levels match the graph policy; no timing/level advantage is
+established. `replay_saved_results.py` reproduces all five old journals exactly
+without model calls. [hint_review.html](hint_review.html) collects separate human
+help-need/acceptable-level labels on fixed windows; until returned, those metrics
+remain unavailable. The existing visual CSV cannot supply those labels.
+
 ## Visual hint agent added 7 December 2026
 
 **Update, 8 December:** the developer returned a successful CLIP Colab result.

@@ -115,6 +115,27 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
 - Added reproducible evaluation code and six annotation-binding/metric tests;
   all 45 Python tests pass. Raw CSV/notes and per-frame reports remain local.
 
+## 12 December 2026 — matched-input control and pilot delivery
+
+- Re-read the original six-page Proposal. Its permitted frozen-encoder/offline
+  route is implemented; the proposed unseen-player/room benefit claim is not
+  established by the current pilot.
+- Added a matched-input generic-hint policy control sharing visual evidence,
+  action/state extraction, gates and timing parameters. Only hint selection
+  omits graph prerequisites/node text; this is not a full graph-removal ablation.
+- Reused the returned CLIP outputs with zero model calls. All five old journals
+  reproduced exactly. Generic and graph multimodal policies both emitted hints
+  at 138, 182, 219, 250 and 280 s, with levels 1, 2, 3, 3, 3.
+- Added a prediction-hidden fixed-window human help-need review tool and a bound
+  evaluator. Missing/uncertain labels are excluded. No timing/level/usefulness
+  score is reported before actual help-need annotations are received.
+- Prepared consolidated report, presentation, demonstration script and dated
+  completion matrix. Existing visual prompts/results remain frozen; no held-out
+  experiment or improvement was invented for the delivery deadline.
+- 52 Python software tests pass. Chromium verified the local review page,
+  non-execution of uploaded HTML, missing-frame handling, required level choice,
+  bound JSON export, unanswered windows and mobile layout.
+
 ## Remaining work (not completed)
 
 1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.

@@ -1,5 +1,13 @@
 # Phase 1 — research data collection
 
+## One-page research poster and submitted proposal
+
+The newly supplied submitted Proposal v0.6.1 identifies **Sukhrob (220386)** and
+**Sunnat Po’latov (220063)** as the two-person team. Current delivery author fields
+are corrected; older individual-project documents remain historical records.
+See [Poster/README_RU.md](Poster/README_RU.md) for the one-page A1/A3 PDFs,
+editable single-slide PowerPoint, preview and evidence notes.
+
 ## Delivery update — 12 December 2026
 
 See [the delivery guide](Delivery_2026-12-12/README_RU.md) for the consolidated

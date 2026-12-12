@@ -151,6 +151,22 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
   measured aggregates. Help timing/level audit is no longer listed as pending;
   independent usefulness/spoiler assessment and new-player/room tests remain open.
 
+## 12 December 2026 — submitted Proposal v0.6.1 and one-page poster
+
+- Received the actually submitted Proposal v0.6.1 (cover date 23 October 2026),
+  which lists Sukhrob 220386 and Sunnat Po’latov 220063. It supersedes the
+  earlier v0.5 individual-project assumption; this is not a claim that team
+  membership started in December. Historical documents were not rewritten.
+- Typeset a single-page research poster following the supplied two-column
+  example: question, data/protocol, method/graph, actual metrics, failure
+  inspection, conclusions, limitations, team/code/AI disclosure.
+- Exported vector-text A1/A3 PDFs, an editable one-slide PPTX and a preview.
+  Three selected rendered-game frames are embedded as poster illustrations;
+  complete recordings and original annotations remain outside GitHub.
+- Corrected the current report/presentation author fields and reference to the
+  submitted Proposal. Role allocation is attributed to that Proposal, without
+  inventing completed per-person work or treating two authors as two annotators.
+
 ## Remaining work (not completed)
 
 1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.

@@ -136,6 +136,21 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
   non-execution of uploaded HTML, missing-frame handling, required level choice,
   bound JSON export, unanswered windows and mobile layout.
 
+## 12 December 2026 — returned help-window judgements
+
+- Received and validated the actual developer JSON: all 162 frame hashes,
+  session, duration and 20 fixed boundaries match. Thirteen windows are assessed
+  (five help-positive/eight no-help); seven remain excluded, never filled in.
+- Graph and matched-input generic controls: TP=2, FP=1, FN=3, TN=7; window F1=0.50,
+  accepted emitted levels 2/3. Timer F1=0.333; visual-only modes and MobileNet
+  multimodal F1=0 on these judgements. Results are not actual-player stuck F1.
+- Noted annotation scope/quality: novice-oriented designer notes, level 3 only
+  in all help-positive windows, five negative windows without fresh images.
+  Original labels are preserved, not silently changed to improve results.
+- Updated the report, slides, demonstration script and delivery status with
+  measured aggregates. Help timing/level audit is no longer listed as pending;
+  independent usefulness/spoiler assessment and new-player/room tests remain open.
+
 ## Remaining work (not completed)
 
 1. Import/compile in Unity 6000.6.6f1 and follow the desktop/Quest test procedure.

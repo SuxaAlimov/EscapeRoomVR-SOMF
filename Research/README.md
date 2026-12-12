@@ -9,9 +9,11 @@ vision/action evidence and event-state extractor but omits graph-based hint
 selection. It does not remove all game facts. On this recording its five
 intervention times/levels match the graph policy; no timing/level advantage is
 established. `replay_saved_results.py` reproduces all five old journals exactly
-without model calls. [hint_review.html](hint_review.html) collects separate human
-help-need/acceptable-level labels on fixed windows; until returned, those metrics
-remain unavailable. The existing visual CSV cannot supply those labels.
+without model calls. The subsequently returned help-window JSON yielded 13
+assessed windows: graph and generic policies both have window F1 0.50 and
+emitted-level acceptance 2/3. These are developer support-opportunity judgements,
+not actual-player stuck ground truth. See [the help audit](Delivery_2026-12-12/HELP_WINDOW_AUDIT.md).
+The separate visual CSV does not supply help-window labels.
 
 ## Visual hint agent added 7 December 2026
 

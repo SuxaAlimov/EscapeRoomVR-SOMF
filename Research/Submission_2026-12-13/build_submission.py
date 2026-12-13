@@ -68,6 +68,8 @@ def build():
 </div><p>Код: папка <b>Code</b> в распакованном архиве. Полный репозиторий: github.com/SuxaAlimov/EscapeRoomVR-SOMF, ветка research/phase1-data-collection.</p>
 <p>Пилот: 162 кадра, 535 событий; CLIP 14/20 допустимых описаний. F1 по проектировочным окнам — 0,50 и у графа, и у общего контроля. Это не общая точность или доказанная польза помощи.</p><p>Интернет, Colab и модель для просмотра готовых материалов не нужны. Открывайте файлы после полного извлечения ZIP. Полные записи и исходные разметки не включены.</p></html>'''
  entries['OPEN_ME.html']=index.encode()
+ final_check=OUT/'FINAL_CHECK_2026-12-13_RU.md'
+ if final_check.is_file():entries['00_FINAL_CHECK_RU.txt']=('\ufeff'+final_check.read_text(encoding='utf-8')).encode('utf-8')
  entries['FILES_SHA256.json']=json.dumps({n:hashlib.sha256(b).hexdigest() for n,b in entries.items()},indent=2).encode()
  target=OUT/'RESEARCH_SUBMISSION.zip'
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:

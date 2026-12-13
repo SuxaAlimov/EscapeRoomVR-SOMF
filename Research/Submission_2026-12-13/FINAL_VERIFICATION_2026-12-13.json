@@ -1,0 +1,30 @@
+{
+  "verified_at_utc": "2026-12-13 07:58:02 UTC",
+  "deadline_timezone": "Asia/Tashkent",
+  "deadline_local": "2026-12-13 20:00",
+  "baseline_commit": "67e930f7b90ab1647c83db4f478611340d823fdb",
+  "artifact_checks": {
+    "demo_snapshots_and_image_sha256": "5 verified",
+    "future_evidence": "none in exported snapshots",
+    "demo_external_network_dependencies": "none found in static source",
+    "menu_targets": 10,
+    "menu_crc_matches_archive_entry": true,
+    "window_f1": 0.5,
+    "visual_accepted": 14,
+    "visual_labelled": 20,
+    "original_archive_sha256": "cfdf0e2a1b5c7350ddcb237c42c57e4c5772de8a64ff4a73d5cee3fb6da81f1e",
+    "runtime_reexecution_today": false
+  },
+  "release_archive": {
+    "original_bytes": 1515173,
+    "new_bytes": 1521921,
+    "original_members": 138,
+    "new_members": 140,
+    "sha256": "71389a5cf0b2880210fd73880fef8459e066643df7aa2fb161b17876b455662f",
+    "addendum_sha256": "9603fe8db287bb90abf23728b8299c22e89f049cac2c8a8527c206e6c71a81d2"
+  },
+  "checks_today": "GitHub source/metadata, archive structure, added-file CRC32/SHA256, byte preservation of original ZIP entries, static demo-data/image-hash and menu checks.",
+  "previous_checks": "12 December: 53 Python tests from extracted code snapshot and Chromium/PDF/PPTX checks, as recorded in the development timeline.",
+  "not_run_today": "Cloud workspace failed to start (caas_session_limit_reached). No new Python, native unzip, browser or Unity/Quest execution is claimed.",
+  "changes": "Documentation correction and appended final checklist only; original 138 archived members are unchanged."
+}

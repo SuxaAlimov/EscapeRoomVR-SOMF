@@ -173,3 +173,11 @@ Small hooks/read-only snapshot helpers were added to: `PlayerInteraction`, `Play
 ## Offline assistant pilot added on 30 November 2026
 
 See [PILOT_GUIDE.txt](PILOT_GUIDE.txt) for the code-grounded puzzle graph, actual frozen-MobileNet vision run, causal hint prototype, condition definitions, limitations and reproduction. Open [the Colab notebook](notebooks/EscapeRoom_Research_Pilot.ipynb) to repeat the run. [Aggregate pilot evidence](Pilot_2026-11-30/actual_pilot_summary.json) reports software feasibility only; no independent accuracy or user-benefit results exist. Raw images, embeddings and the local interactive HTML remain in ignored `ResearchData/`. The original Phase 1 implementation/testing history above is retained.
+
+
+## Live desktop bridge (14 December 2026)
+
+The optional Unity desktop client and a localhost Python CLIP service are documented in
+[LIVE_AGENT_SETUP_RU.md](LIVE_AGENT_SETUP_RU.md). This is a new live integration,
+not a change to the frozen offline pilot or a claim of tested Quest inference.
+The bridge is disabled until explicitly enabled in the Unity menu.

@@ -4,13 +4,17 @@ using System;
 using System.Collections;
 namespace UnityEngine
 {
- public class Object {public string name;public HideFlags hideFlags;public static object[] ActiveObjects=new object[0];public static T[] FindObjectsByType<T>(FindObjectsSortMode mode){var list=new System.Collections.Generic.List<T>();foreach(object item in ActiveObjects)if(item is T value)list.Add(value);return list.ToArray();}public static void Destroy(Object o){} }
+ public class Object {public string name;public HideFlags hideFlags;public static object[] ActiveObjects=new object[0];public static T[] FindObjectsByType<T>(FindObjectsSortMode mode){var list=new System.Collections.Generic.List<T>();foreach(object item in ActiveObjects)if(item is T value)list.Add(value);return list.ToArray();}public static void Destroy(Object o){}public static void DontDestroyOnLoad(Object o){}public static T FindFirstObjectByType<T>()=>default(T); }
  public class Component:Object {public GameObject gameObject;public Transform transform;public T GetComponent<T>()=>default(T);public T GetComponentInChildren<T>(bool includeInactive=false)=>default(T);}
  public class Behaviour:Component {public bool enabled,isActiveAndEnabled;}
  public class MonoBehaviour:Behaviour {public Coroutine StartCoroutine(IEnumerator e)=>null;public void StopAllCoroutines(){} }
- public class ScriptableObject:Object{}
+ public class ScriptableObject:Object{public static T CreateInstance<T>()=>default(T);}
  public class Coroutine{}
  public class WaitForEndOfFrame{}
+ public class WaitForSecondsRealtime{public WaitForSecondsRealtime(float s){}}
+ public enum RuntimeInitializeLoadType{AfterSceneLoad}
+ public class RuntimeInitializeOnLoadMethodAttribute:Attribute{public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t){}}
+ public enum RuntimePlatform{Android,WindowsPlayer}
  public class GameObject:Object {public GameObject(string n){}public static int AddedComponents;public T AddComponent<T>(){AddedComponents++;return default(T);}public UnityEngine.SceneManagement.Scene scene;}
  public class Transform:Component {public Transform parent;public Vector3 position;public Quaternion rotation;public int GetSiblingIndex()=>0;public void SetPositionAndRotation(Vector3 p,Quaternion q){} }
  public struct Vector3 {public float x,y,z;public static Vector3 zero=>default(Vector3);}
@@ -31,13 +35,21 @@ namespace UnityEngine
  public class RenderTexture:Object {public int width,height,antiAliasing;public bool useMipMap;public static RenderTexture active;public RenderTexture(int w,int h,int d,RenderTextureFormat f,RenderTextureReadWrite r){width=w;height=h;}public bool Create()=>true;public void Release(){} }
  public class Texture2D:Object {public Texture2D(int w,int h,TextureFormat f,bool m,bool l){}public void ReadPixels(Rect r,int x,int y,bool m){}public Unity.Collections.NativeArray<T> GetRawTextureData<T>() where T:struct=>default(Unity.Collections.NativeArray<T>);}
  public static class Resources {public static object Asset;public static object[] LoadedObjects=new object[0];public static T Load<T>(string path)=>Asset is T value?value:default(T);public static T[] FindObjectsOfTypeAll<T>(){var list=new System.Collections.Generic.List<T>();foreach(object item in LoadedObjects)if(item is T value)list.Add(value);return list.ToArray();}}
- public static class JsonUtility {public static string ToJson(object obj,bool prettyPrint=false)=>"{}";}
+ public static class JsonUtility {public static string ToJson(object obj,bool prettyPrint=false)=>"{}";public static T FromJson<T>(string s)=>default(T);}
  public static class ImageConversion {public static byte[] EncodeArrayToJPG(Array a,UnityEngine.Experimental.Rendering.GraphicsFormat f,uint w,uint h,uint rowBytes=0,int quality=75)=>new byte[0];}
  public static class SystemInfo {public static bool supportsAsyncGPUReadback;}
- public static class Application {public static bool isFocused;public static string unityVersion,version,persistentDataPath;public static object platform;}
- public static class Time {public static int frameCount;}
- public static class Mathf {public static float Abs(float v)=>Math.Abs(v);public static int Clamp(int v,int a,int b)=>v;public static float Clamp(float v,float a,float b)=>v;}
+ public static class Application {public static bool isFocused;public static string unityVersion,version,persistentDataPath,dataPath;public static RuntimePlatform platform;}
+ public static class Time {public static int frameCount;public static float realtimeSinceStartup;}
+ public static class Mathf {public static float Abs(float v)=>Math.Abs(v);public static float Min(float a,float b)=>Math.Min(a,b);public static float Max(float a,float b)=>Math.Max(a,b);public static int Clamp(int v,int a,int b)=>v;public static float Clamp(float v,float a,float b)=>v;}
  public static class Debug {public static void Log(object o,Object context=null){}public static void LogError(object o,Object context=null){}public static void LogWarning(object o){} }
+ public static class Screen{public static int width=1920,height=1080;}
+ public class RectOffset{public RectOffset(int a,int b,int c,int d){}}
+ public enum TextAnchor{MiddleLeft}
+ public class GUIStyle{public GUIStyle(GUIStyle s){}public int fontSize;public bool wordWrap;public TextAnchor alignment;public RectOffset padding;public float CalcHeight(GUIContent c,float w)=>100;}
+ public class GUISkin{public GUIStyle box,label;}
+ public class GUIContent{public GUIContent(string s){}}
+ public static class GUI{public static GUISkin skin;public static void Label(Rect r,string s,GUIStyle g){}public static void Box(Rect r,string s,GUIStyle g){}}
+ public static class GUIUtility{public static string systemCopyBuffer;}
  public class CreateAssetMenuAttribute:Attribute {public string menuName;}
  public class ContextMenu:Attribute {public ContextMenu(string name){} }
  public class RangeAttribute:Attribute {public RangeAttribute(float a,float b){} }
@@ -61,14 +73,34 @@ namespace UnityEngine.XR.OpenXR.Features {public class OpenXRFeature:UnityEngine
 namespace UnityEditor
 {
  public class MenuItem:Attribute {public MenuItem(string s){} }
+ public static class AssetDatabase{public static T LoadAssetAtPath<T>(string p)=>default(T);public static void CreateAsset(UnityEngine.Object o,string p){}public static void SaveAssets(){}}
+ public static class Undo{public static void RecordObject(UnityEngine.Object o,string s){}}
+ public static class EditorUtility{public static void SetDirty(UnityEngine.Object o){}public static void RevealInFinder(string p){}}
  public static class EditorApplication {public static bool isPlaying;}
  public static class Selection {public static UnityEngine.Object activeObject;}
  public static class EditorGUIUtility {public static void PingObject(UnityEngine.Object o){} }
 }
 public class PlayerInteraction:UnityEngine.MonoBehaviour {public static PlayerInteraction Active;public UnityEngine.Transform View;public bool IsVR,InputSuspended,IsGameOver,InVehicle;}
-public class PlayerHiding:UnityEngine.MonoBehaviour {public bool IsHidden;}
+public class PlayerHiding:UnityEngine.MonoBehaviour {public bool IsHidden,IsTransitioning;}
 public class QuestKeyFlow:UnityEngine.MonoBehaviour {public const int TotalFragments=10;public bool HasFinalKey,ExitUnlocked;}
 public static class GameMenu {public static bool IsVisible;}
 public static class DesktopInput {public static bool Pressed(UnityEngine.KeyCode c)=>false;}
 
 public class FlashlightPickup:UnityEngine.MonoBehaviour {public bool IsHeld;public UnityEngine.Behaviour flashlightLight;}
+
+namespace UnityEngine.Networking
+{
+ public class UploadHandler{}
+ public class UploadHandlerRaw:UploadHandler{public UploadHandlerRaw(byte[] b){}}
+ public class DownloadHandler{public string text;}
+ public class DownloadHandlerBuffer:DownloadHandler{}
+ public class UnityWebRequest:System.IDisposable
+ {
+  public enum Result{Success,ConnectionError}
+  public UnityWebRequest(string url,string method){}
+  public UploadHandler uploadHandler;public DownloadHandler downloadHandler;
+  public int timeout;public long responseCode;public Result result;
+  public void SetRequestHeader(string k,string v){}public object SendWebRequest()=>null;
+  public void Abort(){}public void Dispose(){}
+ }
+}

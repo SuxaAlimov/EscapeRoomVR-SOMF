@@ -16,6 +16,7 @@ namespace EscapeRoom.Research
     {
         public static ResearchRecorder Active {get;private set;}
         public bool IsRecording=>writer!=null;
+        public double ElapsedSeconds=>IsRecording && clock!=null?clock.Elapsed.TotalSeconds:0;
         public bool StartRequested=>startRequested;
         public string SessionDirectory {get;private set;}="";
         private readonly Dictionary<GameObject,string> objectIds=new Dictionary<GameObject,string>(new ObjectReferenceComparer());

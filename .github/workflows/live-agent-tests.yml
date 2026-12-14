@@ -1,0 +1,49 @@
+name: Live research bridge tests
+on:
+  push:
+    branches: [research/phase1-data-collection]
+    paths:
+      - 'Research/**'
+      - 'Assets/Research/**'
+      - 'Assets/Editor/LiveResearchAgentEditor.cs'
+      - '.github/workflows/live-agent-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install small test dependencies
+        run: python -m pip install 'Pillow>=10,<13' 'packaging>=24'
+      - name: Compile Python sources
+        run: python -m compileall -q Research
+      - name: Run synthetic bridge and existing software tests
+        run: python -m unittest discover -s Research/Tests -v
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile C# using API facades (not Unity engine compilation)
+        run: dotnet run --project Research/Tests/UnityCompile/UnityCompile.csproj
+      - name: Run actual background writer tests
+        run: dotnet run --project Research/Tests/WriterTests.csproj
+  real-clip-smoke:
+    needs: python-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install matching CPU torch and torchvision
+        run: python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Install pinned visual dependencies
+        run: python -m pip install -r Research/requirements-vision.txt
+      - name: Real CLIP plus HTTP smoke (not a Unity play test)
+        run: python Research/live_agent_model_smoke.py

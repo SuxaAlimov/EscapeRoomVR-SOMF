@@ -191,3 +191,12 @@ Prepared a dated progress addendum, editable Word report, combined nine-page pro
 3. Measure recording overhead and decide the acquisition settings/protocol before collecting study data.
 4. Collect approved study sessions and audit their actual contents; only then report dataset statistics.
 5. Independently annotate difficulty/hint suitability and evaluate the implemented policy on held-out sessions; keep collection, software verification and experimental results distinct.
+
+
+## 2026-12-14 — Live desktop integration
+
+Added an optional Unity desktop hint overlay and loopback Python bridge that reuse
+scene-only recording, pinned CLIP and the existing graph policy. Added synthetic
+HTTP/streaming/lifecycle tests and a local setup guide. Cloud runtime provisioning
+failed (session limit), so no Unity gameplay or headset test is claimed on this date.
+CI execution and local gameplay verification must be reported separately from implementation.

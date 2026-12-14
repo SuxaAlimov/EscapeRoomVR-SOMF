@@ -92,3 +92,6 @@ crashlytics-build.properties
 /Research/**/__pycache__/
 /Research/Recordings/
 /Research/sessions/
+
+# Local Python environment for the live desktop assistant.
+/.venv-research/

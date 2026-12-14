@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ed19927a6cd45088f14354b95cd1980, type: 3}
+  m_Name: LiveResearchAgentSettings
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.Research.LiveResearchAgentSettings
+  liveAgentEnabled: 1
+  serverPort: 8765
+  pollIntervalSeconds: 0.5
+  requestTimeoutSeconds: 10
+  hintDisplaySeconds: 12
+  showConnectionStatus: 1

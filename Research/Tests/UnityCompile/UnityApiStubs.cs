@@ -4,7 +4,7 @@ using System;
 using System.Collections;
 namespace UnityEngine
 {
- public class Object {public int GetInstanceID()=>0;public string name;public HideFlags hideFlags;public static object[] ActiveObjects=new object[0];public static T[] FindObjectsByType<T>(FindObjectsSortMode mode){var list=new System.Collections.Generic.List<T>();foreach(object item in ActiveObjects)if(item is T value)list.Add(value);return list.ToArray();}public static void Destroy(Object o){}public static void DontDestroyOnLoad(Object o){}public static T FindFirstObjectByType<T>()=>default(T); }
+ public class Object {[System.Obsolete("Use GetEntityId instead.", true)] public int GetInstanceID()=>0;public string name;public HideFlags hideFlags;public static object[] ActiveObjects=new object[0];public static T[] FindObjectsByType<T>(FindObjectsSortMode mode){var list=new System.Collections.Generic.List<T>();foreach(object item in ActiveObjects)if(item is T value)list.Add(value);return list.ToArray();}public static void Destroy(Object o){}public static void DontDestroyOnLoad(Object o){}public static T FindFirstObjectByType<T>()=>default(T); }
  public class Component:Object {public GameObject gameObject;public Transform transform;public T GetComponent<T>()=>default(T);public T GetComponentInParent<T>()=>default(T);public T[] GetComponentsInChildren<T>()=>new T[0];public T GetComponentInChildren<T>(bool includeInactive=false)=>default(T);}
  public class Behaviour:Component {public bool enabled,isActiveAndEnabled;}
  public class MonoBehaviour:Behaviour {public Coroutine StartCoroutine(IEnumerator e)=>null;public void StopAllCoroutines(){} }

@@ -21,6 +21,12 @@ namespace EscapeRoom.Research
         private HidingSpot[] spots=new HidingSpot[0];
         private float refreshAt,sampleAt;
         private LiveContextSnapshot sample;
+        // Weak reference identities avoid version-specific Unity native ID APIs.
+        // The same component keeps its token; destroyed objects are not retained.
+        private sealed class ObservedIdentity { public string value; }
+        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Component,ObservedIdentity> identities=
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Component,ObservedIdentity>();
+        private long nextIdentity;
         public LiveContextSnapshot Sample(PlayerInteraction player,double now)
         {
             if(sample!=null && now>=sample.time_s && Time.realtimeSinceStartup<sampleAt)return sample;
@@ -101,7 +107,15 @@ namespace EscapeRoom.Research
             sample.hiding_kind=presentation!=null && presentation.lid!=null?"barrel":"wardrobe";
             sample.hiding_key=spot.interactionKey.ToString();
         }
-        private static string Id(Component item)=>item.GetInstanceID().ToString(System.Globalization.CultureInfo.InvariantCulture);
+        private string Id(Component item)
+        {
+            if(!identities.TryGetValue(item,out ObservedIdentity identity))
+            {
+                identity=new ObservedIdentity{value="observed_"+(++nextIdentity).ToString(System.Globalization.CultureInfo.InvariantCulture)};
+                identities.Add(item,identity);
+            }
+            return identity.value;
+        }
         private static bool Visible(Camera camera,Component item,PlayerInteraction player)
         {
             foreach(Collider shape in item.GetComponentsInChildren<Collider>())

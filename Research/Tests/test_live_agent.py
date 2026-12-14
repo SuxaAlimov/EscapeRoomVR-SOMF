@@ -176,6 +176,37 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(result["fragment_count"], 0)
         self.assertEqual(result["session_id"], "abc123")
 
+    def test_live_chase_safety_is_labelled_engine_telemetry(self):
+        context = {"time_s": 0, "token": "chase", "chase_active": True}
+        result = self.live.step(0, context)
+        self.assertEqual(result["hint_kind"], "safety")
+        self.assertFalse(result["requires_visual"])
+        self.assertEqual(self.model.calls, 0)
+        self.assertEqual(result["evidence_source"], "engine_chase_state")
+        self.assertTrue((self.live.log / "context.jsonl").exists())
+
+    def test_live_interaction_tip_without_fake_clip_frame(self):
+        context = {"time_s": 0, "token": "fragment", "target_id": "a",
+                   "target_kind": "fragment", "interact_key": "E", "in_reach": True}
+        self.live.step(0, context)
+        context["time_s"] = 2
+        result = self.live.step(2, context)
+        self.assertEqual(result["hint_kind"], "interaction")
+        self.assertIn("Press E", result["hint"])
+        self.assertEqual(result["frame_id"], "")
+        self.assertFalse(result["requires_visual"])
+
+    def test_server_chase_blocks_puzzle_until_chase_ends(self):
+        c = {"time_s": 26, "token": "chase", "chase_active": True}
+        self.frame(26)
+        self.live.step(26, c)
+        c["time_s"] = 27
+        self.frame(27)
+        result = self.live.step(27, c)
+        self.assertEqual(result["level"], 0)
+        self.assertEqual(result["reason"], "chase_in_progress")
+        self.assertEqual(self.model.calls, 0)
+
     def test_http_health_decision_and_origin_rejection(self):
         service = Service(self.root, self.model)
         server = HTTPServer(("127.0.0.1", 0), make_handler(service))

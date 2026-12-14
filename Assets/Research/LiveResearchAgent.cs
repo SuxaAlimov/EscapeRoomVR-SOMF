@@ -13,12 +13,15 @@ namespace EscapeRoom.Research
         {
             public string session_directory;
             public double time_s;
+            public LiveContextSnapshot context;
         }
         [Serializable] private sealed class Reply
         {
             public string session_id="",decision_id="",hint="",reason="",model="",frame_id="";
             public int level,fragment_count;
-            public bool confirmed_key,confirmed_exit;
+            public bool confirmed_key,confirmed_exit,requires_visual;
+            public string hint_kind="",evidence_source="",context_token="",hint_item_id="",policy_version="";
+            public double context_time_s;
             public double capture_time_s,time_s;
         }
         private LiveResearchAgentSettings settings;
@@ -26,6 +29,8 @@ namespace EscapeRoom.Research
         private string status="Waiting for recording",hint="",decisionId="",hintState="",currentSession="";
         private float hideAt;
         private GUIStyle textStyle,statusStyle;
+        private readonly LiveContextProbe probe=new LiveContextProbe();
+        private string shownKind="",shownToken="",shownItem="";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -63,7 +68,9 @@ namespace EscapeRoom.Research
                 }
                 string session=recorder.SessionDirectory;
                 string state=ProgressState(player);
-                var payload=new Request{session_directory=session,time_s=recorder.ElapsedSeconds};
+                double now=recorder.ElapsedSeconds;
+                var snapshot=probe.Sample(player,now);
+                var payload=new Request{session_directory=session,time_s=now,context=snapshot};
                 byte[] raw=Encoding.UTF8.GetBytes(JsonUtility.ToJson(payload));
                 using(var request=new UnityWebRequest("http://127.0.0.1:"+settings.serverPort+"/decision","POST"))
                 {
@@ -84,25 +91,36 @@ namespace EscapeRoom.Research
                         try{reply=JsonUtility.FromJson<Reply>(request.downloadHandler.text);}
                         catch(Exception ex){Debug.LogWarning("Live agent response: "+ex.GetType().Name);}
                         if(reply==null){hint="";status="Invalid agent response";}
+                        else if(reply.policy_version!="live-context-v2-2026-12-14")
+                        {hint="";status="Restart Python service after updating the research branch";}
                         else if(recorder==null || !recorder.IsRecording || ResearchRecorder.Active!=recorder ||
-                                session!=recorder.SessionDirectory || Blocked(player) || state!=ProgressState(player))
+                                session!=recorder.SessionDirectory || settings==null || !settings.liveAgentEnabled || Blocked(player) || (reply.hint_kind!="safety" && state!=ProgressState(player)))
                         {hint="";status="Reply discarded: gameplay state changed";}
                         else
                         {
                             status="Live CLIP: "+reply.reason;
                             if(reply.reason=="context_suppressed")hint="";
                             double age=recorder.ElapsedSeconds-reply.capture_time_s;
-                            if(reply.level>0 && reply.level<=3 && !string.IsNullOrEmpty(reply.frame_id) &&
-                               ConfirmedState(reply)==state &&
+                            var current=probe.Sample(player,recorder.ElapsedSeconds);
+                            bool fresh=reply.requires_visual?(!string.IsNullOrEmpty(reply.frame_id) && age>=0 && age<=3):
+                                recorder.ElapsedSeconds-reply.context_time_s>=0 && recorder.ElapsedSeconds-reply.context_time_s<=1.5;
+                            bool relevant=Relevant(reply.hint_kind,reply.context_token,reply.hint_item_id,current,player);
+                            if(current.chase_active && shownKind!="safety")hint="";
+                            if(shownKind=="safety" && !current.chase_active)hint="";
+                            if(reply.level>0 && reply.level<=3 && fresh && relevant &&
+                               (reply.hint_kind=="safety" || ConfirmedState(reply)==state) &&
                                !string.IsNullOrEmpty(reply.session_id) && session.EndsWith("_"+reply.session_id,StringComparison.Ordinal) &&
-                               reply.decision_id!=decisionId && age>=0 && age<=3 &&
+                               reply.decision_id!=decisionId &&
                                !string.IsNullOrEmpty(reply.hint) && reply.hint.Length<=1200)
                             {
                                 decisionId=reply.decision_id;hintState=state;
-                                hint="Hint "+reply.level+"\n"+reply.hint;
+                                shownKind=reply.hint_kind;shownToken=reply.context_token;shownItem=reply.hint_item_id;
+                                hint=(shownKind=="puzzle"?"Hint "+reply.level:shownKind=="safety"?"Danger":shownKind=="interaction"?"Interaction tip":"Remembered clue")+"\n"+reply.hint;
                                 hideAt=Time.realtimeSinceStartup+settings.hintDisplaySeconds;
                                 ResearchEvents.Emit("agent_hint_displayed",this,reply.decision_id,"success",
                                     reply.hint,reply.frame_id,"hint_level",reply.level,actor:"system");
+                                ResearchEvents.Emit("agent_hint_evidence",this,reply.decision_id,"success",
+                                    reply.evidence_source,reply.hint_item_id,actor:"system");
                                 Debug.Log("Live agent displayed "+reply.decision_id+" L"+reply.level+": "+reply.hint,this);
                             }
                             else if(reply.level>0){hint="";status="Reply discarded: stale or mismatched frame";}
@@ -112,6 +130,15 @@ namespace EscapeRoom.Research
                 yield return new WaitForSecondsRealtime(Mathf.Clamp(settings.pollIntervalSeconds,.25f,5));
             }
             hint="";status="Live assistant disabled";
+        }
+        private static bool Relevant(string kind,string token,string item,LiveContextSnapshot context,PlayerInteraction player)
+        {
+            if(context.chase_active)return kind=="safety";
+            if(kind=="safety")return false;
+            if(kind=="interaction" && token!=context.token)return false;
+            var inventory=player.GetComponent<FragmentInventory>();
+            if(!string.IsNullOrEmpty(item) && inventory!=null && Array.IndexOf(inventory.GetFragmentsSnapshot(),item)>=0)return false;
+            return true;
         }
         private static bool Blocked(PlayerInteraction player)
         {
@@ -142,7 +169,9 @@ namespace EscapeRoom.Research
             }
             if(settings.showConnectionStatus)
                 GUI.Label(new Rect(20,Screen.height-35,Screen.width-40,30),status,statusStyle);
-            if(Time.realtimeSinceStartup<hideAt && hint.Length>0 && hintState==ProgressState(player))
+            var context=probe.Sample(player,recorder.ElapsedSeconds);
+            if(Time.realtimeSinceStartup<hideAt && hint.Length>0 && (shownKind=="safety" || hintState==ProgressState(player)) &&
+               Relevant(shownKind,shownToken,shownItem,context,player))
             {
                 float width=Mathf.Min(Screen.width-40,850);
                 float height=Mathf.Max(100,textStyle.CalcHeight(new GUIContent(hint),width));

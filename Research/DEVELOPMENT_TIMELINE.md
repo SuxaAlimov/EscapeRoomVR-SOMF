@@ -200,3 +200,11 @@ scene-only recording, pinned CLIP and the existing graph policy. Added synthetic
 HTTP/streaming/lifecycle tests and a local setup guide. Cloud runtime provisioning
 failed (session limit), so no Unity gameplay or headset test is claimed on this date.
 CI execution and local gameplay verification must be reported separately from implementation.
+
+### 2026-12-14 — Author desktop demonstration and contextual extension
+
+The author supplied Unity screenshots showing the baseline live L1, L2 and L3
+hints at 0/10 and 2/10 fragment states. This is a desktop feasibility observation,
+not a controlled study or validation of every safeguard. Added live-only controls,
+chase-safety and painting-memory tips with separately labelled engine evidence.
+The new scenarios require author gameplay checks; frozen offline metrics are unchanged.

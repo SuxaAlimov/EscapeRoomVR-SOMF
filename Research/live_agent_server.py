@@ -12,6 +12,7 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from assistant.core import Assistant
+from assistant.live_context import ContextPolicy, POLICY_VERSION, clean_context
 
 os.environ.setdefault("USE_TF", "0")
 os.environ.setdefault("USE_FLAX", "0")
@@ -80,6 +81,7 @@ class LiveSession:
         self.clock = clock
         self.agent = Assistant(mode="graph_multimodal", style="companion",
                                idle_seconds=idle, cooldown=cooldown, min_observations=2)
+        self.context_policy = ContextPolicy()
         self.offset = 0
         self.partial = b""
         self.pending = []
@@ -93,6 +95,7 @@ class LiveSession:
             dict(predictor.provenance, created_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                  session_id=self.sid, run_id=self.run_id, idle_seconds=idle, cooldown_seconds=cooldown,
                  minimum_observations=2, max_visual_age_seconds=3,
+                 policy_version=POLICY_VERSION, context_source="explicit Unity engine telemetry; not visual recognition",
                  note="Proposed hints; actual display is separately logged by Unity."),
             indent=2)
         (self.log / ("provenance_" + self.run_id + ".json")).write_text(provenance, encoding="utf-8")
@@ -154,7 +157,7 @@ class LiveSession:
         # Do not infer or decide while an unread journal backlog exists.
         return self.offset == journal.stat().st_size and not self.partial
 
-    def step(self, request_time):
+    def step(self, request_time, context=None):
         if not isinstance(request_time, (int, float)) or not math.isfinite(request_time) or request_time < 0:
             raise ValueError("Invalid session clock")
         if request_time < self.last_request:
@@ -162,8 +165,12 @@ class LiveSession:
         self.last_request = request_time
         started = self.clock()
         caught_up = self.ingest(request_time)
+        context_tip = self.context_policy.choose(context, self.agent, request_time) if caught_up else None
+        accepted_context = clean_context(context, request_time)
+        if accepted_context is not None:
+            append_json(self.log / "context.jsonl", dict(accepted_context, policy_version=POLICY_VERSION))
         frame = self.latest_frame
-        if caught_up and frame and not any(self.agent.context.values()):
+        if context_tip is None and caught_up and frame and not any(self.agent.context.values()):
             if frame["frame_id"] not in self.agent.observed_frame_ids and 0 <= request_time - frame["capture_time_s"] <= 3:
                 relative = Path(frame["relative_path"])
                 path = (self.path / relative).resolve()
@@ -179,13 +186,30 @@ class LiveSession:
                 self.agent.observe(observation, available)
                 append_json(self.log / "vision.jsonl", observation)
         now = max(request_time + self.clock() - started, self.agent.last_tick)
-        if caught_up:
+        if context_tip is not None:
+            result = {"time_s": now, "condition": "live_engine_augmented", "style": "companion",
+                      "level": 0, "hint": "", "node": None, "frame_id": self.agent.last_frame,
+                      "visual_evidence": self.agent.visual.copy(), "fragment_count": len(self.agent.fragments),
+                      "reason": "chase_in_progress", "requires_visual": False}
+            result.update({key: value for key, value in context_tip.items() if key != "suppress_puzzle"})
+            if result["level"]:
+                self.agent.last_hint = now
+            self.agent.last_tick = now
+        elif caught_up:
             result = self.agent.tick(now)
+            result.update(hint_kind="puzzle", requires_visual=True, evidence_source="CLIP_and_confirmed_actions_and_graph")
+            if result["level"] and result.get("node") == "collect_fragments":
+                count = len(self.agent.fragments)
+                result["hint"] = str(count) + "/10 fragments collected. " + result["hint"]
+                if result["level"] == 3:
+                    result["hint"] += " Aim at a fragment within reach and press E to collect it."
         else:
             result = {"time_s": now, "level": 0, "hint": "", "reason": "journal_backlog",
                       "frame_id": "", "fragment_count": len(self.agent.fragments)}
         self.sequence += 1
-        result.update(session_id=self.sid, decision_id=self.sid + "_" + self.run_id + "_" + str(self.sequence), run_id=self.run_id,
+        result["base_policy_condition"] = result.get("condition", "graph_multimodal")
+        result["condition"] = "live_engine_augmented"
+        result.update(policy_version=POLICY_VERSION, session_id=self.sid, decision_id=self.sid + "_" + self.run_id + "_" + str(self.sequence), run_id=self.run_id,
                       capture_time_s=self.agent.last_visual if self.agent.last_visual >= 0 else -1,
                       model=self.predictor.provenance["model"],
                       confirmed_key=("take_final_key" in self.agent.solved and "unlock_red_exit" not in self.agent.solved),
@@ -205,7 +229,7 @@ class Service:
         if self.session is None or self.session.path != path or self.session.sid != metadata["session_id"]:
             self.session = LiveSession(path, metadata, self.predictor, self.root / "LiveAgent",
                                        self.idle, self.cooldown)
-        return self.session.step(payload["time_s"])
+        return self.session.step(payload["time_s"], payload.get("context"))
 
 
 def make_handler(service):

@@ -71,7 +71,15 @@ namespace EscapeRoom.Research
                 foreach(var fragment in fragments)
                     if(fragment!=null && fragment.isActiveAndEnabled &&
                        (fragment.revealPicture==null || fragment.revealPicture.HasFallen) && Visible(camera,fragment,player))
-                    {Remember(fragment);break;}
+                    {
+                        Remember(fragment);
+                        if(sample.target_kind.Length==0 && Vector3.Dot(ray.direction,(fragment.transform.position-ray.origin).normalized)>.985f)
+                        {
+                            sample.target_id=Id(fragment);sample.target_kind="fragment";sample.interact_key="E";
+                            sample.in_reach=Vector3.Distance(ray.origin,fragment.transform.position)<=fragment.pickupDistance;
+                        }
+                        break;
+                    }
             foreach(var picture in pictures)
                 if(picture!=null && picture.isActiveAndEnabled && picture.HasFallen && Visible(camera,picture,player))
                 {sample.visible_fallen_picture_id=Id(picture);break;}
@@ -96,19 +104,21 @@ namespace EscapeRoom.Research
         private static string Id(Component item)=>item.GetInstanceID().ToString(System.Globalization.CultureInfo.InvariantCulture);
         private static bool Visible(Camera camera,Component item,PlayerInteraction player)
         {
-            Collider shape=item.GetComponent<Collider>();
-            if(shape==null || !shape.enabled)shape=item.GetComponentInChildren<Collider>();
-            if(shape==null || !shape.enabled || shape.isTrigger || (camera.cullingMask & (1<<shape.gameObject.layer))==0)return false;
-            Vector3 center=shape.bounds.center;
-            Vector3 viewport=camera.WorldToViewportPoint(center);
-            if(viewport.z<=camera.nearClipPlane || viewport.x<0 || viewport.x>1 || viewport.y<0 || viewport.y>1 || Vector3.Distance(camera.transform.position,center)>8)return false;
-            Vector3 toward=center-camera.transform.position;
-            var hits=Physics.RaycastAll(camera.transform.position,toward.normalized,toward.magnitude+.02f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
-            Array.Sort(hits,(a,b)=>a.distance.CompareTo(b.distance));
-            foreach(var hit in hits)
+            foreach(Collider shape in item.GetComponentsInChildren<Collider>())
             {
-                if(hit.transform==player.transform || hit.transform.IsChildOf(player.transform))continue;
-                return hit.transform==item.transform || hit.transform.IsChildOf(item.transform);
+                if(shape==null || !shape.enabled || shape.isTrigger || (camera.cullingMask & (1<<shape.gameObject.layer))==0)continue;
+                Vector3 center=shape.bounds.center;
+                Vector3 viewport=camera.WorldToViewportPoint(center);
+                if(viewport.z<=camera.nearClipPlane || viewport.x<0 || viewport.x>1 || viewport.y<0 || viewport.y>1 || Vector3.Distance(camera.transform.position,center)>8)continue;
+                Vector3 toward=center-camera.transform.position;
+                var hits=Physics.RaycastAll(camera.transform.position,toward.normalized,toward.magnitude+.02f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+                Array.Sort(hits,(a,b)=>a.distance.CompareTo(b.distance));
+                foreach(var hit in hits)
+                {
+                    if(hit.transform==player.transform || hit.transform.IsChildOf(player.transform))continue;
+                    if(hit.transform==item.transform || hit.transform.IsChildOf(item.transform))return true;
+                    break;
+                }
             }
             return false;
         }

@@ -5,7 +5,7 @@ using System.Collections;
 namespace UnityEngine
 {
  public class Object {public int GetInstanceID()=>0;public string name;public HideFlags hideFlags;public static object[] ActiveObjects=new object[0];public static T[] FindObjectsByType<T>(FindObjectsSortMode mode){var list=new System.Collections.Generic.List<T>();foreach(object item in ActiveObjects)if(item is T value)list.Add(value);return list.ToArray();}public static void Destroy(Object o){}public static void DontDestroyOnLoad(Object o){}public static T FindFirstObjectByType<T>()=>default(T); }
- public class Component:Object {public GameObject gameObject;public Transform transform;public T GetComponent<T>()=>default(T);public T GetComponentInParent<T>()=>default(T);public T GetComponentInChildren<T>(bool includeInactive=false)=>default(T);}
+ public class Component:Object {public GameObject gameObject;public Transform transform;public T GetComponent<T>()=>default(T);public T GetComponentInParent<T>()=>default(T);public T[] GetComponentsInChildren<T>()=>new T[0];public T GetComponentInChildren<T>(bool includeInactive=false)=>default(T);}
  public class Behaviour:Component {public bool enabled,isActiveAndEnabled;}
  public class MonoBehaviour:Behaviour {public Coroutine StartCoroutine(IEnumerator e)=>null;public void StopAllCoroutines(){} }
  public class ScriptableObject:Object{public static T CreateInstance<T>()=>default(T);}
@@ -17,7 +17,7 @@ namespace UnityEngine
  public enum RuntimePlatform{Android,WindowsPlayer}
  public class GameObject:Object {public int layer;public GameObject(string n){}public static int AddedComponents;public T AddComponent<T>(){AddedComponents++;return default(T);}public UnityEngine.SceneManagement.Scene scene;}
  public class Transform:Component {public bool IsChildOf(Transform t)=>false;public Transform parent;public Vector3 position;public Quaternion rotation;public int GetSiblingIndex()=>0;public void SetPositionAndRotation(Vector3 p,Quaternion q){} }
- public struct Vector3 {public float x,y,z;public Vector3 normalized=>this;public float magnitude=>0;public static float Distance(Vector3 a,Vector3 b)=>0;public static Vector3 operator -(Vector3 a,Vector3 b)=>default(Vector3);public static Vector3 zero=>default(Vector3);}
+ public struct Vector3 {public float x,y,z;public Vector3 normalized=>this;public float magnitude=>0;public static float Distance(Vector3 a,Vector3 b)=>0;public static float Dot(Vector3 a,Vector3 b)=>0;public static Vector3 operator -(Vector3 a,Vector3 b)=>default(Vector3);public static Vector3 zero=>default(Vector3);}
  public struct Quaternion {public float x,y,z,w;public static Quaternion identity=>default(Quaternion);}
  public struct Matrix4x4 {public float this[int r,int c]{get=>0;set{}}}
  public struct Color {public static Color black=>default(Color);}

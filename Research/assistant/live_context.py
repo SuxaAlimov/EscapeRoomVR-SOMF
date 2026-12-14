@@ -108,8 +108,8 @@ class ContextPolicy:
             known_items = [item for item, memory in self.memories.items() if memory['picture'] == picture]
             if now - first_seen >= 8 and signature not in self.shown and not known_items and picture not in self.completed_pictures:
                 self.shown.add(signature)
-                return self.tip('You passed a fallen painting. If you have not checked behind it, look there for a clue. '
-                                'A fallen painting does not guarantee that a fragment remains.',
+                return self.tip('You passed a fallen painting. If you have not checked behind it, recheck that spot; '
+                                'a clue may have been left there.',
                                 'painting_memory', 'observed_fallen_painting', context, now, 2)
         return None
 

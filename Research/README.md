@@ -181,3 +181,12 @@ The optional Unity desktop client and a localhost Python CLIP service are docume
 [LIVE_AGENT_SETUP_RU.md](LIVE_AGENT_SETUP_RU.md). This is a new live integration,
 not a change to the frozen offline pilot or a claim of tested Quest inference.
 The bridge is disabled until explicitly enabled in the Unity menu.
+
+
+## 14 December: contextual desktop extension and updated materials
+
+[Latest slides, one-page poster and Proposal implementation addendum](Delivery_2026-12-14/README_RU.md).
+The live-only engine-augmented policy adds interaction controls, chase safety and
+memory of observed painting clues. These are separate from CLIP detections and
+from the frozen offline metrics. The author has shown baseline live L1–L3 in Unity;
+new contextual gameplay scenarios require the accompanying checklist.

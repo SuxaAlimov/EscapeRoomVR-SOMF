@@ -70,7 +70,7 @@ class ContextTests(unittest.TestCase):
         self.policy.choose(c,self.agent,1)
         tip=self.policy.choose(context(10),self.agent,10)
         self.assertIn('If you have not checked',tip['hint'])
-        self.assertIn('does not guarantee',tip['hint'])
+        self.assertIn('may have been left',tip['hint'])
         self.assertNotIn('not in your inventory yet',tip['hint'])
 
     def test_specific_memory_requires_seen_fragment(self):

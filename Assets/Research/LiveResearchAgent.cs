@@ -98,7 +98,7 @@ namespace EscapeRoom.Research
                         {hint="";status="Reply discarded: gameplay state changed";}
                         else
                         {
-                            status="Live CLIP: "+reply.reason;
+                            status="Live agent: "+reply.reason;
                             if(reply.reason=="context_suppressed")hint="";
                             double age=recorder.ElapsedSeconds-reply.capture_time_s;
                             var current=probe.Sample(player,recorder.ElapsedSeconds);

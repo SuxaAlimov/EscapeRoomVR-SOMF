@@ -156,6 +156,13 @@ class LiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.live.step(26)
 
+    def test_server_restart_has_unique_decision_ids_and_preserves_provenance(self):
+        first = self.live.step(0)
+        restarted = LiveSession(self.path, self.meta, self.model, self.root / "logs", clock=self.clock)
+        second = restarted.step(0)
+        self.assertNotEqual(first["decision_id"], second["decision_id"])
+        self.assertEqual(len(list(self.live.log.glob("provenance_*.json"))), 2)
+
     def test_session_switch_clears_progress(self):
         service = Service(self.root, self.model)
         self.event(1, "inventory_changed", action="add_fragment",

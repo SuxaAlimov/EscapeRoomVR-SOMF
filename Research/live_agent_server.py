@@ -9,6 +9,7 @@ import math
 import os
 from pathlib import Path
 import time
+import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from assistant.core import Assistant
 
@@ -85,14 +86,17 @@ class LiveSession:
         self.latest_frame = None
         self.last_request = -1
         self.sequence = 0
+        self.run_id = uuid.uuid4().hex
         self.log = Path(log_root) / self.sid
         self.log.mkdir(parents=True, exist_ok=True)
-        (self.log / "provenance.json").write_text(json.dumps(
+        provenance = json.dumps(
             dict(predictor.provenance, created_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                 session_id=self.sid, idle_seconds=idle, cooldown_seconds=cooldown,
+                 session_id=self.sid, run_id=self.run_id, idle_seconds=idle, cooldown_seconds=cooldown,
                  minimum_observations=2, max_visual_age_seconds=3,
                  note="Proposed hints; actual display is separately logged by Unity."),
-            indent=2), encoding="utf-8")
+            indent=2)
+        (self.log / ("provenance_" + self.run_id + ".json")).write_text(provenance, encoding="utf-8")
+        (self.log / "provenance.json").write_text(provenance, encoding="utf-8")
 
     def ingest(self, now):
         journal = (self.path / "events.jsonl").resolve()
@@ -181,7 +185,7 @@ class LiveSession:
             result = {"time_s": now, "level": 0, "hint": "", "reason": "journal_backlog",
                       "frame_id": "", "fragment_count": len(self.agent.fragments)}
         self.sequence += 1
-        result.update(session_id=self.sid, decision_id=self.sid + "_" + str(self.sequence),
+        result.update(session_id=self.sid, decision_id=self.sid + "_" + self.run_id + "_" + str(self.sequence), run_id=self.run_id,
                       capture_time_s=self.agent.last_visual if self.agent.last_visual >= 0 else -1,
                       model=self.predictor.provenance["model"],
                       confirmed_key=("take_final_key" in self.agent.solved and "unlock_red_exit" not in self.agent.solved),

@@ -82,7 +82,8 @@ F9 управляет записью. Если запись выключена, 
 **Escape Room → Research → Live Agent → 3. Open live logs**.
 
 В ResearchData/LiveAgent/<session_id>/:
-- provenance.json — реальная модель, ревизия, устройство и параметры;
+- provenance.json — последняя модель, ревизия, устройство и параметры;
+- provenance_<run_id>.json — сохранённые параметры каждого перезапуска службы;
 - vision.jsonl — оценки CLIP, ID/хеши кадров, время готовности и длительность вывода;
 - decisions.jsonl — решения, предложенные сервером, включая причины молчания.
 

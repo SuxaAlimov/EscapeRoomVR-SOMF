@@ -31,3 +31,12 @@ python Research/reproduce_reported_metrics.py --inputs PATH_TO_EMAIL_PACKAGE/Rep
 Он включает разметку для частной учебной проверки и черновики писем.
 Перед изменением видимости репозитория отдельно проверьте разрешение на эти данные.
 На странице файла нажмите Download raw file. После извлечения откройте OPEN_FIRST.html.
+
+
+## Речь с номерами слайдов
+
+[Defense_Speech_By_Slide_EN_RU.pdf](Defense_Speech_By_Slide_EN_RU.pdf) —
+8 страниц, явные разделы «СЛАЙД 1»–«СЛАЙД 20», роли, английский текст и перевод.
+Нумерация сверена с Defense_with_5_Screenshots.pptx на 20 слайдов; SHA-256
+исходной презентации записан в Speech_Slide_Map.json. Слайды 14–15 — приложения,
+16–20 — фотографии. В общем ZIP обновлён Instructions/Defense_Speech_EN_RU.pdf.

@@ -1,0 +1,30 @@
+{
+  "guide": "CV_Final_Project_Student_Guide.pdf",
+  "submission_recipient": "i.atadjanov@centralasian.uz",
+  "separate_email_per_student": true,
+  "zip_required_by_guide": false,
+  "zip_used_for_convenience": true,
+  "poster_required": "one-page A1 portrait PDF",
+  "presentation_minutes": 8,
+  "questions_minutes": 7,
+  "extra_slide_deck_required": false,
+  "project_schedule_code": "P38",
+  "schedule_time_visible": "15:15\u201315:30",
+  "schedule_date_verified": false,
+  "academic_group_verified": false,
+  "status": {
+    "paper_content": "prepared",
+    "paper_template_conformity": "not verified; separate template not supplied",
+    "poster": "prepared; one page A1 portrait",
+    "github_link": "private; instructor access not confirmed",
+    "individual_contributions": "Sukhrob testing actions evidenced in conversation; Sunnat actual contribution not confirmed",
+    "reproduction": "six temporal conditions recomputed from original labels/saved intervention times; seven aggregate F1 values checked",
+    "full_model_rerun_from_zip": "not available; original frames/full model caches missing",
+    "held_out_test": "not done",
+    "new_context_screenshot_outputs": "painting and chase messages shown; other safeguards not fully verified",
+    "user_benefit": "not measured",
+    "video": "not provided; optional under guide",
+    "slides_and_images": "prepared",
+    "email_sent": false
+  }
+}

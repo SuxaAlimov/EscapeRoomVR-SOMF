@@ -190,3 +190,38 @@ The live-only engine-augmented policy adds interaction controls, chase safety an
 memory of observed painting clues. These are separate from CLIP detections and
 from the frozen offline metrics. The author has shown baseline live L1–L3 in Unity;
 new contextual gameplay scenarios require the accompanying checklist.
+
+
+## Course submission: reproduction levels and access
+
+The submitted assessment ZIP contains `Reproduction/inputs`: original developer
+help-window annotations, the frozen intervention times and saved aggregate tables.
+Recompute the six available temporal conditions and check all seven reported F1
+values without downloading models:
+
+```sh
+python Research/reproduce_reported_metrics.py --inputs PATH_TO_UNPACKED_ZIP/Reproduction/inputs
+```
+
+The script asserts agreement with the frozen tables. It performs **no new visual
+inference**, does not revalidate raw image hashes and is not a held-out test.
+A complete fresh CLIP/MobileNet run or exact replay additionally needs the original
+162-frame session and per-frame model caches, which are not bundled in this ZIP.
+They remain local to the team. Data source: the team's own rendered Unity session,
+anonymous IDs, no real-world passthrough; one developer supplied the audit labels.
+
+Live setup, environment, pinned model and key thresholds are in
+`Research/LIVE_AGENT_SETUP_RU.md`. Code and model reuse and AI assistance are
+reported in the paper. The repository is private: the team must grant instructor
+access before emailing the GitHub link. Do not assume that a successful owner
+login proves instructor accessibility.
+
+
+## Final exam P38: latest poster, paper and five-photo evidence
+
+[Open the final-exam materials](Delivery_Final_Exam/README_RU.md).
+The optional deck now includes all five author screenshots. The compulsory poster
+is still one A1 portrait page. The course guide calls for separate student emails,
+8 minutes of poster/demo and 7 minutes of questions; no separate slide deck or
+printed poster is required. Project code P38 is confirmed by the supplied schedule;
+the academic group and complete per-person contributions are not independently confirmed.
